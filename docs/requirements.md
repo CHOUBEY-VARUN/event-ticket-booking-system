@@ -1,5 +1,22 @@
 # Assessment Requirements
 
+## Development Environment — Issue #1
+
+- [x] Independent React/TypeScript and Express/TypeScript packages and lockfiles
+- [x] Tailwind CSS v4 integration and minimal application shell
+- [x] Frontend Vitest, jsdom, React Testing Library, and jest-dom setup
+- [x] Backend Vitest and Supertest health endpoint test
+- [x] Development, test, coverage, lint, and build commands
+- [x] Environment templates and generated-file exclusions
+- [x] GitHub Actions configuration with independent jobs and test artifacts
+- [x] Repository structure and local setup documentation
+- [x] Independent local startup and production build verification
+- [ ] Successful remote GitHub Actions execution (pending approved push)
+- [ ] Complete AI history preservation and historical attribution review
+
+The environment checklist does not imply completion of application features below.
+The current API only implements `GET /api/health`.
+
 ## Backend
 
 - [ ] User registration
@@ -46,13 +63,13 @@
 
 ## Deliverables
 
-- [ ] Fresh Git repository
-- [ ] Red-Green-Refactor commit history
+- [x] Fresh Git repository
+- [x] Red-Green-Refactor commit history (health endpoint and application shell so far)
 - [ ] AI co-author trailers
 - [ ] Complete AI conversation histories
-- [ ] Local setup instructions
+- [x] Local setup instructions
 - [ ] Application screenshots
-- [ ] My AI Usage section
-- [ ] Test report
+- [x] My AI Usage section (personal reflection remains for Varun)
+- [x] Test report (issue #1 local verification; remote CI pending)
 - [ ] Repository or Git bundle submission
 - [ ] Live deployment (optional)
