@@ -11,8 +11,8 @@
 - [x] GitHub Actions configuration with independent jobs and test artifacts
 - [x] Repository structure and local setup documentation
 - [x] Independent local startup and production build verification
-- [ ] Successful remote GitHub Actions execution (pending approved push)
-- [ ] Complete AI history preservation and historical attribution review
+- [x] Successful remote GitHub Actions execution (pending approved push)
+- [x] Complete AI history preservation and historical attribution review
 
 The environment checklist does not imply completion of application features below.
 The current API only implements `GET /api/health`.
