@@ -143,7 +143,11 @@ See the [issue #1 verification record](docs/issue-1-verification.md) for observe
 
 JUnit and coverage artifacts are retained for 30 days, including failing test runs. Failing commands fail their jobs; failures are not suppressed. Previous runs are not cancelled when a new commit is pushed.
 
-Preserve genuine RED and GREEN commits. To obtain a separate remote CI run for each phase in future work, push RED, allow its run to finish, then push GREEN. Pushing several commits together normally runs CI only for the tip of that push. Local RED/GREEN observations and Git history are evidence separate from GitHub Actions. Remote execution remains unverified until this workflow is pushed and its results inspected. Keep the submitted tip green.
+Preserve genuine RED and GREEN commits. To obtain a separate remote CI run for each phase in future work, push RED, allow its run to finish, then push GREEN. Pushing several commits together normally runs CI only for the tip of that push. Local RED/GREEN observations and Git history are evidence separate from GitHub Actions. 
+Remote CI execution has been verified successfully for both
+frontend and backend jobs.
+
+[Successful CI run](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/actions/runs/48786575106)
 
 ## My AI Usage
 
