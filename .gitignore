@@ -12,6 +12,7 @@ build/
 
 # Test artifacts
 coverage/
+test-results/
 *.log
 
 # Editor and operating system
