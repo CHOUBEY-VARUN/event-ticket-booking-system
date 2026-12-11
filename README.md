@@ -36,9 +36,6 @@ A full-stack event ticket booking system developed as part of the Incubyte Softw
 
 ### How I Used AI
 
-- Initial project planning and technology selection.
-- Repository initialization and documentation planning.
-
 ### Reflection on AI Usage
 
 To be completed after development.
