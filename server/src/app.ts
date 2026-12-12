@@ -1,4 +1,7 @@
 import express from 'express';
+import type { Pool, PoolClient } from 'pg';
+
+export function createApp(_db?: Pool | PoolClient) { return express(); }
 
 const app = express();
 
