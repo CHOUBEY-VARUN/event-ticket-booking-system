@@ -1,8 +1,26 @@
 import 'dotenv/config';
-import app from './app';
+import { createApp } from './app';
+import { createPool } from './db/pool';
+import { tokenService } from './auth/tokens';
 
 const port = Number(process.env.PORT ?? 3000);
 
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-});
+try {
+  // Fail before opening sockets; never fall back to a built-in signing secret.
+  tokenService(process.env.JWT_SECRET);
+  const pool = createPool();
+  const app = createApp(pool, process.env.JWT_SECRET);
+  const server = app.listen(port, () => { console.log(`Server running on port ${port}`); });
+  let closing = false;
+  const shutdown = () => {
+    if (closing) return;
+    closing = true;
+    server.close(() => { void pool.end().catch(() => { process.exitCode = 1; }); });
+  };
+  server.on('error', () => { console.error('Server failed to listen'); process.exitCode = 1; void pool.end(); });
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+} catch {
+  console.error('Server configuration invalid. Set DATABASE_URL and JWT_SECRET (at least 32 bytes).');
+  process.exitCode = 1;
+}
