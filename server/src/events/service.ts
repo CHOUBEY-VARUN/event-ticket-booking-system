@@ -3,6 +3,16 @@ import {AuthError} from '../auth/errors';
 import {metadata,capacity,identifier} from './validation';
 import {insertEvent,columns} from './persistence';
 import {eventTransaction} from './transaction';
+export async function deleteEvent(db: Database, rawId: unknown) {
+  const id=identifier(rawId);
+  await eventTransaction(db,async client=>{
+    const event=await client.query('SELECT id FROM events WHERE id=$1 AND deleted_at IS NULL FOR UPDATE',[id]);
+    if(!event.rowCount)throw new AuthError(404,'Event not found');
+    const confirmed=await client.query("SELECT 1 FROM bookings WHERE event_id=$1 AND status='CONFIRMED' LIMIT 1",[id]);
+    if(confirmed.rowCount)throw new AuthError(409,'Event has confirmed bookings');
+    await client.query('UPDATE events SET deleted_at=clock_timestamp(),updated_at=clock_timestamp() WHERE id=$1',[id]);
+  });
+}
 export async function updateEvent(db: Database, rawId: unknown, body: unknown) {
   const id=identifier(rawId),data=metadata(body);
   try {
