@@ -29,6 +29,10 @@ subject, role, issued-at and expiration claims.
 
 Email is trimmed and lowercased using the existing basic administrator email
 validation convention. This checks syntax, not ownership or deliverability.
+Raw email input rejects C0 controls, DEL and C1 controls before trimming,
+hashing or database queries, including leading/trailing tabs. Ordinary spaces
+around an otherwise valid email are still trimmed. The administrator CLI uses
+the same policy.
 Passwords require at least 12 Unicode code points, at most 72 UTF-8 bytes and
 no NUL characters. Passwords are never trimmed, normalized or truncated.
 Login accepts nonempty passwords up to 72 UTF-8 bytes without NUL, including short incorrect passwords; malformed credentials return 400.
@@ -46,6 +50,7 @@ All authentication errors have the shape `{ "error": "message" }`.
 | --- | --- |
 | 400 | `Invalid credentials input`: types, missing fields, email/password policy or role injection |
 | 400 | `Invalid request body`: malformed JSON or body above 16 KiB |
+| 415 | `Unsupported request encoding`: unsupported JSON charset or Content-Encoding |
 | 409 | `Account already exists`: normalized duplicate registration |
 | 401 | `Invalid email or password`: unknown account or incorrect password |
 | 401 | `Authentication required`: absent or invalid bearer token/identity |
@@ -56,6 +61,13 @@ Unexpected error objects, SQL values, stack traces, tokens and credentials are
 not returned or logged by authentication handlers. Unknown accounts undergo a
 bcrypt comparison against a public cost-12 dummy hash. This reduces a large
 timing discrepancy; it is not a guarantee of constant-time HTTP responses.
+
+Parser errors are classified inside the JSON parser callback only. Recognized
+aborted requests and invalid request sizes also map to sanitized 400 responses
+(an aborted connection may no longer receive a response). Stream-state/programming
+errors remain 500. No arbitrary error status is trusted; parser-like properties
+on application/database errors do not receive client-error classification.
+The parser has no custom verify hook and this app does not use a URL-encoded parser.
 
 ## Password and token security
 
