@@ -41,4 +41,3 @@ main().catch((error: unknown) => {
     : 'Database command failed. Check readiness and migration files. No credentials or query values are logged.');
   process.exitCode = 1;
 });
-

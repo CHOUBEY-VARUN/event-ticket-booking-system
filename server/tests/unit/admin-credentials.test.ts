@@ -38,4 +38,3 @@ describe('Interactive administrator credentials', () => {
     await expect(readCredentials(term.input, term.output)).rejects.toThrow('cancelled');
   });
 });
-

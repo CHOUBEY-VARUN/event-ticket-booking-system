@@ -38,4 +38,3 @@ export async function readCredentials(input: Readable, output: Writable): Promis
     terminalOutput.destroy();
   }
 }
-

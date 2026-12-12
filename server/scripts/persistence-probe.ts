@@ -36,4 +36,3 @@ main().catch(() => {
   console.error('Persistence probe failed. Check database configuration, migrations and the probe identifier.');
   process.exitCode = 1;
 });
-

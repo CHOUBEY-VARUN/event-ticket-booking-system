@@ -21,4 +21,3 @@ describe('Database CLI diagnostics', () => {
     expect(result.stderr).not.toContain('do-not-log-me');
   }, 15000);
 });
-

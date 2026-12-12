@@ -42,4 +42,3 @@ export function localDatabaseUrl(target: DatabaseTarget, env: Environment = proc
   }
   return value;
 }
-

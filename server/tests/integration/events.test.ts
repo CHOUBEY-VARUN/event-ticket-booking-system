@@ -66,4 +66,3 @@ describe('Events persistence', () => {
     await expect(insert()).rejects.toMatchObject({ code: '23505' });
   });
 });
-

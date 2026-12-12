@@ -28,4 +28,3 @@ main().catch(() => {
   console.error('Migration verification failed. Use the explicit test reset flag and check test database configuration/readiness.');
   process.exitCode = 1;
 });
-
