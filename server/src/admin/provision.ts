@@ -10,7 +10,7 @@ export async function provisionAdministrator(
   password: string,
 ): Promise<Administrator> {
   const normalized = normalizeEmail(email);
-  if (!validEmail(normalized)) {
+  if (!validEmail(email)) {
     throw new ProvisioningError('Provide a valid email address');
   }
   if (!validPassword(password)) {
