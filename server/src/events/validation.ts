@@ -1,5 +1,9 @@
 import {AuthError} from '../auth/errors';
 export function invalid(): never { throw new AuthError(400,'Invalid event input'); }
+export function identifier(value: unknown): string {
+  if(typeof value!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value))return invalid();
+  return value;
+}
 export function text(value: unknown, max=200): string {
   if(typeof value!=='string'||/[\u0000-\u001f\u007f-\u009f]/u.test(value)||!value.trim()||Array.from(value.trim()).length>max) return invalid();
   return value.trim();
