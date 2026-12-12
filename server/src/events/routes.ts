@@ -2,7 +2,7 @@ import {Router} from 'express';
 import type {Database} from '../auth/users';
 import {authenticate,requireAdministrator} from '../auth/middleware';
 import {tokenService} from '../auth/tokens';
-import {createEvent,updateEvent} from './service';
+import {createEvent,updateEvent,deleteEvent} from './service';
 import {upcoming} from './persistence';
 import {searchFilters} from './validation';
 export function eventRoutes(db: Database, secret?: string) {
@@ -12,5 +12,6 @@ export function eventRoutes(db: Database, secret?: string) {
   router.get('/search',async(req,res)=>{res.json(await upcoming(db,searchFilters(req.query)));});
   router.post('/',requireAdministrator,async(req,res)=>{res.status(201).json(await createEvent(db,req.body));});
   router.put('/:id',requireAdministrator,async(req,res)=>{res.json(await updateEvent(db,req.params.id,req.body));});
+  router.delete('/:id',requireAdministrator,async(req,res)=>{await deleteEvent(db,req.params.id);res.status(204).end();});
   return router;
 }
