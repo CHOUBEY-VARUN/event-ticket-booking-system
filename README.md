@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. The current implementation consists of a minimal React application shell and `GET /api/health`, returning HTTP 200 with `{"status":"ok"}`. Booking, authentication, event management, and database integration are not implemented. See [requirements](docs/requirements.md) for the remaining scope.
+An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. The HTTP application still consists of a minimal React shell and `GET /api/health`, returning HTTP 200 with `{"status":"ok"}`. Booking, authentication and event-management services are not implemented. See [requirements](docs/requirements.md) for the remaining scope.
 
 ## Technology Stack
 
@@ -8,7 +8,7 @@ An Incubyte Software Craftsperson Apprenticeship assessment project using Test-D
 - Backend: Express 5 and TypeScript, run locally with tsx.
 - Testing: Vitest, Supertest, jsdom, React Testing Library, jest-dom, V8 coverage.
 - Quality checks: ESLint, TypeScript compilation, GitHub Actions.
-- Planned persistence: PostgreSQL; no database is required for issue #1.
+- Persistence: PostgreSQL 17.12, node-postgres (`pg`), parameterized SQL, node-pg-migrate, Docker Compose.
 
 Each package has its own manifest and committed npm lockfile. Some dependencies for later features were installed during scaffolding; their presence does not mean those features are implemented.
 
@@ -17,6 +17,8 @@ Each package has its own manifest and committed npm lockfile. Some dependencies 
 ```text
 .github/workflows/ci.yml  Independent frontend and backend CI jobs
 .nvmrc                   Node.js major version used by CI
+compose.yml              Separate PostgreSQL 17 development and test instances
+.env.example             Local Compose password placeholders
 client/
   src/App.tsx            Minimal application shell
   src/App.test.tsx       Shell smoke test
@@ -30,13 +32,24 @@ server/
   tests/health.test.ts   HTTP health endpoint test
   .env.example           Backend port template
   vitest.config.mts      Node test environment and coverage configuration
+  src/db/                Guarded configuration, pool and migration runner
+  src/admin/             Testable admin provisioning and hidden credential input
+  src/cli/               Database and administrator commands
+  migrations/            Versioned SQL with up/down sections
+  tests/integration/     Real PostgreSQL constraints and persistence tests
+  scripts/               Explicit migration/restart verification helpers
+scripts/verify-database-restart.ps1  Local Compose restart verification
+docs/database-design.md  ER diagram, schema, safety and deferred business rules
+docs/issue-2-verification.md  Actual database verification and TDD evidence
 docs/requirements.md     Assessment checklist
-prompts/                 Exact AI exports or public share links (pending)
+prompts/                 AI exports/share links; full assessment preservation pending
 ```
 
 ## Prerequisites and Installation
 
 Install Git and [Node.js 24 LTS](https://nodejs.org/en/about/previous-releases), version 24.13.0 or newer within the 24.x release line, with npm 11. Use the latest patched Node 24 release. No global Vite, TypeScript, or Vitest installation is needed. `.nvmrc` selects Node 24 and both manifests declare the supported Node range.
+
+For database work, install Docker Desktop with Linux containers (or Docker Engine) and Docker Compose v2.20+; Docker must be running. The health endpoint, frontend and backend unit tests can still run without PostgreSQL.
 
 These PowerShell commands run from the repository root unless stated otherwise:
 
@@ -54,6 +67,9 @@ The packages install and run independently. There is no root npm package or work
 Copy templates only if local files do not already exist:
 
 ```powershell
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
 if (-not (Test-Path server/.env)) {
     Copy-Item server/.env.example server/.env
 }
@@ -62,11 +78,44 @@ if (-not (Test-Path client/.env)) {
 }
 ```
 
-`server/.env.example` contains only `PORT=3000`. The backend also defaults to port 3000 without an environment file. `client/.env.example` reserves `VITE_API_BASE_URL=/api` for future API calls. Those calls should use `import.meta.env.VITE_API_BASE_URL ?? '/api'` as the base, without a trailing slash, then append endpoint paths such as `/health`. The current shell makes no API calls and does not yet consume this value.
+Set distinct local passwords in root `.env` (`DB_DEV_PASSWORD`, `DB_TEST_PASSWORD`) and replace the corresponding URL password placeholders in `server/.env`. URL-encode special characters in connection-string passwords. If `server/.env` already exists from issue #1, add the new database variables from the template without discarding existing values. The development URL uses `event_dev`, database `event_booking_dev`, port 5433; the test URL uses `event_test`, database `event_booking_test`, port 5434. These guarded local identities are intentional.
 
-Vite proxies `/api` to `http://127.0.0.1:3000` during development, keeping browser requests on the frontend origin. If you change the backend port, update the proxy target in `client/vite.config.ts` too. This is a development convenience, not production routing. Restart Vite after changing environment values. `VITE_*` values are public and embedded at build time: never put secrets in them. Database and JWT configuration are deferred.
+`server/.env.example` also retains `PORT=3000`. The backend defaults to port 3000 without an environment file. `client/.env.example` reserves `VITE_API_BASE_URL=/api` for future API calls. Those calls should use `import.meta.env.VITE_API_BASE_URL ?? '/api'` as the base, without a trailing slash, then append endpoint paths such as `/health`. The current shell makes no API calls and does not yet consume this value.
 
-Actual `.env` files, dependencies, builds, coverage, and test reports are ignored by Git. Both `.env.example` files are tracked.
+Vite proxies `/api` to `http://127.0.0.1:3000` during development, keeping browser requests on the frontend origin. If you change the backend port, update the proxy target in `client/vite.config.ts` too. This is a development convenience, not production routing. Restart Vite after changing environment values. `VITE_*` values are public and embedded at build time: never put secrets in them. JWT configuration is deferred.
+
+Actual `.env` files, dependencies, builds, coverage, and test reports are ignored by Git. All three `.env.example` files are tracked. Compose stores data in separate named volumes; ordinary restart/down preserves them. Do not use `docker compose down -v` unless intentionally deleting both local databases. Changing an environment password does not rotate an existing database role.
+
+## Database Setup and Administration
+
+After configuring the environment files:
+
+```powershell
+docker compose up -d --wait db db-test
+npm run db:ready:dev --prefix server
+npm run db:ready:test --prefix server
+npm run db:migrate:dev --prefix server
+npm run db:migrate:test --prefix server
+npm run admin:create --prefix server
+```
+
+The administrator command prompts for email, a hidden password and confirmation. It rejects redirected input and command-line arguments. The local password policy is at least 12 Unicode code points, at most 72 UTF-8 bytes, and no NUL character. Passwords are bcrypt-hashed with cost 12. Existing accounts are never promoted or overwritten. Ctrl+C cancels safely. Do not put administrator passwords into shell commands or environment variables.
+
+Migrations are explicit and safe to repeat. Health startup does not migrate or connect automatically. To roll back one migration on the disposable **test** database only:
+
+```powershell
+npm run db:rollback:test --prefix server
+npm run db:migrate:test --prefix server
+```
+
+For an intentional full test-schema reset, rollback/reapplication verification, and a database restart check, stop test watchers first:
+
+```powershell
+npm run db:verify:migrations --prefix server -- --confirm-test-reset
+./scripts/verify-database-restart.ps1
+```
+
+The reset command deletes test data. There is no development rollback command. Guards check local database/role names and live PostgreSQL 17 identity. The restart script checks a UUID-tagged record, restarts only `db-test`, verifies persistence and development isolation, then removes its own probe. See [database design](docs/database-design.md) for the complete schema, INR/paise representation, deletion policy and safety boundaries.
 
 ## Development
 
@@ -115,6 +164,8 @@ npm test --prefix client
 npm run lint --prefix client
 ```
 
+`npm test --prefix server` runs unit and real-database integration tests; a configured, ready test database is required and pending test migrations are applied automatically. To run only backend unit/health tests without PostgreSQL, use `npm run test:unit --prefix server`. For integration tests alone, use `npm run test:integration --prefix server`. Run `npm run typecheck --prefix server` to check source, tests and database scripts.
+
 For interactive development, use `npm run test:watch --prefix server` or `npm run test:watch --prefix client`. Tests use explicit Vitest imports. Frontend tests run in jsdom with jest-dom matchers and DOM cleanup after every test. Vitest isolates test files, and both configurations clear and restore mocks.
 
 Generate coverage or the complete CI test reports:
@@ -133,19 +184,21 @@ Start-Process server/coverage/index.html
 Start-Process client/coverage/index.html
 ```
 
-Coverage includes application source even when it is not imported by a test. It excludes tests, test setup, and the thin startup entry points (`client/src/main.tsx`, `server/src/index.ts`), which are checked by starting the applications. No coverage threshold is imposed on this initial shell. Coverage of this small surface does not imply that future assessment features are implemented or tested.
+Coverage includes application source even when it is not imported by a test. It excludes tests, test setup, thin startup entry points (`client/src/main.tsx`, `server/src/index.ts`), and CLI wrappers. Interactive input and admin provisioning logic remain measured. SQL migrations are verified by real PostgreSQL integration tests rather than JavaScript coverage. No coverage threshold is imposed. These figures do not imply that future assessment features are implemented or tested.
 
 See the [issue #1 verification record](docs/issue-1-verification.md) for observed local results, the shell RED/GREEN evidence, and outstanding manual actions.
 
+See the [issue #2 verification record](docs/issue-2-verification.md) for database TDD commits, migration/restart checks and local-versus-remote limitations.
+
 ## GitHub Actions and TDD Evidence
 
-[CI](.github/workflows/ci.yml) runs on pushes and pull requests with independent frontend and backend jobs. Each uses Node 24, `npm ci`, and an npm download cache keyed by its own lockfile. Backend checks run tests with coverage and compile TypeScript. Frontend checks run tests with coverage, ESLint, and the production build. Actions are pinned to commit hashes. No PostgreSQL service or deployment is configured.
+[CI](.github/workflows/ci.yml) runs on pushes and pull requests with independent frontend and backend jobs. Each uses Node 24, `npm ci`, and an npm download cache keyed by its own lockfile. The backend provisions an isolated PostgreSQL 17.12 service, waits for readiness, applies migrations, verifies rollback/reapplication, runs unit/integration tests with coverage, type-checks source/tests/scripts and builds. The public CI password is an ephemeral fixture, not a real credential. Frontend checks run tests with coverage, ESLint, and the production build. Actions remain pinned to commit hashes. No deployment is configured.
 
 JUnit and coverage artifacts are retained for 30 days, including failing test runs. Failing commands fail their jobs; failures are not suppressed. Previous runs are not cancelled when a new commit is pushed.
 
 Preserve genuine RED and GREEN commits. To obtain a separate remote CI run for each phase in future work, push RED, allow its run to finish, then push GREEN. Pushing several commits together normally runs CI only for the tip of that push. Local RED/GREEN observations and Git history are evidence separate from GitHub Actions. 
-Remote CI execution has been verified successfully for both
-frontend and backend jobs.
+Issue #1 remote CI execution was verified successfully for both
+frontend and backend jobs. The issue #2 workflow changes still require remote execution after review and an approved push.
 
 [Successful CI run](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/actions/runs/48786575106)
 
@@ -156,11 +209,16 @@ frontend and backend jobs.
 - **ChatGPT:** guided initial frontend/backend package setup, dependency placement correction, backend TypeScript and startup configuration, the health endpoint RED/GREEN cycle, and the start of Tailwind Vite integration.
 - **Codex:** inspected the repository and issue #1; completed the minimal Tailwind shell, frontend test infrastructure and shell RED/GREEN cycle; configured reports, CI, environment conventions, and setup documentation; ran local verification and audited existing attribution.
 
+- **ChatGPT, issue #2 planning:** supplied the architecture and schema decisions reproduced in the implementation request, including soft deletion, historical pricing, money representation and administrator provisioning.
+- **Codex, issue #2 implementation:** implemented the approved design through observed RED/GREEN cycles; added guarded database tooling, real PostgreSQL tests, secure admin input, CI and database documentation; performed local migration/restart verification. No personal reflection was written by Codex.
+
 ### Attribution Practices
 
 Every AI-assisted commit must identify its contributing tools. Codex commits use `Co-authored-by: Codex <AI@users.noreply.github.com>`, with two empty lines before the trailer block. Commits incorporating material ChatGPT contributions also retain `Co-authored-by: ChatGPT <AI@users.noreply.github.com>`. Existing ChatGPT-attributed RED/GREEN history has not been rewritten.
 
 The earlier scaffolding commit `59f67af` has no AI trailer despite the reported ChatGPT assistance. Initial documentation commit `94dd9c8`, README change `e0d7ee9`, and merge `cceb5ef` also have no AI trailer; whether those commits were AI-assisted needs the author's review. Existing ChatGPT trailers have one empty line before the trailer rather than the two requested for this work. No historical commits have been amended or rebased to resolve these concerns.
+
+The author subsequently recorded review of these historical concerns in the issue #1 verification document's Final Verification section. Issue #2 preserves that record and both local/remote documentation histories. Its new commits credit both Codex implementation and the material ChatGPT planning contribution.
 
 ### Reflection on AI Usage
 
@@ -168,6 +226,6 @@ To be written by Varun after development. This personal reflection has not been 
 
 ### AI Conversation History
 
-Complete assessment conversation preservation is **pending**. `prompts/` currently contains a placeholder, not preserved conversations. The available Codex chat reader can truncate content and cannot provide a verified complete export of this session. No substitute transcript has been generated.
+Complete assessment conversation preservation is **pending**. A ChatGPT issue #1 share link is preserved in `prompts/ChatGPT/assessment-sessions.md`. Preserve the separate issue #2 planning session and this complete Codex session as well. The available Codex chat reader can truncate content and cannot provide a verified complete export of this session. No substitute transcript has been generated.
 
 Before submission, preserve every ChatGPT and Codex assessment session in root `prompts/` as the tool's exact export/save or a public share link. If a tool cannot export or save history, preserve a complete verbatim copy of the conversation and identify the tool. Do not summarize, edit, or convert histories. Only credentials, personal information, and local file paths may be redacted. Capture this Codex session after the final response so the complete conversation is included. Review older sessions and attribution concerns before marking AI transparency requirements complete.
