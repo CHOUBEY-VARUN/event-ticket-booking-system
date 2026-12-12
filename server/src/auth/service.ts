@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import { hashPassword } from './password-policy';
 import { AuthError } from './errors';
 import { credentials } from './validation';
 import { findUser, insertUser, type Database } from './users';
@@ -15,7 +16,7 @@ export async function login(db: Database, body: unknown, tokens: ReturnType<type
 }
 export async function register(db: Database, body: unknown) {
   const {email,password} = credentials(body);
-  const user = await insertUser(db, email, await bcrypt.hash(password,12));
+  const user = await insertUser(db, email, await hashPassword(password));
   if (!user) throw new AuthError(409, 'Account already exists');
   return user;
 }
