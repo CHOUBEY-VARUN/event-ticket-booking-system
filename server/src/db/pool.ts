@@ -1,5 +1,5 @@
 import { Pool, type ClientBase } from 'pg';
-import { databaseUrl, type DatabaseTarget } from './config';
+import { DatabaseConfigurationError, databaseUrl, type DatabaseTarget } from './config';
 
 export function createPool(connectionString = databaseUrl('DATABASE_URL')): Pool {
   const pool = new Pool({
@@ -24,7 +24,7 @@ export async function assertDatabaseIdentity(client: ClientBase, target: Databas
   const suffix = target === 'test' ? 'test' : 'dev';
   if (!row || row.database !== `event_booking_${suffix}` || row.username !== `event_${suffix}` ||
       Math.floor(Number(row.version) / 10000) !== 17) {
-    throw new Error('Refusing database operation: unexpected database, role, or PostgreSQL major version');
+    throw new DatabaseConfigurationError('Refusing database operation: unexpected database, role, or PostgreSQL major version');
   }
 }
 

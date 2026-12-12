@@ -1,11 +1,11 @@
 import path from 'node:path';
 import { runner } from 'node-pg-migrate';
-import { localDatabaseUrl, type DatabaseTarget } from './config';
+import { DatabaseConfigurationError, localDatabaseUrl, type DatabaseTarget } from './config';
 import { assertDatabaseIdentity, createPool } from './pool';
 
 export async function migrate(target: DatabaseTarget, direction: 'up' | 'down' = 'up'): Promise<number> {
   if (direction === 'down' && target !== 'test') {
-    throw new Error('Rollback is allowed only against the isolated test database');
+    throw new DatabaseConfigurationError('Rollback is allowed only against the isolated test database');
   }
   const pool = createPool(localDatabaseUrl(target));
   try {

@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { CredentialInputError, readCredentials } from '../admin/credentials';
 import { ProvisioningError, provisionAdministrator } from '../admin/provision';
-import { localDatabaseUrl } from '../db/config';
+import { DatabaseConfigurationError, localDatabaseUrl } from '../db/config';
 import { assertDatabaseIdentity, createPool } from '../db/pool';
 
 async function main(): Promise<void> {
@@ -21,7 +21,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof ProvisioningError || error instanceof CredentialInputError
+  console.error(error instanceof ProvisioningError || error instanceof CredentialInputError || error instanceof DatabaseConfigurationError
     ? error.message
     : 'Administrator creation failed. Check database configuration, readiness and migrations. No credentials are logged.');
   process.exitCode = 1;
