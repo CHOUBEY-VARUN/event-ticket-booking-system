@@ -13,6 +13,23 @@ jobs:
     name: Backend
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17.12-bookworm
+        env:
+          POSTGRES_DB: event_booking_test
+          POSTGRES_USER: event_test
+          # Disposable CI-only credential; never use for development or production.
+          POSTGRES_PASSWORD: ci_test_only_password
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U event_test -d event_booking_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgresql://event_test:ci_test_only_password@127.0.0.1:5434/event_booking_test
     defaults:
       run:
         working-directory: server
@@ -25,9 +42,17 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Wait for PostgreSQL 17
+        run: npm run db:ready:test
+      - name: Apply migrations
+        run: npm run db:migrate:test
+      - name: Verify rollback and reapplication on the disposable database
+        run: npm run db:verify:migrations -- --confirm-test-reset
       - name: Test with coverage and JUnit report
         id: tests
         run: npm run test:ci
+      - name: Type-check source, tests and database scripts
+        run: npm run typecheck
       - name: Compile TypeScript
         run: npm run build
       - name: Upload test evidence
