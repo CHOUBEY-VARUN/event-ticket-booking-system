@@ -7,7 +7,7 @@ import { tokenService } from './tokens';
 // Public dummy hash, cost 12: unknown accounts still perform a bcrypt comparison.
 const dummyHash = '$2b$12$TduzQZgXqMgJuAKJwGpOSejx9/xhn04B7f.NQG3BELCB0VNVden2G';
 export async function login(db: Database, body: unknown, tokens: ReturnType<typeof tokenService>) {
-  const {email,password}=credentials(body);
+  const {email,password}=credentials(body,false);
   const row=await findUser(db,email);
   const matches=await bcrypt.compare(password,row?.password_hash ?? dummyHash);
   if (!row || !matches) throw new AuthError(401,'Invalid email or password');
