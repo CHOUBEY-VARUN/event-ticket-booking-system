@@ -53,4 +53,3 @@ it('creates the requested access-path indexes without a user/event uniqueness co
     expect(indexes.get('bookings_event_id_idx')).toContain('(event_id)');
   } finally { await pool.end(); }
 });
-

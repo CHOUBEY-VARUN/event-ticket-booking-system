@@ -27,4 +27,3 @@ export async function assertDatabaseIdentity(client: ClientBase, target: Databas
     throw new DatabaseConfigurationError('Refusing database operation: unexpected database, role, or PostgreSQL major version');
   }
 }
-

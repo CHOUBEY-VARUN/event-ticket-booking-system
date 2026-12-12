@@ -91,4 +91,3 @@ describe('Bookings persistence', () => {
       .rejects.toMatchObject({ code: '23502' });
   });
 });
-

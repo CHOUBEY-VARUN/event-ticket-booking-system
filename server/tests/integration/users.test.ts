@@ -40,4 +40,3 @@ describe('Users persistence', () => {
       Object.values(values))).rejects.toMatchObject({ code: '23502' });
   });
 });
-

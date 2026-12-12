@@ -41,4 +41,3 @@ describe('Administrator provisioning', () => {
     expect((await db().query('SELECT count(*)::int AS count FROM users WHERE email=$1', ['admin@example.com'])).rows[0].count).toBe(0);
   });
 });
-

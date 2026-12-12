@@ -28,4 +28,3 @@ export async function provisionAdministrator(
   }
   return administrator;
 }
-

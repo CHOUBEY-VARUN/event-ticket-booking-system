@@ -31,4 +31,3 @@ export async function migrate(target: DatabaseTarget, direction: 'up' | 'down' =
     await pool.end();
   }
 }
-
