@@ -6,7 +6,7 @@ import { assertDatabaseIdentity, createPool } from '../../src/db/pool';
 // Each test gets a transaction and its own connection. No truncate/drop cleanup.
 export function databaseFixture() {
   const pool = createPool(localDatabaseUrl('test'));
-  let client: PoolClient;
+  let client: PoolClient | undefined;
   beforeAll(async () => {
     const probe = await pool.connect();
     try { await assertDatabaseIdentity(probe, 'test'); } finally { probe.release(); }
@@ -17,10 +17,13 @@ export function databaseFixture() {
   });
   afterEach(async () => {
     if (client) {
-      try { await client.query('ROLLBACK'); } finally { client.release(); }
+      try { await client.query('ROLLBACK'); } finally { client.release(); client = undefined; }
     }
   });
   afterAll(async () => { await pool.end(); });
-  return () => client;
+  return () => {
+    if (!client) throw new Error('Database fixture is not active');
+    return client;
+  };
 }
 

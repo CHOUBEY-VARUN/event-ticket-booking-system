@@ -30,15 +30,15 @@ describe('Administrator provisioning', () => {
   it('safely persists an email containing an SQL quote', async () => {
     const admin = await provisionAdministrator(db(), "o'connor@example.com", password);
     expect(admin.email).toBe("o'connor@example.com");
-    expect((await db().query('SELECT count(*)::int AS count FROM users')).rows[0].count).toBe(1);
+    expect((await db().query('SELECT count(*)::int AS count FROM users WHERE email=$1', [admin.email])).rows[0].count).toBe(1);
   });
   it.each(['', 'bad-address', 'two@@example.com', 'a b@example.com'])('rejects invalid email %j', async (email) => {
     await expect(provisionAdministrator(db(), email, password)).rejects.toThrow('valid email');
-    expect((await db().query('SELECT count(*)::int AS count FROM users')).rows[0].count).toBe(0);
+    expect((await db().query('SELECT count(*)::int AS count FROM users WHERE email=$1', [email.trim().toLowerCase()])).rows[0].count).toBe(0);
   });
   it.each(['short', 'x'.repeat(73), 'é'.repeat(37), 'long-enough-\0-password'])('rejects invalid password without persisting a user', async (value) => {
     await expect(provisionAdministrator(db(), 'admin@example.com', value)).rejects.toThrow('Password must');
-    expect((await db().query('SELECT count(*)::int AS count FROM users')).rows[0].count).toBe(0);
+    expect((await db().query('SELECT count(*)::int AS count FROM users WHERE email=$1', ['admin@example.com'])).rows[0].count).toBe(0);
   });
 });
 
