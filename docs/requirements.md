@@ -15,7 +15,7 @@
 - [x] Issue #1 AI preservation practices and historical attribution reviewed (full assessment histories tracked below)
 
 The environment checklist does not imply completion of application features below.
-The current API only implements `GET /api/health`.
+The API implements GET /api/health and POST /api/auth/register and /api/auth/login. Authentication and administrator middleware are reusable; feature endpoints remain pending.
 
 ## Database Schema and Persistence — Issue #2
 
@@ -33,14 +33,14 @@ The current API only implements `GET /api/health`.
 - [ ] Docker container startup/restart execution (local engine unavailable)
 - [ ] Issue #2 remote GitHub Actions execution (pending approved push)
 
-Schema support does not implement future booking/event/authentication services.
+Issue #2 schema support is separate from the authentication implementation below; booking and event services remain pending.
 
 ## Backend
 
-- [ ] User registration
-- [ ] User login
-- [ ] Token-based authentication
-- [ ] Admin authorization
+- [x] User registration
+- [x] User login
+- [x] Token-based authentication
+- [x] Admin authorization
 - [ ] Create event
 - [ ] List upcoming events
 - [ ] Search and filter events
