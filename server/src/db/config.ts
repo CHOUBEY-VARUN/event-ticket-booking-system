@@ -1,19 +1,21 @@
+export class DatabaseConfigurationError extends Error {}
+
 export type DatabaseTarget = 'dev' | 'test';
 type Environment = Record<string, string | undefined>;
 
 export function databaseUrl(variable: 'DATABASE_URL' | 'TEST_DATABASE_URL', env: Environment = process.env): string {
   const value = env[variable];
-  if (!value) throw new Error(`${variable} is required`);
+  if (!value) throw new DatabaseConfigurationError(`${variable} is required`);
   try {
     const url = new URL(value);
     if (!['postgres:', 'postgresql:'].includes(url.protocol) ||
         !url.hostname || !url.username || !url.password ||
         !/^\/[a-zA-Z0-9_]+$/.test(url.pathname) || url.search || url.hash) {
-      throw new Error();
+      throw new DatabaseConfigurationError();
     }
   } catch {
     // Never include a connection string (which contains credentials) in errors.
-    throw new Error(`${variable} must be a PostgreSQL URL with user, password, host and database; query options are not supported`);
+    throw new DatabaseConfigurationError(`${variable} must be a PostgreSQL URL with user, password, host and database; query options are not supported`);
   }
   return value;
 }
@@ -26,7 +28,7 @@ export function localDatabaseUrl(target: DatabaseTarget, env: Environment = proc
   if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) ||
       url.pathname !== `/event_booking_${suffix}` ||
       decodeURIComponent(url.username) !== `event_${suffix}`) {
-    throw new Error(`${variable} must target the local event_booking_${suffix} database as event_${suffix}`);
+    throw new DatabaseConfigurationError(`${variable} must target the local event_booking_${suffix} database as event_${suffix}`);
   }
   if (target === 'test' && env.DATABASE_URL) {
     const dev = new URL(databaseUrl('DATABASE_URL', env));
@@ -35,7 +37,7 @@ export function localDatabaseUrl(target: DatabaseTarget, env: Environment = proc
         (dev.hostname === url.hostname ||
          (['localhost', '127.0.0.1', '[::1]'].includes(dev.hostname) &&
           ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)))) {
-      throw new Error('Development and test databases must be different');
+      throw new DatabaseConfigurationError('Development and test databases must be different');
     }
   }
   return value;
