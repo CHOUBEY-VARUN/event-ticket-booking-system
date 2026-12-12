@@ -2,7 +2,7 @@ import express, { type ErrorRequestHandler } from 'express';
 import { type Database } from './auth/users';
 import { register } from './auth/service';
 import { AuthError } from './auth/errors';
-export function createApp(db?: Database) {
+export function createApp(db?: Database, _secret?: string) {
   const app = express();
   app.get('/api/health', (_req, res) => { res.json({status:'ok'}); });
   app.use(express.json({limit:'16kb'}));
