@@ -8,10 +8,18 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "test:ci": "vitest run --coverage --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml"
+    "test": "vitest run --config vitest.all.config.mts",
+    "test:watch": "vitest --config vitest.all.config.mts",
+    "db:ready:dev": "tsx src/cli/database.ts ready dev",
+    "db:rollback:test": "tsx src/cli/database.ts down test --confirm-test-rollback",
+    "db:migrate:dev": "tsx src/cli/database.ts up dev",
+    "db:ready:test": "tsx src/cli/database.ts ready test",
+    "db:migrate:test": "tsx src/cli/database.ts up test",
+    "typecheck": "tsc --project tsconfig.tests.json",
+    "test:integration": "vitest run --config vitest.integration.config.mts",
+    "test:ci": "vitest run --config vitest.all.config.mts --coverage --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml",
+    "test:unit": "vitest run",
+    "test:coverage": "vitest run --config vitest.all.config.mts --coverage"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +31,7 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
+    "node-pg-migrate": "9.0.1",
     "pg": "^8.23.1"
   },
   "devDependencies": {
