@@ -4,6 +4,21 @@ import {createApp} from '../../src/app';
 import {databaseFixture} from '../helpers/database';
 import {bearer,eventInput,eventSecret} from '../helpers/events';
 const db=databaseFixture();
+it('applies individual filters and excludes past events',async()=>{
+ const app=createApp(db(),eventSecret),input=eventInput();
+ input.name=input.eventCode;input.venue=input.eventCode;input.category=input.eventCode;
+ const created=(await request(app).post('/api/events').set('Authorization',bearer()).send(input)).body;
+ for(const key of ['name','venue','category']){
+   const result=await request(app).get('/api/events/search').query({[key]:input.eventCode.toLowerCase()}).set('Authorization',bearer()).expect(200);
+   expect(result.body.map((r:{id:string})=>r.id)).toEqual([created.id]);
+ }
+ for(const query of [{from:input.startsAt},{to:input.startsAt},{minPricePaise:input.ticketPricePaise},{maxPricePaise:input.ticketPricePaise}]){
+   const result=await request(app).get('/api/events/search').query({...query,name:input.name}).set('Authorization',bearer()).expect(200);
+   expect(result.body.map((r:{id:string})=>r.id)).toEqual([created.id]);
+ }
+ await db().query("UPDATE events SET starts_at=statement_timestamp()-interval '1 second' WHERE id=$1",[created.id]);
+ await request(app).get('/api/events/search').query({name:input.name}).set('Authorization',bearer()).expect(200,[]);
+});
 it('combines inclusive filters and treats wildcard characters literally',async()=>{
   const app=createApp(db(),eventSecret),input={...eventInput(),name:'Unique %_\\ Concert',venue:'Test Venue',category:'Experimental',ticketPricePaise:'9007199254740993'};
   const event=await request(app).post('/api/events').set('Authorization',bearer()).send(input).expect(201);
