@@ -5,10 +5,23 @@ import { AuthError } from './auth/errors';
 export function createApp(db?: Database, secret?: string) {
   const app = express();
   app.get('/api/health', (_req, res) => { res.json({status:'ok'}); });
-  app.use(express.json({limit:'16kb'}));
+  const parseJson = express.json({limit:'16kb'});
+  app.use((req, res, next) => {
+    parseJson(req, res, (error: unknown) => {
+      // Classify only errors originating from this parser, never arbitrary
+      // status/type properties on errors thrown by application or database code.
+      const type = error && typeof error === 'object' && 'type' in error ? error.type : undefined;
+      if (type === 'charset.unsupported' || type === 'encoding.unsupported') {
+        next(new AuthError(415, 'Unsupported request encoding'));
+      } else if (typeof type === 'string' && ['entity.parse.failed', 'entity.too.large', 'request.aborted', 'request.size.invalid'].includes(type)) {
+        next(new AuthError(400, 'Invalid request body'));
+      } else {
+        next(error);
+      }
+    });
+  });
   if (db) app.use('/api/auth',authenticationRoutes(db,secret));
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {
-    if (['entity.parse.failed','entity.too.large'].includes(error?.type)) { res.status(400).json({error:'Invalid request body'}); return; }
     res.status(error instanceof AuthError ? error.status : 500).json({error: error instanceof AuthError ? error.message : 'Internal server error'});
   };
   app.use(errors);

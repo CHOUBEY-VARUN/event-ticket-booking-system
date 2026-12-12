@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {expect,it} from 'vitest';
+import {expect,it,vi} from 'vitest';
 import request from 'supertest';
 import {createApp} from '../../src/app';
 import {createPool,assertDatabaseIdentity} from '../../src/db/pool';
@@ -7,6 +7,12 @@ import {localDatabaseUrl} from '../../src/db/config';
 import {databaseFixture} from '../helpers/database';
 const db=databaseFixture();
 const secret='security-test-only-secret-32-bytes';
+it('does not trust parser-like properties on unexpected application errors',async()=>{
+  const query=vi.spyOn(db(),'query').mockRejectedValueOnce(Object.assign(new Error('private database detail'),{status:415,type:'charset.unsupported'}));
+  try {
+    await request(createApp(db(),secret)).post('/api/auth/login').send({email:'unexpected@example.com',password:'Failure-Fixture-Password!'}).expect(500,{error:'Internal server error'});
+  } finally { query.mockRestore(); }
+});
 it('rejects malformed JSON without exposing body or parser details',async()=>{
   await request(createApp(db(),secret)).post('/api/auth/register').set('Content-Type','application/json').send('{"password":"sensitive",').expect(400,{error:'Invalid request body'});
 });
