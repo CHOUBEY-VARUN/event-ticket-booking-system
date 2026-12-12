@@ -1,0 +1,33 @@
+import {expect,it} from 'vitest';
+import request from 'supertest';
+import {randomUUID} from 'node:crypto';
+import {createApp} from '../../src/app';
+import {databaseFixture} from '../helpers/database';
+import {bearer,eventInput,eventSecret} from '../helpers/events';
+const db=databaseFixture();
+it('updates full metadata while preserving inventory and historical bookings',async()=>{
+ const app=createApp(db(),eventSecret),input=eventInput();
+ const event=(await request(app).post('/api/events').set('Authorization',bearer()).send(input).expect(201)).body;
+ const user=(await db().query("INSERT INTO users(email,password_hash) VALUES($1,'fixture') RETURNING id",[`${randomUUID()}@example.com`])).rows[0];
+ await db().query("INSERT INTO bookings(user_id,event_id,quantity,unit_price_paise) VALUES($1,$2,2,100)",[user.id,event.id]);
+ await db().query("UPDATE events SET available_seats=8,updated_at='2000-01-01' WHERE id=$1",[event.id]);
+ const {totalSeats,...metadata}=input;const update={...metadata,eventCode:' updated-code ',ticketPricePaise:'200',startsAt:new Date(Date.now()+172800000).toISOString()};
+ const response=await request(app).put(`/api/events/${event.id}`).set('Authorization',bearer()).send(update).expect(200);
+ expect(response.body).toMatchObject({...update,eventCode:'UPDATED-CODE',totalSeats,availableSeats:8});
+ expect((await db().query('SELECT unit_price_paise,total_price_paise FROM bookings WHERE event_id=$1',[event.id])).rows[0]).toEqual({unit_price_paise:'100',total_price_paise:'200'});
+ expect((await db().query('SELECT updated_at FROM events WHERE id=$1',[event.id])).rows[0].updated_at.getFullYear()).toBeGreaterThan(2000);
+});
+it('rejects capacity edits, missing/deleted IDs and duplicates without aborting caller transaction',async()=>{
+ const app=createApp(db(),eventSecret),input=eventInput();
+ const first=(await request(app).post('/api/events').set('Authorization',bearer()).send(input)).body;
+ const second=(await request(app).post('/api/events').set('Authorization',bearer()).send(eventInput())).body;
+ const {totalSeats,...metadata}=input;
+ await request(app).put(`/api/events/${second.id}`).set('Authorization',bearer()).send(metadata).expect(409);
+ expect((await db().query('SELECT 1 AS n')).rows[0].n).toBe(1);
+ await request(app).put(`/api/events/${first.id}`).set('Authorization',bearer()).send(input).expect(400);
+ await request(app).put('/api/events/bad-id').set('Authorization',bearer()).send(metadata).expect(400);
+ await request(app).put(`/api/events/${randomUUID()}`).set('Authorization',bearer()).send(metadata).expect(404);
+ await db().query('UPDATE events SET deleted_at=NOW() WHERE id=$1',[first.id]);
+ await request(app).put(`/api/events/${first.id}`).set('Authorization',bearer()).send(metadata).expect(404);
+ await request(app).put(`/api/events/${second.id}`).set('Authorization',bearer('USER')).send(metadata).expect(403);
+});
