@@ -7,6 +7,13 @@ import { databaseFixture } from '../helpers/database';
 const db=databaseFixture();
 const secret='login-test-only-secret-material-32-bytes';
 const password='Fixture-Login-Password!';
+it('treats a short incorrect password as invalid credentials rather than a registration-policy error',async()=>{
+  const app=createApp(db(),secret);
+  await request(app).post('/api/auth/register').send({email:'short-wrong@example.com',password}).expect(201);
+  for (const email of ['short-wrong@example.com','short-unknown@example.com']) {
+    await request(app).post('/api/auth/login').send({email,password:'wrong'}).expect(401,{error:'Invalid email or password'});
+  }
+});
 it('logs in a registered USER with normalized email and safe details', async()=>{
   const app=createApp(db(),secret);
   const registered=await request(app).post('/api/auth/register').send({email:'login@example.com',password}).expect(201);
