@@ -19,7 +19,8 @@
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "test:ci": "vitest run --config vitest.all.config.mts --coverage --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml",
     "test:unit": "vitest run",
-    "test:coverage": "vitest run --config vitest.all.config.mts --coverage"
+    "test:coverage": "vitest run --config vitest.all.config.mts --coverage",
+    "admin:create": "tsx src/cli/create-admin.ts"
   },
   "keywords": [],
   "author": "",
