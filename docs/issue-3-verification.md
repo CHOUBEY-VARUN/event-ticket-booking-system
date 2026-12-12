@@ -115,3 +115,57 @@ original assessment conflicts were identified in available source material.
 Independent review and successful remote CI are still required before acceptance.
 
 The temporary PostgreSQL test cluster was stopped after verification.
+
+## Review remediation — 2026-12-12
+
+Continued from clean feature/issue-3-authentication at 5bf013e without rewriting
+history. Addressed both P2 findings in separate observed regression cycles:
+
+| Finding | RED | Observed failure | GREEN |
+| --- | --- | --- | --- |
+| Email controls | a17e769 | Ten registration/login cases fail: NUL returns 500; other controls are persisted or reach login lookup | 707eb2f: all 42 relevant integration tests and type checks pass |
+| Unsupported charset/encoding | af9ac0a | Both real parser requests return 500 instead of 415 | 7afa26d: all 171 backend tests, type checks and build pass |
+
+Email regressions cover NUL, C0, DEL, C1 and a leading tab. Spies call through
+to the actual test client and bcrypt and assert no SQL/hash calls on invalid
+input; they are restored before fixture rollback. Raw email is validated so
+normalization cannot conceal controls. Existing ordinary email normalization
+and administrator provisioning tests remain green.
+
+Parser classification is confined to its callback. Unsupported charset and
+content encoding return 415 with `Unsupported request encoding`. Malformed JSON,
+oversized bodies, aborted requests and invalid body sizes map to sanitized 400.
+Other errors retain safe 500 responses; arbitrary status properties are never
+trusted. A fault-injection test verifies that a database error carrying parser-like
+type/status properties still returns 500. No schema/dependency changes were made.
+
+Actual remediation commands included the focused regression files, the four
+email/admin/login/registration integration files, and final:
+
+```powershell
+npm run test:ci --prefix server
+npm run typecheck --prefix server
+npm run build --prefix server
+npm ci --prefix client
+npm run test:ci --prefix client
+npm run lint --prefix client
+npm run build --prefix client
+git diff --check
+```
+
+Final backend result: **171 tests passed across 18 files** against guarded native
+PostgreSQL 17.12 test database on port 55434. Coverage: statements 99.37% (159/160),
+branches 94.85% (129/136), functions 92.30% (36/39), lines 99.27% (136/137).
+Type-check and production compilation passed. Existing coverage exclusions were
+unchanged. Test database was stopped afterward; development data was untouched.
+
+The frontend EPERM lock was identified through Windows process/module inspection:
+PID 16568 was this repository's Vite server and had loaded the Lightning CSS
+native binary. Only that related frontend process was stopped. The backend
+watcher and unrelated processes were left running. `npm ci` then succeeded
+(305 packages added, zero reported vulnerabilities), followed by one passing
+frontend test, 100% measured-shell coverage, lint and production build. Vite was
+restarted after verification. No frontend tracked files or lockfiles changed.
+
+Remote CI and full AI conversation preservation remain pending. No push, merge,
+issue closure, fabricated export or personal reflection was performed.
