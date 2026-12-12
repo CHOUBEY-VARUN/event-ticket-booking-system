@@ -2,6 +2,7 @@ import express, { type ErrorRequestHandler } from 'express';
 import { type Database } from './auth/users';
 import { authenticationRoutes } from './auth/routes';
 import { AuthError } from './auth/errors';
+import { eventRoutes } from './events/routes';
 export function createApp(db?: Database, secret?: string) {
   const app = express();
   app.get('/api/health', (_req, res) => { res.json({status:'ok'}); });
@@ -21,6 +22,7 @@ export function createApp(db?: Database, secret?: string) {
     });
   });
   if (db) app.use('/api/auth',authenticationRoutes(db,secret));
+  if (db) app.use('/api/events',eventRoutes(db,secret));
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {
     res.status(error instanceof AuthError ? error.status : 500).json({error: error instanceof AuthError ? error.message : 'Internal server error'});
   };
