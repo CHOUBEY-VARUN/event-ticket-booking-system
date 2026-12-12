@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17.12-bookworm
+    environment:
+      POSTGRES_DB: event_booking_dev
+      POSTGRES_USER: event_dev
+      POSTGRES_PASSWORD: ${DB_DEV_PASSWORD:?Set DB_DEV_PASSWORD in the root .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U event_dev -d event_booking_dev"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  db-test:
+    image: postgres:17.12-bookworm
+    environment:
+      POSTGRES_DB: event_booking_test
+      POSTGRES_USER: event_test
+      POSTGRES_PASSWORD: ${DB_TEST_PASSWORD:?Set DB_TEST_PASSWORD in the root .env}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - postgres_test:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U event_test -d event_booking_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+volumes:
+  postgres_dev:
+  postgres_test:
+
