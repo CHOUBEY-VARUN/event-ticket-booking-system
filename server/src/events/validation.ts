@@ -35,3 +35,15 @@ export function capacity(value: unknown): number {
   if(typeof value!=='number'||!Number.isInteger(value)||value<0||value>2147483647) return invalid();
   return value;
 }
+export function searchFilters(query: Record<string,unknown>) {
+  const result: Record<string,string>={};
+  for(const [key,value] of Object.entries(query)){
+    if(['name','venue','category'].includes(key)) result[key]=text(value,key==='category'?100:200);
+    else if(['from','to'].includes(key)) result[key]=timestamp(value);
+    else if(['minPricePaise','maxPricePaise'].includes(key)) result[key]=money(value);
+    else invalid();
+  }
+  if(result.from&&result.to&&result.from>result.to) invalid();
+  if(result.minPricePaise&&result.maxPricePaise&&BigInt(result.minPricePaise)>BigInt(result.maxPricePaise)) invalid();
+  return result;
+}
