@@ -20,7 +20,9 @@
     "test:ci": "vitest run --config vitest.all.config.mts --coverage --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml",
     "test:unit": "vitest run",
     "test:coverage": "vitest run --config vitest.all.config.mts --coverage",
-    "admin:create": "tsx src/cli/create-admin.ts"
+    "admin:create": "tsx src/cli/create-admin.ts",
+    "db:verify:migrations": "tsx scripts/verify-migrations.ts",
+    "db:probe": "tsx scripts/persistence-probe.ts"
   },
   "keywords": [],
   "author": "",
