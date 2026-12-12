@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. The HTTP application still consists of a minimal React shell and `GET /api/health`, returning HTTP 200 with `{"status":"ok"}`. Booking, authentication and event-management services are not implemented. See [requirements](docs/requirements.md) for the remaining scope.
+An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. Issue #3 adds backend registration, login, JWT authentication and administrator authorization middleware. The React shell remains minimal; booking and event-management services are not implemented. GET /api/health still returns HTTP 200 with {"status":"ok"}. See [requirements](docs/requirements.md) for the remaining scope.
 
 ## Technology Stack
 
@@ -80,9 +80,9 @@ if (-not (Test-Path client/.env)) {
 
 Set distinct local passwords in root `.env` (`DB_DEV_PASSWORD`, `DB_TEST_PASSWORD`) and replace the corresponding URL password placeholders in `server/.env`. URL-encode special characters in connection-string passwords. If `server/.env` already exists from issue #1, add the new database variables from the template without discarding existing values. The development URL uses `event_dev`, database `event_booking_dev`, port 5433; the test URL uses `event_test`, database `event_booking_test`, port 5434. These guarded local identities are intentional.
 
-`server/.env.example` also retains `PORT=3000`. The backend defaults to port 3000 without an environment file. `client/.env.example` reserves `VITE_API_BASE_URL=/api` for future API calls. Those calls should use `import.meta.env.VITE_API_BASE_URL ?? '/api'` as the base, without a trailing slash, then append endpoint paths such as `/health`. The current shell makes no API calls and does not yet consume this value.
+`server/.env.example` also retains `PORT=3000`. The backend defaults to port 3000, but startup now requires DATABASE_URL and JWT_SECRET. Health/unit-test imports remain configuration-independent. `client/.env.example` reserves `VITE_API_BASE_URL=/api` for future API calls. Those calls should use `import.meta.env.VITE_API_BASE_URL ?? '/api'` as the base, without a trailing slash, then append endpoint paths such as `/health`. The current shell makes no API calls and does not yet consume this value.
 
-Vite proxies `/api` to `http://127.0.0.1:3000` during development, keeping browser requests on the frontend origin. If you change the backend port, update the proxy target in `client/vite.config.ts` too. This is a development convenience, not production routing. Restart Vite after changing environment values. `VITE_*` values are public and embedded at build time: never put secrets in them. JWT configuration is deferred.
+Vite proxies `/api` to `http://127.0.0.1:3000` during development, keeping browser requests on the frontend origin. If you change the backend port, update the proxy target in `client/vite.config.ts` too. This is a development convenience, not production routing. Restart Vite after changing environment values. `VITE_*` values are public and embedded at build time: never put secrets in them. JWT_SECRET is required by backend startup; generate and configure it using [authentication setup](docs/authentication.md). Never expose it to frontend code.
 
 Actual `.env` files, dependencies, builds, coverage, and test reports are ignored by Git. All three `.env.example` files are tracked. Compose stores data in separate named volumes; ordinary restart/down preserves them. Do not use `docker compose down -v` unless intentionally deleting both local databases. Changing an environment password does not rotate an existing database role.
 
@@ -119,7 +119,7 @@ The reset command deletes test data. There is no development rollback command. G
 
 ## Development
 
-Start the backend in one terminal and the frontend in another:
+Configure JWT_SECRET using [authentication setup](docs/authentication.md) and apply development migrations first. Start the backend in one terminal and the frontend in another:
 
 ```powershell
 # Terminal 1
@@ -196,7 +196,7 @@ See the [issue #2 verification record](docs/issue-2-verification.md) for databas
 
 JUnit and coverage artifacts are retained for 30 days, including failing test runs. Failing commands fail their jobs; failures are not suppressed. Previous runs are not cancelled when a new commit is pushed.
 
-Preserve genuine RED and GREEN commits. To obtain a separate remote CI run for each phase in future work, push RED, allow its run to finish, then push GREEN. Pushing several commits together normally runs CI only for the tip of that push. Local RED/GREEN observations and Git history are evidence separate from GitHub Actions. 
+Preserve genuine RED and GREEN commits. To obtain a separate remote CI run for each phase in future work, push RED, allow its run to finish, then push GREEN. Pushing several commits together normally runs CI only for the tip of that push. Local RED/GREEN observations and Git history are evidence separate from GitHub Actions.
 Issue #1 remote CI execution was verified successfully for both
 frontend and backend jobs. The issue #2 workflow changes still require remote execution after review and an approved push.
 
@@ -211,6 +211,10 @@ frontend and backend jobs. The issue #2 workflow changes still require remote ex
 
 - **ChatGPT, issue #2 planning:** supplied the architecture and schema decisions reproduced in the implementation request, including soft deletion, historical pricing, money representation and administrator provisioning.
 - **Codex, issue #2 implementation:** implemented the approved design through observed RED/GREEN cycles; added guarded database tooling, real PostgreSQL tests, secure admin input, CI and database documentation; performed local migration/restart verification. No personal reflection was written by Codex.
+
+- **Codex, issue #3:** implemented registration/login, JWT validation, authorization middleware, shared credential policy and security tests through committed RED/GREEN cycles. Preserved the established ChatGPT planning attribution; no personal reflection or conversation export was fabricated.
+
+See [authentication contracts](docs/authentication.md) and [issue #3 verification](docs/issue-3-verification.md). Complete issue #3 conversation preservation remains pending.
 
 ### Attribution Practices
 
