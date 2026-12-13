@@ -781,3 +781,29 @@ form > label {
     padding: 24px;
   }
 }
+
+.admin-page .page-heading h1 { margin-bottom: 8px; }
+.admin-page .page-heading p { margin: 0; }
+.admin-page h2 .result-count { vertical-align: middle; }
+.admin-event-list { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; }
+.admin-event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 20px;
+  padding: clamp(16px, 2.5vw, 24px);
+  overflow-wrap: anywhere;
+}
+.admin-event h3 { margin-bottom: 4px; }
+.admin-event p:last-child { margin: 0; }
+.admin-event-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.admin-event-details dt { color: #5c6c62; font-size: 0.75rem; }
+.admin-event-details dd { margin: 4px 0 0; font-size: 0.9rem; font-weight: 600; }
+@media (max-width: 760px) {
+  .admin-event { grid-template-columns: minmax(0, 1fr); }
+  .admin-event-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
