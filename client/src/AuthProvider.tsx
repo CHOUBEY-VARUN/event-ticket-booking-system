@@ -1,0 +1,32 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { ApiError, request } from './api'
+import type { Session } from './api'
+import { AuthContext, expiration, sessionKey, storedSession } from './auth-context'
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState(storedSession)
+  const [notice, setNotice] = useState('')
+  const clear = useCallback((message = '') => {
+    try { localStorage.removeItem(sessionKey) } catch { /* In-memory logout still works. */ }
+    setSession(null); setNotice(message)
+  }, [])
+  const expire = useCallback(() => clear('Your session has expired. Please log in again.'), [clear])
+  useEffect(() => {
+    if (!session) return
+    const timer = setTimeout(expire, Math.min(expiration(session) - Date.now(), 2147483647))
+    const sync = () => { if (!storedSession()) clear() }
+    window.addEventListener('storage', sync)
+    return () => { clearTimeout(timer); window.removeEventListener('storage', sync) }
+  }, [session, expire, clear])
+  const api = useCallback(async <T,>(path: string, init?: RequestInit): Promise<T> => {
+    try { return await request<T>(path, init, session?.token) }
+    catch (error) { if (error instanceof ApiError && error.status === 401) expire(); throw error }
+  }, [session, expire])
+  function login(value: Session) {
+    if (expiration(value) <= Date.now()) throw new Error('Your session has expired. Please log in again.')
+    try { localStorage.setItem(sessionKey, JSON.stringify(value)) } catch { throw new Error('Browser storage is unavailable. Enable site storage to log in.') }
+    setSession(value); setNotice('')
+  }
+  return <AuthContext value={{ session, notice, login, logout: () => clear(), api }}>{children}</AuthContext>
+}

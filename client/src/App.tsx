@@ -1,9 +1,25 @@
-function App() {
-  return (
-    <main className="min-h-screen bg-slate-50 p-8 text-slate-900">
-      <h1 className="text-3xl font-bold">Event Ticket Booking System</h1>
-    </main>
-  )
-}
+import { useEffect } from 'react'
+import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { AuthProvider } from './AuthProvider'
+import { AuthPage } from './AuthPage'
+import { useAuth } from './auth-context'
 
-export default App
+function Protected() {
+  const { session } = useAuth()
+  const location = useLocation()
+  return session ? <Outlet /> : <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+}
+function Layout() {
+  const { session, logout } = useAuth()
+  const location = useLocation()
+  useEffect(() => { document.title = `${location.pathname === '/bookings' ? 'My bookings' : location.pathname === '/login' ? 'Log in' : location.pathname === '/register' ? 'Create account' : 'Discover events'} · Gather` }, [location.pathname])
+  return <><a className="skip-link" href="#main">Skip to content</a><header className="site-header"><div className="header-inner"><Link className="brand" to="/" aria-label="Gather home"><span className="brand-icon" aria-hidden="true">g.</span>gather<span className="brand-dot">®</span></Link>{session ? <><nav aria-label="Main navigation"><NavLink to="/" end>Discover</NavLink><NavLink to="/bookings">My bookings</NavLink></nav><div className="account"><span className="account-email" title={session.user.email}>{session.user.email}</span><button className="button subtle" onClick={logout}>Log out</button></div></> : <span className="header-tagline">Experiences worth being there for.</span>}</div></header><main id="main" tabIndex={-1} className="container"><Outlet /></main><footer className="site-footer"><span className="brand-small">gather.</span><span>A little less scrolling. A little more living.</span><span>Event Ticket Booking System</span></footer></>
+}
+function EventsPlaceholder() {
+  const { api } = useAuth()
+  useEffect(() => { const controller = new AbortController(); void api('/events', { signal: controller.signal }).catch(() => {}); return () => controller.abort() }, [api])
+  return <h1>Find your next experience</h1>
+}
+export default function App() {
+  return <AuthProvider><Routes><Route element={<Layout />}><Route path="login" element={<AuthPage />} /><Route path="register" element={<AuthPage register />} /><Route element={<Protected />}><Route index element={<EventsPlaceholder />} /><Route path="bookings" element={<h1>My bookings</h1>} /></Route><Route path="*" element={<section className="empty"><h1>Page not found</h1><p>This page may have moved.</p><Link to="/">Back to discover</Link></section>} /></Route></Routes></AuthProvider>
+}
