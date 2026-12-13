@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { TicketEvent } from './api'
 import { AdminEventForm } from './AdminEventForm'
+import { AdminMutationForm } from './AdminMutationForm'
 import { formatDate, formatMoney } from './format'
 import { Empty, Feedback } from './ui'
 import { useResource } from './useResource'
 
-type AdminAction = { kind: 'create' } | { kind: 'edit'; event: TicketEvent }
+type AdminAction = { kind: 'create' } | { kind: 'edit' | 'delete'; event: TicketEvent }
 
 function EventRow({ event, open }: {
   event: TicketEvent
@@ -27,6 +28,8 @@ function EventRow({ event, open }: {
       <div className="admin-actions">
         <button className="button" aria-label={`Edit ${event.name} (${event.eventCode})`}
           onClick={(e) => open({ kind: 'edit', event }, e.currentTarget)}>Edit</button>
+        <button className="button danger" aria-label={`Delete ${event.name} (${event.eventCode})`}
+          onClick={(e) => open({ kind: 'delete', event }, e.currentTarget)}>Delete</button>
       </div>
     </li>
   )
@@ -77,9 +80,17 @@ export function AdminEventsPage() {
           onClick={(e) => open({ kind: 'create' }, e.currentTarget)}>Create event</button>
       </header>
       {notice && <p className="notice" role="status">{notice}</p>}
-      {action && (
+      {(action?.kind === 'create' || action?.kind === 'edit') && (
         <AdminEventForm event={action.kind === 'edit' ? action.event : undefined}
           onCancel={cancel} onSuccess={finish} />
+      )}
+      {action?.kind === 'delete' && (
+        <AdminMutationForm title="Delete event" destructive submitLabel="Confirm deletion"
+          path={`/events/${action.event.id}`} prepare={() => ({ method: 'DELETE' })}
+          onCancel={cancel} onSuccess={() => finish('Event deleted.')}>
+          <p>Delete <strong>{action.event.name} ({action.event.eventCode})</strong>?</p>
+          <p className="muted">This removes the event from discovery. Events with confirmed bookings cannot be deleted.</p>
+        </AdminMutationForm>
       )}
       <div inert={Boolean(action)}>
         <Feedback loading={loading} error={error} retry={refresh} loadingText="Loading events…">

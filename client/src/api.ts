@@ -64,6 +64,7 @@ export async function request<T>(
       0,
     )
   }
+  if (response.status === 204) return undefined as T
   let data: unknown
   try {
     data = await response.json()
