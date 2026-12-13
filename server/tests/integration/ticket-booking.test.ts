@@ -70,3 +70,25 @@ it('rolls back the deduction when a signed identity no longer exists and keeps t
  expect((await db().query('SELECT id FROM bookings WHERE event_id=$1',[event.id])).rowCount).toBe(0);
  await post('book',{quantity:1}).expect(201);
 });
+it('adds capacity and inventory equally while retaining bookings',async()=>{
+ const {event,post}=await fixture('ADMIN');
+ await post('book',{quantity:2}).expect(201);
+ expect((await post('add-seats',{quantity:5}).expect(200)).body).toEqual({...event,totalSeats:15,availableSeats:13});
+ expect((await db().query('SELECT quantity FROM bookings WHERE event_id=$1',[event.id])).rows).toEqual([{quantity:2}]);
+});
+it('limits seat additions to authenticated administrators',async()=>{
+ const {event,post,app}=await fixture();
+ await post('add-seats',{quantity:1}).expect(403);
+ await request(app).post('/api/events/'+event.id+'/add-seats').send({quantity:1}).expect(401);
+});
+it('rejects invalid capacity changes and unavailable events',async()=>{
+ const {event,post}=await fixture('ADMIN');
+ for(const quantity of [0,-1,null,'1',0.5,2147483648])await post('add-seats',{quantity}).expect(400);
+ await post('add-seats',{quantity:1,availableSeats:12}).expect(400);
+ await post('add-seats',{quantity:1},'invalid').expect(400);
+ await post('add-seats',{quantity:1},randomUUID()).expect(404);
+ await db().query('UPDATE events SET starts_at=clock_timestamp() WHERE id=$1',[event.id]);
+ await post('add-seats',{quantity:1}).expect(409);
+ await db().query('UPDATE events SET deleted_at=clock_timestamp() WHERE id=$1',[event.id]);
+ await post('add-seats',{quantity:1}).expect(404);
+});
