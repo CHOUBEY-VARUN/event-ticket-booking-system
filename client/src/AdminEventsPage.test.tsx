@@ -123,7 +123,12 @@ it('closes the administrator dashboard when the browser session is replaced in a
 
 it('keeps a replacement stored by another tab when an old 401 arrives before the storage event', async () => {
   let finish!: (response: Response) => void
-  mockApi(() => new Promise((resolve) => { finish = resolve }))
+  mockApi(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+  )
   storeAdmin()
   openApp('/admin/events')
   expect(screen.getByRole('status')).toHaveTextContent('Loading events')
@@ -131,5 +136,7 @@ it('keeps a replacement stored by another tab when an old 401 arrives before the
   localStorage.setItem(sessionKey, replacement)
   await act(async () => finish(json({ error: 'Authentication required' }, 401)))
   expect(localStorage.getItem(sessionKey)).toBe(replacement)
-  expect(screen.getByRole('alert')).toHaveTextContent('Administrator access required')
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'Administrator access required',
+  )
 })
