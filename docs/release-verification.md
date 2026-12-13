@@ -4,7 +4,7 @@ This record describes the local release candidate assembled on 13 December 2026.
 
 ## Candidate
 
-- Checkout: `C:/Users/Varun/OneDrive/Documents/ChatGPT/event-ticket-release-final3`
+- Checkout: `C:/Users/Varun/OneDrive/Documents/ChatGPT/event-ticket-release-final4`
 - Branch: `release/frontrow-final`
 - Candidate: tip of `release/frontrow-final` at the time of verification. The final hash is reported in the release handoff.
 - Corrected-history baseline: `a72838caf1949b287d389962a9294bc363471d47`
@@ -23,11 +23,11 @@ The backend accepts production `DATABASE_URL` and `MIGRATION_DATABASE_URL` only 
 
 ## Independent local verification
 
-`npm ci` completed in both `client` and `server` with zero reported vulnerabilities. Frontend lint, TypeScript build and production build passed. Backend test TypeScript and production build passed. Frontend tests passed with two workers, 107 tests in 16 files. Frontend coverage was 96.62% statements, 91.97% branches, 97.79% functions and 98.22% lines. Backend tests passed with guarded PostgreSQL, 252 tests in 31 files. After adding deployment code, backend coverage was 93.23% statements, 88.75% branches, 93.18% functions and 95.20% lines. The earlier 99.32% line result belongs to the application-only candidate and remains historical evidence.
+`npm ci` completed in both `client` and `server` with zero reported vulnerabilities. Frontend lint, TypeScript build and production build passed. Backend test TypeScript and production build passed. Three consecutive default-worker frontend suites passed 107/107 in 16 files, followed by the two-worker suite at 107/107. Frontend coverage was 96.62% statements, 91.97% branches, 97.79% functions and 98.22% lines. The guarded PostgreSQL backend suite passed 256 tests in 31 files, including four narrowly scoped production TLS validation cases. Backend coverage was 94.78% statements, 92.05% branches, 94.38% functions and 97.46% lines. The earlier 99.32% line result belongs to the application-only candidate. The decrease is attributable to the new production URL, pool, migration, provisioning and CORS branches. The added tests cover the meaningful URL validation paths without chasing an arbitrary percentage.
 
-The frontend default-worker run reproduced the known timing-sensitive failures in `AdminMutationOwnership.test.tsx` and `CancellationOwnership.test.tsx` while the two-worker run passed all 107 tests. This is recorded as a release verification finding rather than concealed by retries. The test code and assertions were not changed to alter the result.
+The default-worker instability was resolved in test code only. The two ownership tests now use synchronous DOM events for clicks whose timing is not under test, while controlled promise resolution remains inside explicit `act` blocks. All three default-worker runs and the two-worker run passed without retries or timeout changes. Mutation ownership, failed-operation retry and duplicate-cancellation assertions remain intact.
 
-`git diff --check` passed after the release configuration changes. The rebuilt local production server started with the documented local `.env`, and `GET /api/health` returned `{"status":"ok"}`. Browser verification was not rerun against this isolated checkout after adding deployment configuration. Earlier local Chromium verification against the approved application candidate covered registration, login, direct event refresh, stale-price reconfirmation, booking, cancellation, administrator workflows, FrontRow branding and the decorative barcode. No hosted deployment, remote CI, physical-device, cross-browser or screen-reader verification is claimed.
+`git diff --check` passed after the release configuration changes. The rebuilt local production server started with the documented local `.env`, and `GET /api/health` returned `{"status":"ok"}`. The production Vite preview returned HTTP 200 and FrontRow HTML for direct `/events/:id` navigation. Earlier local Chromium verification against the approved application candidate covered registration, login, direct event refresh, stale-price reconfirmation, booking, cancellation, administrator workflows, FrontRow branding and the decorative barcode. No hosted deployment, remote CI, physical-device, cross-browser or screen-reader verification is claimed.
 
 ## Security audit
 

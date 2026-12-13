@@ -1,5 +1,4 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { storeAdmin } from './test/admin'
 import { event, json, mockApi, openApp } from './test/helpers'
@@ -21,7 +20,6 @@ it.each(['creation first', 'edit first', 'edit fails', 'creation fails'] as cons
       return json([{ ...event, name: editName }])
     })
     storeAdmin()
-    const user = userEvent.setup()
     openApp('/admin/events')
     const create = within(screen.getByRole('form', { name: 'Create event' }))
     const fields = [
@@ -31,13 +29,13 @@ it.each(['creation first', 'edit first', 'edit fails', 'creation fails'] as cons
     ]
     for (const [label, value] of fields)
       fireEvent.change(create.getByLabelText(label), { target: { value } })
-    await user.click(create.getByRole('button', { name: 'Create event' }))
+    fireEvent.click(create.getByRole('button', { name: 'Create event' }))
     expect(create.getByRole('button', { name: 'Saving…' })).toBeDisabled()
-    await user.click(await screen.findByRole('button', { name: /^Edit Evening concert/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Edit Evening concert/ }))
     const dialog = screen.getByRole('dialog', { name: 'Edit event' })
     const edit = within(dialog)
     fireEvent.change(edit.getByLabelText('Event name'), { target: { value: 'Updated concert' } })
-    await user.click(edit.getByRole('button', { name: 'Save changes' }))
+    fireEvent.click(edit.getByRole('button', { name: 'Save changes' }))
     fireEvent(dialog, new Event('cancel', { cancelable: true }))
     expect(dialog).toBeVisible()
 
@@ -46,7 +44,7 @@ it.each(['creation first', 'edit first', 'edit fails', 'creation fails'] as cons
       await act(async () => finishEdit(json({}, 200)))
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       expect(create.getByRole('button', { name: 'Saving…' })).toBeDisabled()
-      await user.click(await screen.findByRole('button', { name: /^Edit Updated concert/ }))
+      fireEvent.click(await screen.findByRole('button', { name: /^Edit Updated concert/ }))
       const newer = screen.getByRole('dialog', { name: 'Edit event' })
       await act(async () => finishCreate(json({}, 201)))
       expect(newer).toBeVisible()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { databaseUrl, localDatabaseUrl } from '../../src/db/config';
+import { databaseUrl, localDatabaseUrl, productionDatabaseUrl } from '../../src/db/config';
 
 const testUrl = 'postgresql://event_test:fixture-only@127.0.0.1:5434/event_booking_test';
 describe('Database configuration safeguards', () => {
@@ -17,6 +17,20 @@ describe('Database configuration safeguards', () => {
   );
   it('allows the explicitly isolated local test target', () => {
     expect(localDatabaseUrl('test', { TEST_DATABASE_URL: testUrl })).toBe(testUrl);
+  });
+  it('accepts only production URLs with full TLS verification', () => {
+    const value = 'postgresql://runtime:secret@ep.example.neon.tech/event_booking_prod?sslmode=verify-full';
+    expect(productionDatabaseUrl('DATABASE_URL', { DATABASE_URL: value })).toBe(value);
+  });
+  it.each([
+    'postgresql://runtime:secret@ep.example.neon.tech/event_booking_prod',
+    'postgresql://runtime:secret@ep.example.neon.tech/event_booking_prod?sslmode=require',
+    'postgresql://runtime:secret@ep.example.neon.tech/event_booking_prod?sslmode=verify-full&channel_binding=require',
+  ])('rejects production URLs without exact certificate-verifying TLS', (value) => {
+    expect(() => productionDatabaseUrl('DATABASE_URL', { DATABASE_URL: value })).toThrow('sslmode=verify-full');
+    try { productionDatabaseUrl('DATABASE_URL', { DATABASE_URL: value }); } catch (error) {
+      expect(String(error)).not.toContain('secret');
+    }
   });
   it.each([
     testUrl.replace('127.0.0.1', 'production.example.com'),

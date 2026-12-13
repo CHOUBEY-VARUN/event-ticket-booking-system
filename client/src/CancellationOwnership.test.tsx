@@ -1,5 +1,4 @@
-import { act, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { booking, json, loginResponse, mockApi, openApp, sessionKey } from './test/helpers'
 
@@ -15,12 +14,11 @@ it('retains each cancellation guard across Confirmed → Cancelled → Confirmed
     : json([booking, other].map((item) => cancelled.has(item.id)
       ? { ...item, status: 'CANCELLED', cancelledAt: '2026-12-13T09:00:00.000Z' }
       : item)))
-  const user = userEvent.setup()
-  const select = (name: string) => user.click(screen.getByRole('button', { name }))
+  const select = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
   const card = (name: string) => within(screen.getByRole('article', { name }))
   async function cancel(name: string) {
-    await user.click(card(name).getByRole('button', { name: 'Cancel booking' }))
-    await user.click(card(name).getByRole('button', { name: 'Confirm cancellation' }))
+    fireEvent.click(card(name).getByRole('button', { name: 'Cancel booking' }))
+    fireEvent.click(card(name).getByRole('button', { name: 'Confirm cancellation' }))
   }
 
   openApp('/bookings', true)
@@ -68,10 +66,9 @@ it('ignores cancellation completion after another tab replaces the customer', as
     if (url.endsWith('/cancel')) return new Promise((resolve) => { finish = resolve })
     return json((init?.headers as Record<string, string>).Authorization?.endsWith(replacement.token) ? [] : [booking])
   })
-  const user = userEvent.setup()
   openApp('/bookings', true)
-  await user.click(await screen.findByRole('button', { name: 'Cancel booking' }))
-  await user.click(screen.getByRole('button', { name: 'Confirm cancellation' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Cancel booking' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm cancellation' }))
   await act(async () => {
     localStorage.setItem(sessionKey, JSON.stringify(replacement))
     window.dispatchEvent(new StorageEvent('storage', { key: sessionKey }))
