@@ -92,3 +92,10 @@ it('rejects invalid capacity changes and unavailable events',async()=>{
  await db().query('UPDATE events SET deleted_at=clock_timestamp() WHERE id=$1',[event.id]);
  await post('add-seats',{quantity:1}).expect(404);
 });
+it('rejects capacity overflow under the lock without changing either seat count',async()=>{
+ const {event,post}=await fixture('ADMIN');
+ await post('add-seats',{quantity:2147483637}).expect(200);
+ await post('book',{quantity:1}).expect(201);
+ await post('add-seats',{quantity:1}).expect(400);
+ expect((await db().query('SELECT total_seats,available_seats FROM events WHERE id=$1',[event.id])).rows[0]).toEqual({total_seats:2147483647,available_seats:2147483646});
+});
