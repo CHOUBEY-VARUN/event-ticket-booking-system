@@ -20,7 +20,7 @@ Targeted runs used `npm run test:integration -- booking-cancellation` in `server
 
 ## Final checks
 
-`npm run test:coverage` in `server` passed 245 tests across 30 files. Coverage: 97.56% statements, 95.36% branches, 96.38% functions, 99.3% lines. `server/src/bookings/service.ts` had 93.02% statements, 86.95% branches, 100% functions and 100% lines. Backend `npm run typecheck` and `npm run build` passed. `npm run db:verify:migrations -- --confirm-test-reset` verified 3 rollbacks, an empty schema, 3 reapplied migrations and a no-op repeat. The first migration check omitted the required explicit flag and failed without resetting data.
+`npm run test:coverage` in `server` passed 247 tests across 30 files. Coverage: 97.29% statements, 95.03% branches, 96.38% functions, 99.3% lines. `server/src/bookings/service.ts` had 90.69% statements, 82.6% branches, 100% functions and 100% lines. Backend `npm run typecheck` and `npm run build` passed. `npm run db:verify:migrations -- --confirm-test-reset` verified 3 rollbacks, an empty schema, 3 reapplied migrations and a no-op repeat. The first migration check omitted the required explicit flag and failed without resetting data.
 
 `npm run test:ci` in `client` passed its 1 test; reported coverage was 100% of its measured shell file. Frontend `npm run lint` and `npm run build` passed. The contention tests used separate PostgreSQL connections and `pg_blocking_pids` to observe blocking before release. They covered duplicate cancellation, purchase versus cancellation, and event start during a lock wait. A fault injected after the booking status mutation demonstrated transaction rollback. No timing claim relies solely on an arbitrary delay.
 
