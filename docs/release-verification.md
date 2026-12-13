@@ -6,7 +6,7 @@ This record describes the local release candidate assembled on 13 December 2026.
 
 - Checkout: `C:/Users/Varun/OneDrive/Documents/ChatGPT/event-ticket-release-final3`
 - Branch: `release/frontrow-final`
-- Candidate: `ff3b26fb29b46adc7e8376917c983aab7d40bebf`
+- Candidate: `76f3b8abc206cf286d81cc9ee483a6cfc7a31daf`
 - Corrected-history baseline: `a72838caf1949b287d389962a9294bc363471d47`
 - Original application baseline: `03ab39cab05b9755101fc55630a1ef53dc0977b8`
 - Application candidate: `052a7156a6922b3c849ebd98acf648591ac090c`
