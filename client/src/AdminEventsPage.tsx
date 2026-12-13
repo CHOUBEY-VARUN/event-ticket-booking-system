@@ -92,40 +92,53 @@ function EventRow({
 
 export function AdminEventsPage() {
   const { data, loading, error, refresh } =
-    useResource<TicketEvent[]>('/events/admin')
+    useResource<TicketEvent[]>('/events/admin', true)
   const now = useNow()
   const [action, setAction] = useState<AdminAction | null>(null)
-  const [notice, setNotice] = useState('')
+  const [dialogNotice, setDialogNotice] = useState('')
+  const [creationNotice, setCreationNotice] = useState('')
   const [creation, setCreation] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const activeDialog = useRef<AdminAction | null>(null)
   const restoreFocus = useRef<'trigger' | 'heading' | null>(null)
 
   useEffect(() => {
     if (!action && restoreFocus.current) {
       if (restoreFocus.current === 'heading') heading.current?.focus()
-      else trigger.current?.focus()
+      else if (trigger.current?.isConnected) trigger.current.focus()
+      else heading.current?.focus()
       restoreFocus.current = null
     }
   }, [action])
 
   function open(next: AdminAction, button: HTMLButtonElement) {
     trigger.current = button
-    setNotice('')
+    setDialogNotice('')
+    activeDialog.current = next
     setAction(next)
   }
 
   function cancel() {
     restoreFocus.current = 'trigger'
+    activeDialog.current = null
     setAction(null)
   }
 
-  function finish(message: string) {
-    if (action) restoreFocus.current = 'heading'
-    else heading.current?.focus()
+  function finishDialog(owner: AdminAction, message: string) {
+    if (activeDialog.current !== owner) return
+    restoreFocus.current = 'heading'
+    activeDialog.current = null
     setAction(null)
     trigger.current = null
-    setNotice(message)
+    setDialogNotice(message)
+    refresh()
+  }
+
+  function finishCreation(message: string) {
+    if (!activeDialog.current) heading.current?.focus()
+    setCreation((value) => value + 1)
+    setCreationNotice(message)
     refresh()
   }
 
@@ -139,16 +152,13 @@ export function AdminEventsPage() {
           <p className="muted">Upcoming and past events in one list.</p>
         </div>
       </header>
-      {notice && (
-        <p className="notice" role="status">
-          {notice}
-        </p>
-      )}
+      {creationNotice && <p className="notice" role="status">{creationNotice}</p>}
+      {dialogNotice && <p className="notice" role="status">{dialogNotice}</p>}
       {action?.kind === 'edit' && (
         <AdminEventForm
           event={action.event}
           onCancel={cancel}
-          onSuccess={finish}
+          onSuccess={(message) => finishDialog(action, message)}
         />
       )}
       {action?.kind === 'delete' && (
@@ -159,7 +169,7 @@ export function AdminEventsPage() {
           path={`/events/${action.event.id}`}
           prepare={() => ({ method: 'DELETE' })}
           onCancel={cancel}
-          onSuccess={() => finish('Event deleted.')}
+          onSuccess={() => finishDialog(action, 'Event deleted.')}
         >
           <p>
             Delete{' '}
@@ -178,13 +188,13 @@ export function AdminEventsPage() {
         <AdminSeatForm
           event={action.event}
           onCancel={cancel}
-          onSuccess={() => finish('Seats added.')}
+          onSuccess={() => finishDialog(action, 'Seats added.')}
         />
       )}
       <div className="admin-workspace">
       <div>
         <Feedback
-          loading={loading}
+          loading={loading && !data}
           error={error}
           retry={refresh}
           loadingText="Loading events…"
@@ -215,10 +225,7 @@ export function AdminEventsPage() {
         </Feedback>
       </div>
       <aside aria-label="Add an event">
-        <AdminEventForm key={creation} onSuccess={(message) => {
-          setCreation((value) => value + 1)
-          finish(message)
-        }} />
+        <AdminEventForm key={creation} onSuccess={finishCreation} />
       </aside>
       </div>
     </section>
