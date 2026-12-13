@@ -1,5 +1,4 @@
-import { act, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   event,
@@ -19,14 +18,16 @@ describe('Authentication route transitions', () => {
   it('offers a usable login form after successful registration', async () => {
     mockApi()
     openApp('/register')
-    await userEvent.type(screen.getByLabelText('Email'), 'new@example.com')
-    await userEvent.type(screen.getByLabelText('Password'), 'correct-password')
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Create account' }),
-    )
-    await userEvent.click(
-      await screen.findByRole('link', { name: 'Log in to continue' }),
-    )
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'new@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'correct-password' },
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    })
+    fireEvent.click(screen.getByRole('link', { name: 'Log in to continue' }))
     expect(screen.getByLabelText('Email')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Log in' })).toBeVisible()
     expect(screen.queryByText(/Account created/)).not.toBeInTheDocument()
@@ -34,11 +35,17 @@ describe('Authentication route transitions', () => {
   it('clears login errors and passwords when moving to registration', async () => {
     mockApi(() => json({ error: 'Invalid email or password' }, 401))
     openApp('/login')
-    await userEvent.type(screen.getByLabelText('Email'), 'new@example.com')
-    await userEvent.type(screen.getByLabelText('Password'), 'wrong-password')
-    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
-    await screen.findByRole('alert')
-    await userEvent.click(
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'new@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'wrong-password' },
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent('Invalid email or password')
+    fireEvent.click(
       screen.getByRole('link', { name: 'Create an account' }),
     )
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()

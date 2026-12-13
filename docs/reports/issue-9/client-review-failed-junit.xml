@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="92" failures="3" errors="0" time="101.0063973">
+    <testsuite name="src/Accessibility.test.tsx" timestamp="2026-12-13T10:19:12.430Z" tests="3" failures="0" errors="0" skipped="0" time="5.9962605">
+        <testcase classname="src/Accessibility.test.tsx" name="Accessible navigation and guidance &gt; moves focus to the main content when customer routes change" time="4.3380889">
+        </testcase>
+        <testcase classname="src/Accessibility.test.tsx" name="Accessible navigation and guidance &gt; focuses the safe cancellation choice then restores focus when keeping tickets" time="1.1278131">
+        </testcase>
+        <testcase classname="src/Accessibility.test.tsx" name="Accessible navigation and guidance &gt; explains unavailable inventory without suggesting an impossible quantity" time="0.4540287">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/AdminEventActions.test.tsx" timestamp="2026-12-13T10:19:12.448Z" tests="15" failures="0" errors="0" skipped="0" time="20.8774512">
+        <testcase classname="src/AdminEventActions.test.tsx" name="creates an event with exact money, local time and zero inventory, submits once and refreshes" time="4.5517389">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="validates required metadata, price precision and integer initial capacity before sending" time="1.5651164">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="keeps entered values and reports duplicate codes and server validation errors" time="0.9841082">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="preloads metadata and updates only mutable fields with exact price and timestamp round trips" time="0.8118295">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="reports update conflicts and a network failure while retaining unsaved changes" time="0.9407112">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="requires confirmation before deletion and restores focus on dismissal" time="0.5989485">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="handles empty deletion responses, prevents duplicates and refreshes the list" time="0.6664146">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="reports a deletion conflict and leaves the event in the list" time="0.8168876">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="adds seats through the inventory endpoint once and displays server inventory after refresh" time="1.1105281">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="rejects zero, fractional and overflowing additions and displays server eligibility and capacity errors" time="1.4175045">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="keeps past events editable and prevents opening seat addition for events that have started" time="0.2112126">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="ignores a pending mutation response (201) after a new sign-in with the same token" time="3.1522306">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="ignores a pending mutation response (401) after a new sign-in with the same token" time="2.9235989">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="can edit an event at the supported UTC boundary (0001-01-01T00:00:00.123Z)" time="0.5373748">
+        </testcase>
+        <testcase classname="src/AdminEventActions.test.tsx" name="can edit an event at the supported UTC boundary (9999-12-31T23:59:59.123Z)" time="0.5728449">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/AdminEventsPage.test.tsx" timestamp="2026-12-13T10:19:12.518Z" tests="5" failures="0" errors="0" skipped="0" time="8.3822736">
+        <testcase classname="src/AdminEventsPage.test.tsx" name="loads upcoming and past events with metadata and inventory" time="4.401567">
+        </testcase>
+        <testcase classname="src/AdminEventsPage.test.tsx" name="shows server authorization errors and retries into the empty state" time="1.0250726">
+        </testcase>
+        <testcase classname="src/AdminEventsPage.test.tsx" name="discards an old administrator list response after signing in as a customer" time="2.5191812">
+        </testcase>
+        <testcase classname="src/AdminEventsPage.test.tsx" name="closes the administrator dashboard when the browser session is replaced in another tab" time="0.2647182">
+        </testcase>
+        <testcase classname="src/AdminEventsPage.test.tsx" name="keeps a replacement stored by another tab when an old 401 arrives before the storage event" time="0.1195192">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/AdminRoute.test.tsx" timestamp="2026-12-13T10:19:12.543Z" tests="3" failures="0" errors="0" skipped="0" time="4.7451316">
+        <testcase classname="src/AdminRoute.test.tsx" name="sends unauthenticated visitors to login" time="2.6152767">
+        </testcase>
+        <testcase classname="src/AdminRoute.test.tsx" name="denies a regular user direct access and hides the admin link" time="0.4489995">
+        </testcase>
+        <testcase classname="src/AdminRoute.test.tsx" name="exposes admin navigation only while the administrator is signed in" time="1.6748341">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/App.test.tsx" timestamp="2026-12-13T10:19:12.573Z" tests="11" failures="1" errors="0" skipped="0" time="11.7844586">
+        <testcase classname="src/App.test.tsx" name="Customer authentication &gt; protects intended navigation and restores it after login" time="5.1495598">
+            <failure message="Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;." type="TestTimeoutError">
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
+ ❯ src/App.test.tsx:17:3
+            </failure>
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Customer authentication &gt; registers using only backend credentials then offers login" time="2.0414815">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Customer authentication &gt; validates registration password policy before requesting" time="0.260643">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Customer authentication &gt; displays API errors on /login" time="1.5657382">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Customer authentication &gt; displays API errors on /register" time="1.0565578">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Customer authentication &gt; persists across reloads, authorizes requests and logs out" time="0.7680141">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Customer authentication &gt; discards malformed or expired stored authentication (broken)" time="0.2427285">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Customer authentication &gt; discards malformed or expired stored authentication ({&quot;token&quot;:&quot;bad.token.value&quot;,&quot;user&quot;:{&quot;id&quot;:&quot;11111111-1111-4111-8111-111111111111&quot;,&quot;email&quot;:&quot;reader@example.com&quot;,&quot;role&quot;:&quot;USER&quot;}})" time="0.0796805">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Customer authentication &gt; discards malformed or expired stored authentication ({&quot;token&quot;:&quot;x.eyJleHAiOjF9.y&quot;,&quot;user&quot;:{&quot;id&quot;:&quot;11111111-1111-4111-8111-111111111111&quot;,&quot;email&quot;:&quot;reader@example.com&quot;,&quot;role&quot;:&quot;USER&quot;}})" time="0.1016423">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Customer authentication &gt; expires invalid authentication on a protected API 401" time="0.2618473">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="Customer authentication &gt; prevents duplicate login submissions" time="0.2032949">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/AuthRace.test.tsx" timestamp="2026-12-13T10:19:12.592Z" tests="2" failures="0" errors="0" skipped="0" time="2.2739972">
+        <testcase classname="src/AuthRace.test.tsx" name="isolates pending 401 across session generations (replace=false)" time="1.9451189">
+        </testcase>
+        <testcase classname="src/AuthRace.test.tsx" name="isolates pending 401 across session generations (replace=true)" time="0.3112859">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/BookingForm.test.tsx" timestamp="2026-12-13T10:19:12.595Z" tests="11" failures="1" errors="0" skipped="0" time="11.1565311">
+        <testcase classname="src/BookingForm.test.tsx" name="Ticket purchase &gt; selects integer quantity, shows the exact total, purchases and refreshes inventory" time="5.1913181">
+            <failure message="Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;." type="TestTimeoutError">
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
+ ❯ src/BookingForm.test.tsx:13:3
+            </failure>
+        </testcase>
+        <testcase classname="src/BookingForm.test.tsx" name="Ticket purchase &gt; prevents invalid quantity 0" time="1.3629021">
+        </testcase>
+        <testcase classname="src/BookingForm.test.tsx" name="Ticket purchase &gt; prevents invalid quantity -1" time="0.5927035">
+        </testcase>
+        <testcase classname="src/BookingForm.test.tsx" name="Ticket purchase &gt; prevents invalid quantity 1.5" time="0.4482553">
+        </testcase>
+        <testcase classname="src/BookingForm.test.tsx" name="Ticket purchase &gt; prevents invalid quantity 9" time="0.3888829">
+        </testcase>
+        <testcase classname="src/BookingForm.test.tsx" name="Ticket purchase &gt; prevents invalid quantity " time="0.5144109">
+        </testcase>
+        <testcase classname="src/BookingForm.test.tsx" name="Ticket purchase &gt; prevents invalid quantity 2147483648" time="0.4706019">
+        </testcase>
+        <testcase classname="src/BookingForm.test.tsx" name="Ticket purchase &gt; prevents totals beyond backend BIGINT limits" time="0.5387535">
+        </testcase>
+        <testcase classname="src/BookingForm.test.tsx" name="Ticket purchase &gt; reports server conflict 409 and refreshes inventory" time="0.5729889">
+        </testcase>
+        <testcase classname="src/BookingForm.test.tsx" name="Ticket purchase &gt; reports server conflict 404 and refreshes inventory" time="0.4464775">
+        </testcase>
+        <testcase classname="src/BookingForm.test.tsx" name="Ticket purchase &gt; prevents duplicate purchases while a request is pending" time="0.5635709">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/BookingsPage.test.tsx" timestamp="2026-12-13T10:19:12.660Z" tests="8" failures="0" errors="0" skipped="0" time="9.3723364">
+        <testcase classname="src/BookingsPage.test.tsx" name="My bookings &gt; renders confirmed/cancelled history with historical totals, details and eligibility" time="3.8974456">
+        </testcase>
+        <testcase classname="src/BookingsPage.test.tsx" name="My bookings &gt; shows loading then empty history with a discovery link" time="0.7132309">
+        </testcase>
+        <testcase classname="src/BookingsPage.test.tsx" name="My bookings &gt; asks for confirmation, lets customers keep tickets, then cancels and refreshes" time="1.9881599">
+        </testcase>
+        <testcase classname="src/BookingsPage.test.tsx" name="My bookings &gt; shows cancellation error 409 and reconciles relevant conflicts" time="0.6519126">
+        </testcase>
+        <testcase classname="src/BookingsPage.test.tsx" name="My bookings &gt; shows cancellation error 404 and reconciles relevant conflicts" time="0.6006551">
+        </testcase>
+        <testcase classname="src/BookingsPage.test.tsx" name="My bookings &gt; shows cancellation error 500 and reconciles relevant conflicts" time="0.5071129">
+        </testcase>
+        <testcase classname="src/BookingsPage.test.tsx" name="My bookings &gt; prevents duplicate cancellations" time="0.5510998">
+        </testcase>
+        <testcase classname="src/BookingsPage.test.tsx" name="My bookings &gt; handles history retrieval errors with retry" time="0.4230841">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/EventsPage.test.tsx" timestamp="2026-12-13T10:19:12.679Z" tests="7" failures="0" errors="0" skipped="0" time="9.102335">
+        <testcase classname="src/EventsPage.test.tsx" name="Event discovery &gt; loads real events and displays supported metadata and exact prices" time="4.506038">
+        </testcase>
+        <testcase classname="src/EventsPage.test.tsx" name="Event discovery &gt; shows loading followed by an empty result" time="0.5148766">
+        </testcase>
+        <testcase classname="src/EventsPage.test.tsx" name="Event discovery &gt; displays a failure and retries the request" time="0.9362551">
+        </testcase>
+        <testcase classname="src/EventsPage.test.tsx" name="Event discovery &gt; combines every supported filter, converts price/date exactly and resets" time="1.1621009">
+        </testcase>
+        <testcase classname="src/EventsPage.test.tsx" name="Event discovery &gt; rejects invalid and reversed filter ranges without an API request" time="0.7160777">
+        </testcase>
+        <testcase classname="src/EventsPage.test.tsx" name="Event discovery &gt; prevents stale responses from replacing a newer search result" time="0.8873032">
+        </testcase>
+        <testcase classname="src/EventsPage.test.tsx" name="Event discovery &gt; identifies sold-out and started events and disables purchases" time="0.3694357">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/SessionEdges.test.tsx" timestamp="2026-12-13T10:19:12.684Z" tests="6" failures="1" errors="0" skipped="0" time="8.9997802">
+        <testcase classname="src/SessionEdges.test.tsx" name="Authentication route transitions &gt; offers a usable login form after successful registration" time="5.3347057">
+            <failure message="Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;." type="TestTimeoutError">
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
+ ❯ src/SessionEdges.test.tsx:19:3
+            </failure>
+        </testcase>
+        <testcase classname="src/SessionEdges.test.tsx" name="Authentication route transitions &gt; clears login errors and passwords when moving to registration" time="2.4099834">
+        </testcase>
+        <testcase classname="src/SessionEdges.test.tsx" name="Additional clock and network verification &gt; expires a session while the application is open" time="0.2384142">
+        </testcase>
+        <testcase classname="src/SessionEdges.test.tsx" name="Additional clock and network verification &gt; closes purchasing as an event starts on an open page" time="0.7513527">
+        </testcase>
+        <testcase classname="src/SessionEdges.test.tsx" name="Additional clock and network verification &gt; presents network failures without leaking underlying transport details" time="0.1321205">
+        </testcase>
+        <testcase classname="src/SessionEdges.test.tsx" name="Additional clock and network verification &gt; handles an unreadable server response" time="0.1173553">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/Validation.test.tsx" timestamp="2026-12-13T10:19:12.696Z" tests="8" failures="0" errors="0" skipped="0" time="8.2657751">
+        <testcase classname="src/Validation.test.tsx" name="Additional validation and server verification &gt; rejects invalid credentials before registration (not-an-email)" time="2.8835867">
+        </testcase>
+        <testcase classname="src/Validation.test.tsx" name="Additional validation and server verification &gt; rejects invalid credentials before registration (new@example.com)" time="0.7317953">
+        </testcase>
+        <testcase classname="src/Validation.test.tsx" name="Additional validation and server verification &gt; rejects invalid credentials before registration (new@example.com)" time="0.3016468">
+        </testcase>
+        <testcase classname="src/Validation.test.tsx" name="Additional validation and server verification &gt; rejects a reversed event date range" time="1.1437761">
+        </testcase>
+        <testcase classname="src/Validation.test.tsx" name="Additional validation and server verification &gt; removes an event after a server start-time conflict" time="0.5933771">
+        </testcase>
+        <testcase classname="src/Validation.test.tsx" name="Additional validation and server verification &gt; accepts free tickets and displays the server confirmation total" time="0.7383576">
+        </testcase>
+        <testcase classname="src/Validation.test.tsx" name="Additional validation and server verification &gt; handles unavailable storage during login without losing the form" time="1.6024781">
+        </testcase>
+        <testcase classname="src/Validation.test.tsx" name="Additional validation and server verification &gt; provides a recovery path for an unknown route" time="0.2130508">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/format.test.ts" timestamp="2026-12-13T10:19:12.738Z" tests="13" failures="0" errors="0" skipped="0" time="0.0500668">
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; formats 0 paise without precision loss" time="0.0267291">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; formats 1 paise without precision loss" time="0.0011137">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; formats 10010 paise without precision loss" time="0.0006726">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; formats 9223372036854775807 paise without precision loss" time="0.0006249">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; converts 0 rupees exactly" time="0.0021355">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; converts 0.01 rupees exactly" time="0.0005576">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; converts 100.1 rupees exactly" time="0.0003894">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; converts 92233720368547758.07 rupees exactly" time="0.0002845">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; rejects unsupported price -1" time="0.0074741">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; rejects unsupported price 1.001" time="0.000769">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; rejects unsupported price 1e3" time="0.0005866">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; rejects unsupported price Infinity" time="0.0004015">
+        </testcase>
+        <testcase classname="src/format.test.ts" name="Additional exact money verification &gt; rejects unsupported price 92233720368547758.08" time="0.0006283">
+        </testcase>
+    </testsuite>
+</testsuites>

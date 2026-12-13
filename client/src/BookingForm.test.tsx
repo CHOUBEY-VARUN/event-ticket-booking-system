@@ -6,8 +6,10 @@ import { purchase, event, json, mockApi, openApp } from './test/helpers'
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.unstubAllGlobals())
 async function load() {
-  openApp('/', true)
-  await screen.findByRole('heading', { name: event.name })
+  await act(async () => {
+    openApp('/', true)
+  })
+  expect(screen.getByRole('heading', { name: event.name })).toBeVisible()
 }
 describe('Ticket purchase', () => {
   it('selects integer quantity, shows the exact total, purchases and refreshes inventory', async () => {
@@ -24,12 +26,14 @@ describe('Ticket purchase', () => {
       target: { value: '3' },
     })
     expect(screen.getByText('₹300.30')).toBeVisible()
-    await userEvent.click(screen.getByRole('button', { name: 'Book tickets' }))
-    expect(await screen.findByRole('status')).toHaveTextContent(
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Book tickets' }))
+    })
+    expect(screen.getByRole('status')).toHaveTextContent(
       /Booking confirmed/,
     )
     expect(screen.getByRole('status')).toHaveTextContent('₹300.30')
-    expect(await screen.findByText('5 seats left')).toBeVisible()
+    expect(screen.getByText('5 seats left')).toBeVisible()
     expect(api).toHaveBeenCalledWith(
       `/api/events/${event.id}/book`,
       expect.objectContaining({ method: 'POST', body: '{"quantity":3}' }),

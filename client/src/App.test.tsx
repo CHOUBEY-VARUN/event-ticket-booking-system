@@ -17,11 +17,17 @@ describe('Customer authentication', () => {
   it('protects intended navigation and restores it after login', async () => {
     openApp('/bookings')
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
-    await userEvent.type(screen.getByLabelText('Email'), 'reader@example.com')
-    await userEvent.type(screen.getByLabelText('Password'), 'correct-password')
-    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'reader@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'correct-password' },
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    })
     expect(
-      await screen.findByRole('heading', { name: 'My bookings' }),
+      screen.getByRole('heading', { name: 'My bookings' }),
     ).toBeVisible()
     expect(JSON.parse(localStorage.getItem(sessionKey)!).token).toBe(
       loginResponse.token,
@@ -30,12 +36,16 @@ describe('Customer authentication', () => {
   it('registers using only backend credentials then offers login', async () => {
     const api = mockApi()
     openApp('/register')
-    await userEvent.type(screen.getByLabelText('Email'), 'new@example.com')
-    await userEvent.type(screen.getByLabelText('Password'), 'correct-password')
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Create account' }),
-    )
-    expect(await screen.findByText(/Account created/)).toBeVisible()
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'new@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'correct-password' },
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    })
+    expect(screen.getByText(/Account created/)).toBeVisible()
     expect(api).toHaveBeenCalledWith(
       '/api/auth/register',
       expect.objectContaining({

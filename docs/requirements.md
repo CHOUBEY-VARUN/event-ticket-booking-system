@@ -124,9 +124,9 @@ See [administrator workflows](administrator-application.md) and [actual verifica
 
 ## Issue #9 release status
 
-See the [final verification and provisional traceability matrix](final-verification.md).
+See the [final verification and official assessment traceability matrix](final-verification.md).
 
-- [ ] Original assessment packet and authoritative compliance review
+- [x] Original assessment packet and FAQ mapped to release evidence
 - [ ] Confirm historical AI contributors and any permitted attribution addendum
 - [ ] Preserve all required AI records
 - [ ] Add Varun's personal reflection

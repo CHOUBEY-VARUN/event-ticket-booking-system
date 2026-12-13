@@ -2,36 +2,38 @@
 
 The engineering baseline is `fd03a6d9650e5a42b9b038d6bb3f48664b865112` on local and remote main. It includes Issue #8 at `71919c16b30d959247d0c236eaddfc492abafd6f`. The release branch is `feature/issue-9-final-submission`. GitHub reported successful [baseline CI](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/actions/runs/49095094178) and [Issue #8 CI](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/actions/runs/49094991949). Issue #9 was open and the assessment milestone showed eight closed issues and one open issue. The Issue #9 branch requires its own remote CI run after an authorized push.
 
-## Provisional requirements traceability
+## Official assessment traceability
 
-The original assessment packet was unavailable in the workspace and attachment files. This matrix maps the repository checklist and [Issue #9](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/issues/9). Official wording, completeness, reflection instructions, accepted evidence formats and redaction rules remain unverified.
+Source documents are *TDD Kata: Event Ticket Booking System* (four pages) and *Incubyte pre-placement talk FAQ* (two pages). The FAQ confirms the deadline and treats live deployment and CI/CD as ways to strengthen the submission. The assessment explicitly makes live deployment optional.
 
-| Requirement | Implementation | Tests and evidence | Status |
+| Mandatory requirement | Implementation or deliverable | Tests, documentation and evidence | Status |
 | --- | --- | --- | --- |
-| Health, registration, login, JWT identity and administrator role | `server/src/app.ts`, `server/src/auth/`; GET /api/health, POST /api/auth/register, POST /api/auth/login | Health, registration, login, auth-security, tokens and authorization suites | Satisfied against repository scope |
-| Provision administrators without promoting existing users | `server/src/admin/`, `server/src/cli/` | Admin integration and credentials suites, [authentication guide](authentication.md) | Satisfied against repository scope |
-| Create, edit, delete and list historical events as administrator | `server/src/events/`; POST /api/events, PUT and DELETE /api/events/:id, GET /api/events/admin | Event CRUD, admin list, security, locking and duplicate-code suites, [event contracts](event-management.md) | Satisfied against repository scope |
-| Discover and filter upcoming events | `server/src/events/`; GET /api/events and /api/events/search | Event list and search suites, client EventsPage suite | Satisfied against repository scope |
-| Add positive whole seats, book available inventory, reject sold-out or started events | `server/src/events/`, `server/src/bookings/`; POST /api/events/:id/add-seats and /api/events/:id/book | Ticket booking and booking locks suites, client AdminEventActions and BookingForm suites | Satisfied against repository scope |
-| Personal history, owned cancellation before start, inventory restoration once | `server/src/bookings/`; GET /api/bookings/me and POST /api/bookings/:id/cancel | Booking cancellation and lock suites, client BookingsPage suite | Satisfied against repository scope |
-| Durable persistence, exact prices, historical totals and transactional integrity | `server/migrations/`, event inventory, booking persistence | Database constraint, persistence, event and ticket locking suites, [database design](database-design.md) | Satisfied against repository scope |
-| Validation and safe rejection | Auth, request parser, event and booking routes and services | Request parser, email controls, auth-security, event-security, duplicate-code and booking suites | Satisfied against repository scope |
-| Responsive customer and administrator journeys | `client/src/` | Customer and admin component suites, [customer verification](issue-7-verification.md), [admin verification](issue-8-verification.md) | Satisfied against repository scope |
-| Setup, builds, tests, reports and screenshot documentation | [README](../README.md), `docs/`, package scripts, CI | Release evidence below and issue verification records | See execution record |
-| Red-Green-Refactor Git history | Reachable commits | Eight issue verification records and history audit below | Satisfied against repository scope |
-| AI disclosure and complete records | [My AI Usage](../README.md#my-ai-usage), [inventory](../prompts/ChatGPT/assessment-sessions.md) | Git trailers and conversation inventory | Partially satisfied |
-| Personal reflection | [Varun's placeholder](../README.md#reflection-on-ai-usage) | Author text pending and official checklist unavailable | Missing |
-| Public repository or verified bundle and official form | Public baseline, local release branch | Final public release or bundle and form receipt pending | Partially satisfied |
-| Optional deployment | Production build scripts | Production routing, hosting and operations require configuration | Optional and undeployed |
+| Supported backend stack and persistent database | Node.js, TypeScript, Express, PostgreSQL and versioned SQL in `server/migrations/` | PostgreSQL constraints, persistence and migration checks. [Database design](database-design.md) | Met |
+| Registration, login and token protection | POST /api/auth/register and POST /api/auth/login. JWT authentication and administrator middleware in `server/src/auth/` | Registration, login, token, auth-security and authorization suites. [Authentication](authentication.md) | Met |
+| Administrator event creation, editing and deletion | POST /api/events, PUT and DELETE /api/events/:id in `server/src/events/routes.ts` | Event CRUD, authorization, locking and duplicate-code suites. [Event API](event-management.md) | Met |
+| Protected discovery and search by name, venue, category, date and price | GET /api/events and GET /api/events/search | Event list and search integration suites and frontend EventsPage suite. [Event API](event-management.md) | Met |
+| Protected ticket booking and administrator seat addition | POST /api/events/:id/book and POST /api/events/:id/add-seats | Ticket booking and locking integration suites. [Booking API](ticket-booking.md) documents the request fields. The packet illustrates ticket count with `tickets` and seat addition with `seats`. These are examples. The repository uses `quantity` for both counts. | Met |
+| Personal history and owner-only cancellation | GET /api/bookings/me and POST /api/bookings/:id/cancel | Booking history, ownership and cancellation integration suites. [Booking API](ticket-booking.md) | Met |
+| Required event fields and unique event codes on creation and update | Event SQL migration, metadata validators and event service | Event constraints, duplicate-code and update suites. [Event API](event-management.md) | Met |
+| Positive whole ticket counts within available inventory. Clear rejection with unchanged seats. No booking past events. | Booking service and transactional inventory update | Ticket booking and lock suites exercise invalid counts, sold-out cases and start boundaries. [Booking API](ticket-booking.md) | Met |
+| Persist user, event, ticket count, historical total, booking timestamp and confirmed/cancelled status | Bookings SQL migration and service | Booking persistence, purchase and price snapshot tests. [Database design](database-design.md) | Met |
+| Only the owner may cancel before start. Mark cancelled, return seats and reject duplicate cancellation. | Booking service and transactional event lock | Cancellation and cancellation-lock suites verify time, ownership, serialization and restoration. [Booking API](ticket-booking.md) | Met |
+| HTML5, CSS3, Tailwind and React SPA. Registration, login, upcoming dashboard and filters. | `client/src/`, Vite and Tailwind configuration | App, SessionEdges and EventsPage suites. [Customer application](customer-application.md) | Met |
+| Ticket quantity, disabled booking after start or sell-out, personal bookings and eligible cancellation | Customer discovery and booking pages | BookingForm, BookingsPage, SessionEdges and Accessibility suites. [Browser evidence](#browser-execution) | Met |
+| Administrator create, update, delete and add-seat forms | Admin dashboard and forms | AdminRoute, AdminEventsPage and AdminEventActions suites. [Administrator application](administrator-application.md) | Met |
+| Appealing responsive design and usable workflows | Customer and administrator UI | Responsive layouts, keyboard checks and final screenshots. [Browser evidence](#browser-execution) | Met for checked workflows |
+| Test-first Red-Green-Refactor, meaningful coverage, maintainable code and frequent descriptive Git commits | Application and test separation, Git history | [TDD audit](#tdd-history), issue verification records and [test evidence](#automated-execution) | Supported |
+| Fresh repository with first commit after assessment receipt. Original work without copying. | Root commit `94dd9c8`, 11 December 2026 at 12:16 IST. Incremental Git history. | Varun must confirm receipt predates the first commit and attest provenance. | Partially verified |
+| Comprehensive README with project explanation, frontend and backend setup, screenshots, and actual test report | [README](../README.md) and release evidence | [Local setup](local-setup.md), [test reports](reports/issue-9/) and [screenshots](#browser-execution) | Met |
+| My AI Usage names tools and their use. Author reflects on workflow impact and can discuss it in the interview. | [My AI Usage](../README.md#my-ai-usage) | Varun must finish the personal reflection and confirm all tools used. Packet specifies no length or fixed structure. | Partial |
+| Preserve every AI session in root prompts/ as the exact tool save/export or public link, or a complete copy naming the tool if it cannot export/store history. | [Conversation index](../prompts/ChatGPT/assessment-sessions.md) | Exports or links still needed for planning, implementation, reviews and this correction. Packet allows redacting credentials, personal information and local paths. | Pending |
+| Credit every AI-assisted commit, using specified address and two blank lines before the trailer block | Git messages and attribution addendum | [Raw and parsed audit](attribution-addendum.md) | Historical discrepancies remain |
+| Deliver a public GitHub repository or verified full-history Git bundle | Public baseline and local release candidate | Publish the final revision or run `git bundle create <your-full-name>.bundle --all` and `git bundle verify <your-full-name>.bundle`. Use the official channel from the assessment email. | Pending |
+| Optional live deployment and CI/CD enhancement | Existing CI workflow. [Deployment plan](deployment.md). | Baseline CI passed. No deployment or final-branch remote CI execution. | Optional |
 
 ## Git history and attribution
 
-Inspected all 142 commits reachable from local refs at the baseline. 115 have both established trailers, 15 have Codex only, six have ChatGPT only and six have neither. This establishes recorded attribution. Confirming individual contributors and exact formatting requirements depends on session evidence and the original packet. The earlier ChatGPT-only work includes a historical one-blank-line trailer format.
-
-- Documented missing ChatGPT credit for initial scaffolding at `59f67af6f86c49524d28dc7146fd03c4f188b84d`.
-- Contributor involvement unverified for `94dd9c8e4e69c08805a9b70d49a116c86a29db69`, `e0d7ee952e0ef1c4f4ed0ef369e710d3b5e43f1d`, and `cb60f32c2a1d033a3602a0f79e340eae5473d612`. None is classified as confirmed human-only.
-- Merge treatment needs the original assessment rules. `fd03a6d9650e5a42b9b038d6bb3f48664b865112` and `cceb5efc3f1edb96cfa6a71f0601361d6488a7e8` have no trailers. Merge `2a36f3a` carries both.
-- Preserve published history. If the assessment accepts addenda, Varun can approve a forward attribution record referencing the exact historical hashes and the actual contributing sessions.
+The [attribution addendum](attribution-addendum.md) records the raw and Git-parsed counts, exact historical discrepancies and the question of acceptance by Incubyte.
 
 ## TDD history
 
@@ -39,7 +41,7 @@ The baseline has 40 explicitly RED-labeled and 40 explicitly GREEN-labeled subje
 
 ## Submission blockers
 
-Varun needs to supply the original packet, reconcile this matrix with it, provide the required conversation records and write the personal reflection. The exact reflection prompt, length and format could not be verified. The repository checklist confirms a personal reflection on AI-assisted development in My AI Usage. After review and any required updates, Varun needs to authorize and perform publication or bundle delivery, check final remote CI if publishing, and use the official submission form. The requested deadline is 13 December 2026 at 10 PM IST.
+Varun needs to complete the AI records and personal workflow reflection, confirm the first commit follows assessment receipt, and confirm how Incubyte accepts the historical attribution correction. The available Issue #1 share link returned HTTP 503 in prior checks. Missing records still include ChatGPT planning for Issues #2–6 and Codex work for Issues #1–9, independent reviews and follow-ups, and this correction session. Confirm exact session boundaries and tools before submission. Deliver the final revision through the official channel by 13 December 2026 at 10 PM IST.
 
 ## Security and hygiene
 
@@ -47,11 +49,11 @@ The baseline scan traversed all 142 reachable commits and 401 unique Git blobs. 
 
 ## Release readiness
 
-The local engineering evidence supports independent review of the existing implementation. Final submission readiness remains blocked by the original instructions, complete AI records, Varun's reflection and delivery. Production builds are available for a hosting setup with SPA fallback, same-origin API routing, database configuration and secrets. Deployment was outside Issue #9 execution.
+The local engineering evidence supports independent review of the existing implementation. Final submission readiness remains blocked by complete AI records, Varun's reflection, attribution acceptance and delivery. Production builds are available for a hosting setup with SPA fallback, same-origin API routing, database configuration and secrets. Deployment was outside Issue #9 execution.
 
 ## Automated execution
 
-Executed 13 December 2026 (IST) on Windows 11 Pro with Node 24.13.0, npm 11.8.0, Vitest 5.1.2, Vite 8.4.2 and PostgreSQL 17.12. The checkout was a fresh local Git clone made with `git clone --no-local --branch feature/issue-9-final-submission . <temporary-directory>` at the release baseline. Issue #9 changes only release documents and evidence. The application source, migrations, package configuration, lockfiles and CI workflow match the tested baseline.
+Executed 13 December 2026 (IST) on Windows 11 Pro with Node 24.13.0, npm 11.8.0, Vitest 5.1.2, Vite 8.4.2 and PostgreSQL 17.12. The checkout was a fresh local Git clone made with `git clone --no-local --branch feature/issue-9-final-submission . <temporary-directory>` at the release baseline. The original candidate changed only release documents and evidence. The correction changes frontend tests and evidence. Application source, migrations, package configuration, lockfiles and CI workflow still match the baseline.
 
 | Command | Result | Evidence |
 | --- | --- | --- |
@@ -64,7 +66,31 @@ Executed 13 December 2026 (IST) on Windows 11 Pro with Node 24.13.0, npm 11.8.0,
 
 Coverage in statements / branches / functions / lines was 96.56% / 89.83% / 100% / 98.38% for the frontend and 97.31% / 95.03% / 96.47% / 99.31% for the backend. Git includes the generated JUnit and complete per-file JSON coverage summaries. Machine-specific JUnit hostname fields were removed from the committed copies. HTML and LCOV are generated locally by the same command.
 
-The first frontend run, `npm run test:ci --prefix client`, passed 88 of 92 while installation and database initialization were also active. Two tests timed out, a registration assertion received modified fixture input, and a booking test missed the event heading while loading. All four passed with two workers. The initial console outcome was captured, but the temporary copy of its JUnit XML was taken before the writer finished and is incomplete. The underlying cause was not isolated. No product code changes were made.
+### Frontend instability and correction
+
+| Original failing case | Original default run | Independent default run 1 |
+| --- | --- | --- |
+| App restores intended navigation after login | Five-second timeout | Five-second timeout |
+| App registers with exact credentials | Received synthetic email `rndew@example.com` instead of `new@example.com` | Passed |
+| BookingForm purchases and refreshes inventory | Event heading missing while the page still showed loading | Five-second timeout |
+| SessionEdges switches from successful registration to login | Five-second timeout | Five-second timeout |
+
+The original default run passed 88/92 while dependency installation and database initialization were active. The saved original JUnit was incomplete. The independent default runs passed 89/92, 92/92 and 92/92. The independent first run also overlapped other checks. The [failed independent JUnit](reports/issue-9/client-review-failed-junit.xml) preserves its three timeout cases. Both earlier two-worker runs passed 92/92.
+
+The affected interaction checks used per-keystroke or pointer scheduling from `userEvent`, or timed DOM polling for mocked network responses. Timeouts can leave in-flight interaction work. The fixture mutation immediately after a timeout is consistent with that possibility, but the logs cannot establish that events crossed the test boundary. The shared cleanup unmounts React trees and the files restore mocks and local state. No application race or sole resource-contention cause was proven.
+
+The updated cases drive actual form changes and button clicks directly, and flush the mocked response and React effects with awaited `act` before asserting exact requests, confirmation, navigation and inventory. The booking fixture flushes its initial list response the same way. The existing keyboard tests still exercise realistic user interaction. The suite configuration, assertions on results, worker defaults and timeouts are preserved. No deterministic historical RED was claimed.
+
+| Correction run | Command | Result |
+| --- | --- | --- |
+| Default 1 | `npm run test:ci --prefix client` | 92/92, 12 suites, 40.13 s |
+| Default 2 | `npm run test:ci --prefix client` | 92/92, 12 suites, 41.92 s |
+| Default 3 | `npm run test:ci --prefix client` | 92/92, 12 suites, 28.23 s |
+| Two workers | `npm run test:ci --prefix client -- --maxWorkers=2` | 92/92, 12 suites, 51.99 s |
+
+All four ran sequentially without concurrent test, build, dependency installation or database initialization jobs. The committed frontend report is from default run 3. The original backend report is retained and the coverage entries in both reports use repository-relative paths. All published JUnit files parse and reconcile with test case counts and failures. Both coverage summaries reconcile with their per-file totals. Report metadata omits hostnames.
+
+The correction also passed frontend lint, the standalone `client/node_modules/.bin/tsc.cmd -b client` check, both production builds, and backend typecheck. `npm run db:ready:test --prefix server` confirmed the disposable PostgreSQL 17.12 identity on port 56624 before the full backend regression. `npm run test:ci --prefix server -- --maxWorkers=2` passed all 249 tests across 31 files, with coverage matching the preserved backend report. The test cluster was stopped after verification.
 
 ## Fresh-clone setup
 
