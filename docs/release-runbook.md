@@ -7,7 +7,8 @@ This runbook contains user-controlled external steps. The local release branch h
 From the release checkout, verify `git status --short` is empty and `git rev-parse HEAD` matches the handoff. Publish a new branch first so the existing remote history remains available for comparison.
 
 ```powershell
-git push origin release/frontrow-final
+git remote add github https://github.com/CHOUBEY-VARUN/event-ticket-booking-system.git
+git push github HEAD:refs/heads/release/frontrow-final
 ```
 
 Open the GitHub Actions run for `release/frontrow-final` and wait for the repository's checks. Record the run URL and result in the assessment evidence. Do not force-push `main`, delete historical branches, or change the default branch without reviewing branch protections and obtaining the required assessment approval. If a corrected history must become the default, the safer publication path is to keep `main` intact, publish this branch, and change the default branch through GitHub's protected settings after reviewing the consequence for existing links.
