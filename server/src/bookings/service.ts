@@ -1,11 +1,11 @@
 import type {Database} from '../auth/users';
 import {eventTransaction} from '../events/transaction';
-import {lockActiveEvent} from '../events/persistence';
+import {inventoryRequest,lockUpcomingEvent} from '../events/inventory';
 
-export async function book(db: Database, id: string, userId: string, quantity: number) {
+export async function book(db: Database, rawId: unknown, userId: string, body: unknown) {
+  const {id,quantity}=inventoryRequest(rawId,body);
   return eventTransaction(db, async client => {
-    await lockActiveEvent(client,id);
-    const {rows:[event]}=await client.query('SELECT ticket_price_paise FROM events WHERE id=$1',[id]);
+    const event=await lockUpcomingEvent(client,id);
     await client.query('UPDATE events SET available_seats=available_seats-$2, updated_at=clock_timestamp() WHERE id=$1',[id,quantity]);
     const result=await client.query(`
       INSERT INTO bookings(user_id,event_id,quantity,unit_price_paise,booked_at)
