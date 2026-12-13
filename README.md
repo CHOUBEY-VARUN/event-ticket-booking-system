@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. Issue #3 adds backend registration, login, JWT authentication and administrator authorization middleware. The React shell remains minimal; booking and event-management services are not implemented. GET /api/health still returns HTTP 200 with {"status":"ok"}. See [requirements](docs/requirements.md) for the remaining scope.
+An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. Issue #3 adds backend registration, login, JWT authentication and administrator authorization middleware. Issue #4 adds authenticated event creation, listing, search, metadata updates and protected soft deletion. The React shell remains minimal; booking services are not implemented. GET /api/health still returns HTTP 200 with {"status":"ok"}. See [requirements](docs/requirements.md) for the remaining scope.
 
 ## Technology Stack
 
@@ -117,6 +117,10 @@ npm run db:verify:migrations --prefix server -- --confirm-test-reset
 
 The reset command deletes test data. There is no development rollback command. Guards check local database/role names and live PostgreSQL 17 identity. The restart script checks a UUID-tagged record, restarts only `db-test`, verifies persistence and development isolation, then removes its own probe. See [database design](docs/database-design.md) for the complete schema, INR/paise representation, deletion policy and safety boundaries.
 
+## Event API
+
+See [event management](docs/event-management.md) for contracts, validation, exact monetary values, search and event-first transaction locking. All event endpoints require authentication; mutations require ADMIN. PUT edits metadata only, and deletion is blocked by confirmed bookings. [Issue #4 verification](docs/issue-4-verification.md) records actual TDD evidence and checks.
+
 ## Development
 
 Configure JWT_SECRET using [authentication setup](docs/authentication.md) and apply development migrations first. Start the backend in one terminal and the frontend in another:
@@ -215,6 +219,8 @@ frontend and backend jobs. The issue #2 workflow changes still require remote ex
 - **Codex, issue #3:** implemented registration/login, JWT validation, authorization middleware, shared credential policy and security tests through committed RED/GREEN cycles. Preserved the established ChatGPT planning attribution; no personal reflection or conversation export was fabricated.
 
 See [authentication contracts](docs/authentication.md) and [issue #3 verification](docs/issue-3-verification.md). Complete issue #3 conversation preservation remains pending.
+
+- **Codex, issue #4:** implemented the supplied event API plan through observed RED/GREEN cycles, tested PostgreSQL lock coordination and rollback, and documented actual verification. Existing ChatGPT planning attribution is retained. No conversation export or personal reflection was fabricated.
 
 ### Attribution Practices
 
