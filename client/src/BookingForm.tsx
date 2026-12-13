@@ -1,0 +1,36 @@
+import { useId, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
+import { ApiError, errorMessage } from './api'
+import type { Booking, TicketEvent } from './api'
+import { useAuth } from './auth-context'
+import { formatMoney, maxMoney } from './format'
+
+export function BookingForm({ event, now, onResult }: { event: TicketEvent; now: number; onResult: (result: { booking?: Booking; error?: string; refresh: boolean }) => void }) {
+  const { api } = useAuth()
+  const id = useId()
+  const [quantity, setQuantity] = useState('1')
+  const [pending, setPending] = useState(false)
+  const submitting = useRef(false)
+  const count = Number(quantity)
+  const validQuantity = /^\d+$/.test(quantity) && Number.isInteger(count) && count >= 1 && count <= event.availableSeats && count <= 2147483647
+  const total = validQuantity ? BigInt(event.ticketPricePaise) * BigInt(count) : null
+  const overflow = total !== null && total > maxMoney
+  const unavailable = Date.parse(event.startsAt) <= now || event.availableSeats === 0
+  const disabled = !validQuantity || overflow || unavailable || pending
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (submitting.current || disabled || Date.parse(event.startsAt) <= Date.now()) return
+    submitting.current = true; setPending(true)
+    try {
+      const booking = await api<Booking>(`/events/${event.id}/book`, { method: 'POST', body: JSON.stringify({ quantity: count }) })
+      onResult({ booking, refresh: true })
+    } catch (error) {
+      onResult({ error: errorMessage(error), refresh: error instanceof ApiError && [404, 409].includes(error.status) })
+    } finally { submitting.current = false; setPending(false) }
+  }
+  return <form className="booking-form" onSubmit={submit} noValidate aria-label={`Book ${event.name}`}>
+    <div className="booking-controls"><label htmlFor={id}>Ticket quantity<input id={id} type="number" inputMode="numeric" min="1" max={event.availableSeats} step="1" value={quantity} onChange={e => setQuantity(e.target.value)} disabled={pending || unavailable} aria-describedby={`${id}-help`} /></label><div className="booking-total"><span>Total</span><strong>{total !== null && !overflow ? formatMoney(total) : '—'}</strong></div></div>
+    <p className="field-help quantity-help" id={`${id}-help`}>{overflow ? 'Total exceeds the supported limit.' : !validQuantity ? `Choose a whole number from 1 to ${event.availableSeats}.` : 'Your price is confirmed at booking.'}</p>
+    <button className="button primary full" disabled={disabled}>{pending ? 'Booking…' : 'Book tickets'}</button>
+  </form>
+}

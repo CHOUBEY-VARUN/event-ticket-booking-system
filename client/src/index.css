@@ -131,3 +131,11 @@ form > label { margin-bottom: 20px; }
   .section-heading > .muted { display: none; }
 }
 @media (max-width: 380px) { .filter-grid.advanced { grid-template-columns: 1fr; } }
+.booking-form { margin-top: 20px; }
+.booking-controls { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.booking-controls label { max-width: 110px; }
+.booking-total { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.booking-total > span { display: block; font-size: .7rem; color: #63715f; margin-bottom: 6px; }
+.booking-total strong { font-size: 1.1rem; font-weight: 650; }
+.quantity-help { font-size: .68rem; line-height: 1.5; margin: 10px 0 16px; }
+.event-card .card-bottom { border-top: 1px solid #e5eadf; }
