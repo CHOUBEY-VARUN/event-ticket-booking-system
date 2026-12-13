@@ -155,3 +155,49 @@ it('reports update conflicts and a network failure while retaining unsaved chang
   expect(screen.queryByText('Event updated.')).not.toBeInTheDocument()
   expect(fetch.mock.calls.filter(([url]) => url === '/api/events/admin')).toHaveLength(1)
 })
+
+it('requires confirmation before deletion and restores focus on dismissal', async () => {
+  const fetch = mockApi(() => json([event]))
+  const { user, trigger } = await openEventAction('Delete')
+  const confirmation = within(screen.getByRole('form', { name: 'Delete event' }))
+  expect(confirmation.getByText(new RegExp(event.name))).toHaveTextContent(event.eventCode)
+  expect(confirmation.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+  expect(fetch.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
+  await user.keyboard('{Enter}')
+  expect(screen.queryByRole('form', { name: 'Delete event' })).not.toBeInTheDocument()
+  expect(trigger).toHaveFocus()
+  expect(fetch.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
+})
+
+it('handles empty deletion responses, prevents duplicates and refreshes the list', async () => {
+  let complete!: (response: Response) => void
+  let deleted = false
+  const fetch = mockApi((_url, init) => {
+    if (init?.method === 'DELETE') return new Promise((resolve) => { complete = resolve })
+    return json(deleted ? [] : [event])
+  })
+  const { user } = await openEventAction('Delete')
+  const form = screen.getByRole('form', { name: 'Delete event' })
+  await user.click(within(form).getByRole('button', { name: 'Confirm deletion' }))
+  fireEvent.submit(form)
+  const deletions = fetch.mock.calls.filter(([, init]) => init?.method === 'DELETE')
+  expect(deletions).toHaveLength(1)
+  expect(deletions[0][0]).toBe(`/api/events/${event.id}`)
+  deleted = true
+  await act(async () => complete(new Response(null, { status: 204 })))
+  expect(await screen.findByText('Event deleted.')).toBeVisible()
+  expect(await screen.findByRole('heading', { name: 'No events yet' })).toBeVisible()
+})
+
+it('reports a deletion conflict and leaves the event in the list', async () => {
+  mockApi((_url, init) => init?.method === 'DELETE'
+    ? json({ error: 'Event has confirmed bookings' }, 409)
+    : json([event]))
+  const { user } = await openEventAction('Delete')
+  const confirmation = within(screen.getByRole('form', { name: 'Delete event' }))
+  await user.click(confirmation.getByRole('button', { name: 'Confirm deletion' }))
+  expect(await confirmation.findByRole('alert')).toHaveTextContent('Event has confirmed bookings')
+  expect(screen.queryByText('Event deleted.')).not.toBeInTheDocument()
+  await user.click(confirmation.getByRole('button', { name: 'Cancel' }))
+  expect(screen.getByRole('heading', { name: event.name })).toBeVisible()
+})
