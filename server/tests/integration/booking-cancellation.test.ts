@@ -12,7 +12,7 @@ async function fixture(role: 'USER'|'ADMIN'='USER') {
   const user=(await client.query("INSERT INTO users(email,password_hash,role) VALUES($1,'fixture',$2) RETURNING id,email,role",[randomUUID()+'@example.com',role])).rows[0];
   const auth='Bearer '+tokenService(eventSecret).sign(user);
   const event=(await request(app).post('/api/events').set('Authorization',bearer()).send(eventInput()).expect(201)).body;
-  const booking=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:3}).expect(201)).body;
+  const booking=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:3,quotedUnitPricePaise:event.ticketPricePaise}).expect(201)).body;
   return {app,user,event,booking,auth};
 }
 it('requires authentication for history and cancellation',async()=>{
@@ -31,7 +31,7 @@ it('returns owned history with event details, including cancelled bookings',asyn
   expect(cancelled).toMatchObject({id:booking.id,status:'CANCELLED',quantity:3,cancelledAt:expect.any(String)});
   expect((await request(app).get('/api/bookings/me').set('Authorization',auth).expect(200)).body[0]).toMatchObject({id:booking.id,status:'CANCELLED'});
   expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(10);
-  const othersBooking=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',otherAuth).send({quantity:1}).expect(201)).body;
+  const othersBooking=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',otherAuth).send({quantity:1,quotedUnitPricePaise:event.ticketPricePaise}).expect(201)).body;
   expect((await request(app).get('/api/bookings/me').set('Authorization',otherAuth).expect(200)).body.map((item:{id:string})=>item.id)).toEqual([othersBooking.id]);
   expect((await request(app).get('/api/bookings/me').set('Authorization',auth).expect(200)).body.map((item:{id:string})=>item.id)).toEqual([booking.id]);
 });
@@ -48,7 +48,7 @@ it('rejects invalid, absent, foreign, repeated and late cancellations without re
   await request(app).post('/api/bookings/'+booking.id+'/cancel').set('Authorization',auth).expect(200);
   await request(app).post('/api/bookings/'+booking.id+'/cancel').set('Authorization',auth).expect(409);
   expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(10);
-  const later=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:2}).expect(201)).body;
+  const later=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:2,quotedUnitPricePaise:event.ticketPricePaise}).expect(201)).body;
   await db().query('UPDATE events SET starts_at=clock_timestamp() WHERE id=$1',[event.id]);
   await request(app).post('/api/bookings/'+later.id+'/cancel').set('Authorization',otherAuth).expect(404);
   await request(app).post('/api/bookings/'+later.id+'/cancel').set('Authorization',auth).expect(409);
@@ -56,8 +56,8 @@ it('rejects invalid, absent, foreign, repeated and late cancellations without re
 });
 it('orders a user history deterministically and includes mixed statuses',async()=>{
   const {app,event,auth,user}=await fixture();
-  const second=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:1}).expect(201)).body;
-  const third=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:1}).expect(201)).body;
+  const second=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:1,quotedUnitPricePaise:event.ticketPricePaise}).expect(201)).body;
+  const third=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:1,quotedUnitPricePaise:event.ticketPricePaise}).expect(201)).body;
   const same='2040-01-01T00:00:00Z';
   await db().query('UPDATE bookings SET booked_at=$1 WHERE id IN ($2,$3)',[same,second.id,third.id]);
   await db().query('UPDATE bookings SET booked_at=$1 WHERE id=$2',["2039-01-01T00:00:00Z",(await db().query('SELECT id FROM bookings WHERE user_id=$1 AND id NOT IN ($2,$3)',[user.id,second.id,third.id])).rows[0].id]);

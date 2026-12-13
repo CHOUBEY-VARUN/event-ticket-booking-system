@@ -19,7 +19,7 @@ async function fixture(role: 'USER'|'ADMIN'='USER') {
 }
 it.each(['ADMIN','USER'] as const)('persists a confirmed booking by a %s and deducts inventory',async role=>{
   const {post,user,event}=await fixture(role);
-  const result=await post('book',{quantity:2}).expect(201);
+  const result=await post('book',{quantity:2,quotedUnitPricePaise:event.ticketPricePaise}).expect(201);
   expect(result.body).toEqual({id:expect.any(String),eventId:event.id,userId:user.id,quantity:2,unitPricePaise:event.ticketPricePaise,totalPricePaise:'18014398509481986',status:'CONFIRMED',bookedAt:expect.stringMatching(/Z$/),cancelledAt:null});
   expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(8);
   expect((await db().query('SELECT quantity FROM bookings WHERE id=$1',[result.body.id])).rows[0].quantity).toBe(2);
@@ -29,50 +29,50 @@ it('requires valid booking authentication',async()=>{
   for(const token of ['','Bearer invalid'])await request(app).post('/api/events/'+event.id+'/book').set('Authorization',token).send({quantity:1}).expect(401);
 });
 it('rejects malformed quantities, identifiers and client-owned booking details',async()=>{
-  const {post}=await fixture();
-  for(const body of [{},[],...[0,-1,1.2,'1',null,2147483648].map(quantity=>({quantity})),
-    ...['status','userId','eventId','unitPricePaise','totalPricePaise'].map(key=>({quantity:1,[key]:'x'}))]){
+  const {post,event}=await fixture();
+  for(const body of [{},[],...[0,-1,1.2,'1',null,2147483648].map(quantity=>({quantity,quotedUnitPricePaise:event.ticketPricePaise})),
+    ...['status','userId','eventId','unitPricePaise','totalPricePaise'].map(key=>({quantity:1,quotedUnitPricePaise:event.ticketPricePaise,[key]:'x'}))]){
     await post('book',body).expect(400);
   }
-  await post('book',{quantity:1},'invalid').expect(400);
+  await post('book',{quantity:1,quotedUnitPricePaise:event.ticketPricePaise},'invalid').expect(400);
 });
 it('rejects absent, deleted and started events',async()=>{
   const {post,event}=await fixture();
-  await post('book',{quantity:1},randomUUID()).expect(404);
+  await post('book',{quantity:1,quotedUnitPricePaise:event.ticketPricePaise},randomUUID()).expect(404);
   await db().query("UPDATE events SET starts_at=clock_timestamp() WHERE id=$1",[event.id]);
-  await post('book',{quantity:1}).expect(409);
+  await post('book',{quantity:1,quotedUnitPricePaise:event.ticketPricePaise}).expect(409);
   await db().query('UPDATE events SET deleted_at=clock_timestamp() WHERE id=$1',[event.id]);
-  await post('book',{quantity:1}).expect(404);
+  await post('book',{quantity:1,quotedUnitPricePaise:event.ticketPricePaise}).expect(404);
 });
 it('rejects excessive demand and allows multiple bookings up to the last seat',async()=>{
  const {post,event}=await fixture();
- await post('book',{quantity:11}).expect(409);
- await post('book',{quantity:4}).expect(201);
- await post('book',{quantity:6}).expect(201);
- await post('book',{quantity:1}).expect(409);
+ await post('book',{quantity:11,quotedUnitPricePaise:event.ticketPricePaise}).expect(409);
+ await post('book',{quantity:4,quotedUnitPricePaise:event.ticketPricePaise}).expect(201);
+ await post('book',{quantity:6,quotedUnitPricePaise:event.ticketPricePaise}).expect(201);
+ await post('book',{quantity:1,quotedUnitPricePaise:event.ticketPricePaise}).expect(409);
  expect((await db().query('SELECT quantity FROM bookings WHERE event_id=$1 ORDER BY quantity',[event.id])).rows).toEqual([{quantity:4},{quantity:6}]);
  expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(0);
 });
 it('snapshots exact prices including free tickets and rejects BIGINT overflow',async()=>{
  const {event,post}=await fixture();
- const original=await post('book',{quantity:2}).expect(201);
+ const original=await post('book',{quantity:2,quotedUnitPricePaise:event.ticketPricePaise}).expect(201);
  await db().query('UPDATE events SET ticket_price_paise=0 WHERE id=$1',[event.id]);
- expect((await post('book',{quantity:1}).expect(201)).body.totalPricePaise).toBe('0');
+ expect((await post('book',{quantity:1,quotedUnitPricePaise:'0'}).expect(201)).body.totalPricePaise).toBe('0');
  await db().query('UPDATE events SET ticket_price_paise=9223372036854775807 WHERE id=$1',[event.id]);
- await post('book',{quantity:2}).expect(400);
+ await post('book',{quantity:2,quotedUnitPricePaise:'9223372036854775807'}).expect(400);
  expect((await db().query('SELECT unit_price_paise,total_price_paise FROM bookings WHERE id=$1',[original.body.id])).rows[0]).toEqual({unit_price_paise:event.ticketPricePaise,total_price_paise:'18014398509481986'});
  expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(7);
 });
 it('rolls back the deduction when a signed identity no longer exists and keeps the outer transaction usable',async()=>{
  const {app,event,post}=await fixture();
- await request(app).post('/api/events/'+event.id+'/book').set('Authorization',bearer('USER')).send({quantity:3}).expect(401);
+ await request(app).post('/api/events/'+event.id+'/book').set('Authorization',bearer('USER')).send({quantity:3,quotedUnitPricePaise:event.ticketPricePaise}).expect(401);
  expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(10);
  expect((await db().query('SELECT id FROM bookings WHERE event_id=$1',[event.id])).rowCount).toBe(0);
- await post('book',{quantity:1}).expect(201);
+ await post('book',{quantity:1,quotedUnitPricePaise:event.ticketPricePaise}).expect(201);
 });
 it('adds capacity and inventory equally while retaining bookings',async()=>{
  const {event,post}=await fixture('ADMIN');
- await post('book',{quantity:2}).expect(201);
+ await post('book',{quantity:2,quotedUnitPricePaise:event.ticketPricePaise}).expect(201);
  expect((await post('add-seats',{quantity:5}).expect(200)).body).toEqual({...event,totalSeats:15,availableSeats:13});
  expect((await db().query('SELECT quantity FROM bookings WHERE event_id=$1',[event.id])).rows).toEqual([{quantity:2}]);
 });
@@ -95,7 +95,7 @@ it('rejects invalid capacity changes and unavailable events',async()=>{
 it('rejects capacity overflow under the lock without changing either seat count',async()=>{
  const {event,post}=await fixture('ADMIN');
  await post('add-seats',{quantity:2147483637}).expect(200);
- await post('book',{quantity:1}).expect(201);
+ await post('book',{quantity:1,quotedUnitPricePaise:event.ticketPricePaise}).expect(201);
  await post('add-seats',{quantity:1}).expect(400);
  expect((await db().query('SELECT total_seats,available_seats FROM events WHERE id=$1',[event.id])).rows[0]).toEqual({total_seats:2147483647,available_seats:2147483646});
 });

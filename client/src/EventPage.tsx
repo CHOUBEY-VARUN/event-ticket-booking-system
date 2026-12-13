@@ -21,6 +21,7 @@ function EventDetails({ id }: { id?: string }) {
     ? '/?' + state.discoverQuery
     : '/'
   const [result, setResult] = useState<{ booking?: Booking; error?: string }>({})
+  const [quantity, setQuantity] = useState('1')
   const now = useNow()
   const event = data?.find((item) => item.id === id)
   const availability = event && (
@@ -61,8 +62,11 @@ function EventDetails({ id }: { id?: string }) {
               <BookingForm
                 event={event}
                 now={now}
+                quantity={quantity}
+                setQuantity={setQuantity}
                 onResult={(value) => {
                   setResult(value)
+                  if (value.booking) setQuantity('1')
                   if (value.refresh) refresh()
                 }}
               />

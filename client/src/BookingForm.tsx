@@ -8,10 +8,14 @@ import { formatMoney, maxMoney } from './format'
 export function BookingForm({
   event,
   now,
+  quantity,
+  setQuantity,
   onResult,
 }: {
   event: TicketEvent
   now: number
+  quantity: string
+  setQuantity: (quantity: string) => void
   onResult: (result: {
     booking?: Booking
     error?: string
@@ -20,7 +24,6 @@ export function BookingForm({
 }) {
   const { api } = useAuth()
   const id = useId()
-  const [quantity, setQuantity] = useState('1')
   const [pending, setPending] = useState(false)
   const submitting = useRef(false)
   const count = Number(quantity)
@@ -50,7 +53,7 @@ export function BookingForm({
     try {
       const booking = await api<Booking>(`/events/${event.id}/book`, {
         method: 'POST',
-        body: JSON.stringify({ quantity: count }),
+        body: JSON.stringify({ quantity: count, quotedUnitPricePaise: event.ticketPricePaise }),
       })
       onResult({ booking, refresh: true })
     } catch (error) {
@@ -87,6 +90,7 @@ export function BookingForm({
             onChange={(e) => setQuantity(e.target.value)}
             disabled={pending || unavailable}
             aria-describedby={`${id}-help`}
+            aria-invalid={!unavailable && (!validQuantity || overflow) || undefined}
           />
           <button type="button" className="button" aria-label="Add one ticket"
             disabled={pending || unavailable || count >= event.availableSeats || count >= 2147483647}

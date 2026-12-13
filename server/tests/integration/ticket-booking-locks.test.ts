@@ -29,8 +29,8 @@ async function race(first:string, second:string, quantity:number, expected:numbe
       await owner.put(path).set('Authorization',auth).send({...metadata,ticketPricePaise:'7'}).expect(200);
     }else if(first==='start'){
       await holder.query("UPDATE events SET starts_at=clock_timestamp()+interval '1 second' WHERE id=$1",[event.id]);
-    }else await owner.post(path+'/'+first).set('Authorization',auth).send({quantity:6}).expect(first==='book'?201:200);
-    pending=request(app).post(path+'/'+second).set('Authorization',auth).send({quantity}).then(r=>r);
+    }else await owner.post(path+'/'+first).set('Authorization',auth).send({quantity:6,...(first==='book'?{quotedUnitPricePaise:event.ticketPricePaise}:{})}).expect(first==='book'?201:200);
+    pending=request(app).post(path+'/'+second).set('Authorization',auth).send({quantity,...(second==='book'?{quotedUnitPricePaise:event.ticketPricePaise}:{})}).then(r=>r);
     await vi.waitFor(async()=>{
       const result=await pool.query('SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))',[pid]);
       expect(result.rowCount).toBeGreaterThan(0);

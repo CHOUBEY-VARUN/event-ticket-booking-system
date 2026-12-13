@@ -3,7 +3,7 @@ import {AuthError} from '../auth/errors';
 import type {Database} from '../auth/users';
 import {eventTransaction} from '../events/transaction';
 import {inventoryRequest,lockUpcomingEvent} from '../events/inventory';
-import {identifier} from '../events/validation';
+import {identifier,money} from '../events/validation';
 import {lockActiveEvent} from '../events/persistence';
 
 const bookingColumns=`b.id,b.user_id AS "userId",b.event_id AS "eventId",b.quantity,
@@ -52,9 +52,15 @@ export async function cancel(db: Database,rawId: unknown,userId: string) {
 }
 
 export async function book(db: Database, rawId: unknown, userId: string, body: unknown) {
-  const {id,quantity}=inventoryRequest(rawId,body);
+  if (!body || typeof body!=='object' || Array.isArray(body) || !('quotedUnitPricePaise' in body))
+    throw new AuthError(400,'Expected a quantity and quoted unit price in paise');
+  const {quotedUnitPricePaise,...inventory}=body;
+  const {id,quantity}=inventoryRequest(rawId,inventory);
+  const acceptedPrice=money(quotedUnitPricePaise);
   return eventTransaction(db, async client => {
     const event=await lockUpcomingEvent(client,id);
+    if (event.ticket_price_paise!==acceptedPrice)
+      throw new AuthError(409,'Ticket price changed. Review the updated price and confirm again.');
     if (quantity>event.available_seats) throw new AuthError(409,'Insufficient available seats');
     const total=BigInt(event.ticket_price_paise)*BigInt(quantity);
     if (total>9223372036854775807n) throw new AuthError(400,'Booking total exceeds the supported limit');

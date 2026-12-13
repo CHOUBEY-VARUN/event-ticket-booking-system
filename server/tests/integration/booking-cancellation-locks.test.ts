@@ -20,11 +20,11 @@ async function scenario(kind:'double'|'purchase'|'start') {
     const auth='Bearer '+tokenService(eventSecret).sign(user);
     const created=(await pool.query(`INSERT INTO events(event_code,name,venue,category,starts_at,ticket_price_paise,total_seats,available_seats)
       VALUES($1,'Concert','Hall','Music',$2,100,10,10) RETURNING id`,[input.eventCode,input.startsAt])).rows[0];
-    const first=(await request(app).post('/api/events/'+created.id+'/book').set('Authorization',auth).send({quantity:3}).expect(201)).body;
+    const first=(await request(app).post('/api/events/'+created.id+'/book').set('Authorization',auth).send({quantity:3,quotedUnitPricePaise:'100'}).expect(201)).body;
     await holder.query('BEGIN');
     const pid=(await holder.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
     if(kind==='double')await request(createApp(holder,eventSecret)).post('/api/bookings/'+first.id+'/cancel').set('Authorization',auth).expect(200);
-    else if(kind==='purchase')await request(createApp(holder,eventSecret)).post('/api/events/'+created.id+'/book').set('Authorization',auth).send({quantity:2}).expect(201);
+    else if(kind==='purchase')await request(createApp(holder,eventSecret)).post('/api/events/'+created.id+'/book').set('Authorization',auth).send({quantity:2,quotedUnitPricePaise:'100'}).expect(201);
     else await holder.query("UPDATE events SET starts_at=clock_timestamp()+interval '1 second' WHERE id=$1",[created.id]);
     pending=request(app).post('/api/bookings/'+first.id+'/cancel').set('Authorization',auth).then(r=>r);
     await vi.waitFor(async()=>{

@@ -36,7 +36,7 @@ describe('Ticket purchase', () => {
     expect(screen.getByText('5 seats left')).toBeVisible()
     expect(api).toHaveBeenCalledWith(
       `/api/events/${event.id}/book`,
-      expect.objectContaining({ method: 'POST', body: '{"quantity":3}' }),
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ quantity: 3, quotedUnitPricePaise: event.ticketPricePaise }) }),
     )
     expect(
       screen.getByRole('link', { name: 'View my bookings' }),
