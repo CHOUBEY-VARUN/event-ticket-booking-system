@@ -125,3 +125,18 @@ git push -u origin feature/issue-7-customer-application
 ```
 
 The exact final documentation commit is obtained with `git rev-parse HEAD` and reported in the completion message, avoiding a self-referential commit hash inside this file. AI helped author the application, tests and this evidence record. No personal reflection or conversation transcript was fabricated.
+
+## Independent review follow-up
+
+Reviewed baseline: `5b8d18c049abd314ed20fce6d7116fb9278c4bbb`. Root cause: a late protected-request 401 unconditionally called expire, clearing a subsequent session and its localStorage entry. The focused correction uses an in-memory monotonic generation advanced on successful login and clear/logout. Requests and expiry timers expire only their owning generation, independently of token equality.
+
+- RED `1fbf88f`: deterministic controlled-promise provider regression authenticated, started a pending request, logged out, authenticated again with an intentionally identical token, then delivered the old 401. The replacement-session test failed (became Anonymous); the active-session 401 control passed. No delays were used.
+- GREEN `3f9e7ca`: both targeted tests passed; replacement authentication and its exact persisted credentials survived, while the active-session 401 still cleared authentication/storage. The passing control is verification, not an additional RED cycle.
+- Complete frontend suite/coverage: 69 tests across 9 files passed; statements 96.38%, branches 90.21%, functions 98.30%, lines 98.41%.
+- Full guarded backend regression remained readily available on test port 55434: 247 tests across 30 files passed. No database troubleshooting or guard changes were needed.
+- Requested lint, TypeScript/build and backend unit/typecheck/build results were checked separately. No new browser smoke was needed for this provider-only race; prior browser evidence above belongs to the original implementation.
+- Modified files: `client/src/AuthProvider.tsx`, new `client/src/AuthRace.test.tsx`, `docs/requirements.md`, `docs/customer-application.md`, and this verification record.
+- The attribution checklist now explicitly separates verified Issue #7 trailers from outstanding repository-wide historical verification. Earlier history was preserved. New commits retain both trailers.
+- Remaining limitations: existing localStorage/XSS and stateless-token trade-offs remain; this change does not add revocation, cross-tab session replacement synchronization or a new persistence mechanism. No push, merge, issue closure or Issue #8 work occurred.
+
+Follow-up verification completed: frontend lint passed; frontend `tsc -b` and Vite production build passed; backend unit suite passed 39 tests in 8 files; backend typecheck and build passed. Whitespace was checked against the reviewed baseline and origin/main; attribution was checked for the new commits without rewriting historical commits.
