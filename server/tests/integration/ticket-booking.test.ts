@@ -28,3 +28,19 @@ it('requires valid booking authentication',async()=>{
   const {app,event}=await fixture();
   for(const token of ['','Bearer invalid'])await request(app).post('/api/events/'+event.id+'/book').set('Authorization',token).send({quantity:1}).expect(401);
 });
+it('rejects malformed quantities, identifiers and client-owned booking details',async()=>{
+  const {post}=await fixture();
+  for(const body of [{},[],...[0,-1,1.2,'1',null,2147483648].map(quantity=>({quantity})),
+    ...['status','userId','eventId','unitPricePaise','totalPricePaise'].map(key=>({quantity:1,[key]:'x'}))]){
+    await post('book',body).expect(400);
+  }
+  await post('book',{quantity:1},'invalid').expect(400);
+});
+it('rejects absent, deleted and started events',async()=>{
+  const {post,event}=await fixture();
+  await post('book',{quantity:1},randomUUID()).expect(404);
+  await db().query("UPDATE events SET starts_at=clock_timestamp() WHERE id=$1",[event.id]);
+  await post('book',{quantity:1}).expect(409);
+  await db().query('UPDATE events SET deleted_at=clock_timestamp() WHERE id=$1',[event.id]);
+  await post('book',{quantity:1}).expect(404);
+});
