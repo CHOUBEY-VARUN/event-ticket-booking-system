@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, errorMessage } from './api'
 import type { BookingHistory } from './api'
@@ -25,6 +25,13 @@ function BookingCard({
   const [pending, setPending] = useState(false)
   const submitting = useRef(false)
   const cancelButton = useRef<HTMLButtonElement>(null)
+  const keepButton = useRef<HTMLButtonElement>(null)
+  const wasConfirming = useRef(false)
+  useEffect(() => {
+    if (confirm) keepButton.current?.focus()
+    else if (wasConfirming.current) cancelButton.current?.focus()
+    wasConfirming.current = confirm
+  }, [confirm])
   const eligible =
     booking.status === 'CONFIRMED' && Date.parse(booking.event.startsAt) > now
   async function cancel() {
@@ -121,6 +128,7 @@ function BookingCard({
               </button>
               <button
                 className="button subtle full"
+                ref={keepButton}
                 disabled={pending}
                 onClick={() => {
                   setConfirm(false)

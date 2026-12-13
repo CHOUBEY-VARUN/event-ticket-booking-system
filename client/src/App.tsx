@@ -31,6 +31,7 @@ function Layout() {
   const { session, logout } = useAuth()
   const location = useLocation()
   useEffect(() => {
+    document.getElementById('main')?.focus()
     document.title = `${location.pathname === '/bookings' ? 'My bookings' : location.pathname === '/login' ? 'Log in' : location.pathname === '/register' ? 'Create account' : 'Discover events'} · Gather`
   }, [location.pathname])
   return (
@@ -44,7 +45,7 @@ function Layout() {
             <span className="brand-icon" aria-hidden="true">
               g.
             </span>
-            gather<span className="brand-dot">®</span>
+            gather
           </Link>
           {session ? (
             <>
