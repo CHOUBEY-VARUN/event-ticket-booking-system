@@ -1,0 +1,34 @@
+import {randomUUID} from 'node:crypto';
+import {expect,it} from 'vitest';
+import request from 'supertest';
+import {createApp} from '../../src/app';
+import {tokenService} from '../../src/auth/tokens';
+import {databaseFixture} from '../helpers/database';
+import {eventInput,eventSecret,bearer} from '../helpers/events';
+
+const db=databaseFixture();
+async function fixture(role: 'USER'|'ADMIN'='USER') {
+  const client=db(),app=createApp(client,eventSecret);
+  const user=(await client.query("INSERT INTO users(email,password_hash,role) VALUES($1,'fixture',$2) RETURNING id,email,role",[randomUUID()+'@example.com',role])).rows[0];
+  const auth='Bearer '+tokenService(eventSecret).sign(user);
+  const event=(await request(app).post('/api/events').set('Authorization',bearer()).send(eventInput()).expect(201)).body;
+  const booking=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:3}).expect(201)).body;
+  return {app,user,event,booking,auth};
+}
+it('requires authentication for history and cancellation',async()=>{
+  const {app,booking}=await fixture();
+  await request(app).get('/api/bookings/me').expect(401);
+  await request(app).post('/api/bookings/'+booking.id+'/cancel').expect(401);
+});
+it('returns owned history with event details, including cancelled bookings',async()=>{
+  const {app,event,booking,auth}=await fixture();
+  const other=(await db().query("INSERT INTO users(email,password_hash) VALUES($1,'fixture') RETURNING id,email,role",[randomUUID()+'@example.com'])).rows[0];
+  const otherAuth='Bearer '+tokenService(eventSecret).sign(other);
+  expect((await request(app).get('/api/bookings/me').set('Authorization',otherAuth).expect(200)).body).toEqual([]);
+  const initial=(await request(app).get('/api/bookings/me').set('Authorization',auth).expect(200)).body;
+  expect(initial).toEqual([{...booking,event:expect.objectContaining({id:event.id,name:event.name,venue:event.venue,startsAt:event.startsAt})}]);
+  const cancelled=(await request(app).post('/api/bookings/'+booking.id+'/cancel').set('Authorization',auth).expect(200)).body;
+  expect(cancelled).toMatchObject({id:booking.id,status:'CANCELLED',quantity:3,cancelledAt:expect.any(String)});
+  expect((await request(app).get('/api/bookings/me').set('Authorization',auth).expect(200)).body[0]).toMatchObject({id:booking.id,status:'CANCELLED'});
+  expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(10);
+});
