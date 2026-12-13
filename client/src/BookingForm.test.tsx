@@ -34,7 +34,7 @@ describe('Ticket purchase', () => {
   it('prevents totals beyond backend BIGINT limits', async () => {
     mockApi(() => json([{ ...event, ticketPricePaise: '9223372036854775807' }]))
     await load()
-    expect(screen.getAllByText('₹9,22,33,72,03,68,54,775.807'.replace('775.807', '758.07')).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('₹92,23,37,20,36,85,47,758.07').length).toBeGreaterThan(0)
     fireEvent.change(screen.getByLabelText('Ticket quantity'), { target: { value: '2' } })
     expect(screen.getByRole('button', { name: 'Book tickets' })).toBeDisabled()
     expect(screen.getByText(/Total exceeds/)).toBeVisible()
@@ -64,3 +64,4 @@ describe('Ticket purchase', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Booking confirmed'))
   })
 })
+
