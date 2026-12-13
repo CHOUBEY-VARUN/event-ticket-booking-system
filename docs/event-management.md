@@ -4,9 +4,7 @@
 
 All `/api/events` endpoints require `Authorization: Bearer <token>` using the
 existing authentication middleware. Missing/invalid authentication returns 401;
-authenticated USER accounts cannot mutate events (403). ADMIN can mutate and
-both roles can list/search. No booking, cancellation, seat-management or frontend
-features are implemented here.
+ADMIN manages event metadata, deletion and seat additions. Both roles can list, search and book. See [booking and inventory](ticket-booking.md).
 
 | Method and path | Contract |
 | --- | --- |
@@ -119,16 +117,14 @@ The event transaction helper distinguishes ownership explicitly:
   Callers must serialize operations on a shared client; concurrent HTTP tests
   use a Pool with separate connections.
 
-Use PostgreSQL's existing READ COMMITTED isolation for these operations. Future
-booking/cancellation/seat services must acquire the same event lock **before**
+Use PostgreSQL's existing READ COMMITTED isolation for these operations. Booking, seat additions and future
+cancellation services must acquire the same event lock **before**
 checking eligibility, reading the current price, or changing bookings/inventory.
 After locking, recheck deletion/start time and all booking rules. Do not reverse
 the order by locking bookings first. A direct SQL writer that bypasses this
 protocol is outside the service guarantee; a foreign key alone is insufficient.
 
-No capacity adjustment, inventory deduction, booking endpoint or booking business
-service is implemented here. Lock coordination tests create raw booking fixtures
-only to verify visibility and exclusion under the approved protocol.
+Issue #5 inventory operations use this lock. Its tests exercise booking and seat-addition requests alongside deletion and price updates.
 
 ## Limitations
 
