@@ -27,14 +27,17 @@ export async function cancel(db: Database,rawId: unknown,userId: string) {
   const id=identifier(rawId);
   return eventTransaction(db,async client=>{
     // This lookup only discovers the event. All mutable checks follow its lock.
-    const lookup=await client.query('SELECT event_id FROM bookings WHERE id=$1',[id]);
+    // Scope discovery to the authenticated owner so foreign bookings are
+    // indistinguishable from missing bookings. The row is still re-read and
+    // ownership-checked after the event-first lock below.
+    const lookup=await client.query('SELECT event_id FROM bookings WHERE id=$1 AND user_id=$2',[id,userId]);
     if(!lookup.rowCount)throw new AuthError(404,'Booking not found');
     const eventId=lookup.rows[0].event_id as string;
     if(!await lockActiveEvent(client,eventId))throw new AuthError(404,'Event not found');
     const result=await client.query(`SELECT ${bookingColumns} FROM bookings b WHERE b.id=$1 FOR UPDATE`,[id]);
     const booking=result.rows[0];
     if(!booking)throw new AuthError(404,'Booking not found');
-    if(booking.userId!==userId)throw new AuthError(403,'Booking access denied');
+    if(booking.userId!==userId)throw new AuthError(404,'Booking not found');
     if(booking.status==='CANCELLED')throw new AuthError(409,'Booking already cancelled');
     // Recheck the clock after both locks, including a wait on the booking row.
     const state=await client.query('SELECT starts_at > clock_timestamp() AS upcoming,available_seats,total_seats FROM events WHERE id=$1',[eventId]);
