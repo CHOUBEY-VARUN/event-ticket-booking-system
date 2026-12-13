@@ -90,7 +90,7 @@ function BookingCard({
         <p className="price">
           {formatMoney(booking.totalPricePaise)}
           <span>
-            total paid · {formatMoney(booking.unitPricePaise)} per ticket
+            booking total · {formatMoney(booking.unitPricePaise)} per ticket
           </span>
         </p>
         <p className="booking-date">

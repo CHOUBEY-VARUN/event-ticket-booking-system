@@ -2,6 +2,7 @@ import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import App from '../App'
+import type { Booking, BookingHistory, Session, TicketEvent } from '../api'
 
 export const sessionKey = 'event-ticket-session'
 export const loginResponse = {
@@ -11,7 +12,7 @@ export const loginResponse = {
     email: 'reader@example.com',
     role: 'USER',
   },
-}
+} satisfies Session
 export const event = {
   id: '22222222-2222-4222-8222-222222222222',
   eventCode: 'MUSIC-1',
@@ -22,8 +23,8 @@ export const event = {
   ticketPricePaise: '10010',
   totalSeats: 40,
   availableSeats: 8,
-}
-export const booking = {
+} satisfies TicketEvent
+export const bookingRecord = {
   id: '33333333-3333-4333-8333-333333333333',
   eventId: event.id,
   userId: loginResponse.user.id,
@@ -33,6 +34,14 @@ export const booking = {
   status: 'CONFIRMED',
   bookedAt: '2026-12-13T08:00:00.000Z',
   cancelledAt: null,
+} satisfies Booking
+export const purchase = {
+  ...bookingRecord,
+  unitPricePaise: event.ticketPricePaise,
+  totalPricePaise: '20020',
+} satisfies Booking
+export const booking = {
+  ...bookingRecord,
   event: {
     id: event.id,
     eventCode: event.eventCode,
@@ -42,7 +51,7 @@ export const booking = {
     startsAt: event.startsAt,
     ticketPricePaise: event.ticketPricePaise,
   },
-}
+} satisfies BookingHistory
 export function json(value: unknown, status = 200) {
   return new Response(JSON.stringify(value), { status })
 }
@@ -59,6 +68,7 @@ export function mockApi(
               : url.endsWith('/register')
                 ? loginResponse.user
                 : [],
+            url.endsWith('/register') ? 201 : 200,
           ),
         ),
   )

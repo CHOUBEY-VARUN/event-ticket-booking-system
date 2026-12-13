@@ -1,7 +1,14 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { booking, event, json, mockApi, openApp } from './test/helpers'
+import {
+  booking,
+  bookingRecord,
+  event,
+  json,
+  mockApi,
+  openApp,
+} from './test/helpers'
 
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.unstubAllGlobals())
@@ -13,15 +20,22 @@ describe('My bookings', () => {
         {
           ...booking,
           id: '44444444-4444-4444-8444-444444444444',
+          eventId: '66666666-6666-4666-8666-666666666666',
           status: 'CANCELLED',
           cancelledAt: '2026-12-13T09:00:00.000Z',
-          event: { ...booking.event, name: 'Cancelled show' },
+          event: {
+            ...booking.event,
+            id: '66666666-6666-4666-8666-666666666666',
+            name: 'Cancelled show',
+          },
         },
         {
           ...booking,
           id: '55555555-5555-4555-8555-555555555555',
+          eventId: '77777777-7777-4777-8777-777777777777',
           event: {
             ...booking.event,
+            id: '77777777-7777-4777-8777-777777777777',
             name: 'Past show',
             startsAt: '2020-01-01T00:00:00.000Z',
           },
@@ -69,7 +83,7 @@ describe('My bookings', () => {
       if (url.endsWith('/cancel')) {
         cancelled = true
         return json({
-          ...booking,
+          ...bookingRecord,
           status: 'CANCELLED',
           cancelledAt: '2026-12-13T09:00:00.000Z',
         })
@@ -174,7 +188,15 @@ describe('My bookings', () => {
     expect(
       api.mock.calls.filter(([url]) => url.endsWith('/cancel')),
     ).toHaveLength(1)
-    await act(async () => finish(json({ ...booking, status: 'CANCELLED' })))
+    await act(async () =>
+      finish(
+        json({
+          ...bookingRecord,
+          status: 'CANCELLED',
+          cancelledAt: '2026-12-13T09:00:00.000Z',
+        }),
+      ),
+    )
     await screen.findByText(/Booking cancelled/)
   })
   it('handles history retrieval errors with retry', async () => {

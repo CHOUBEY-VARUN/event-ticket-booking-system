@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { booking, event, json, mockApi, openApp } from './test/helpers'
+import { purchase, event, json, mockApi, openApp } from './test/helpers'
 
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.unstubAllGlobals())
@@ -15,7 +15,7 @@ describe('Ticket purchase', () => {
     const api = mockApi((url) => {
       if (url.endsWith('/book')) {
         bought = true
-        return json({ ...booking, totalPricePaise: '30030', quantity: 3 })
+        return json({ ...purchase, totalPricePaise: '30030', quantity: 3 }, 201)
       }
       return json([{ ...event, availableSeats: bought ? 5 : 8 }])
     })
@@ -113,7 +113,7 @@ describe('Ticket purchase', () => {
     expect(
       api.mock.calls.filter(([url]) => url.endsWith('/book')),
     ).toHaveLength(1)
-    await act(async () => finish(json(booking)))
+    await act(async () => finish(json(purchase, 201)))
     await waitFor(() =>
       expect(screen.getByRole('status')).toHaveTextContent('Booking confirmed'),
     )
