@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. Issue #3 adds backend registration, login, JWT authentication and administrator authorization middleware. Issue #4 adds authenticated event creation, listing, search, metadata updates and protected soft deletion. Issue #5 adds ticket booking and administrator seat additions. The React shell remains minimal. GET /api/health still returns HTTP 200 with {"status":"ok"}. See [requirements](docs/requirements.md) for the remaining scope.
+An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. Issue #3 adds backend registration, login, JWT authentication and administrator authorization middleware. Issue #4 adds event management and search. Issue #5 adds ticket booking and administrator seat additions. Issue #6 adds personal booking history and cancellation. Issue #7 adds Gather, the responsive customer application. Issue #8 adds Gather's administrator dashboard for managing events and seats. See the [assessment requirements](docs/requirements.md).
 
 ## Technology Stack
 
@@ -20,8 +20,8 @@ Each package has its own manifest and committed npm lockfile. Some dependencies 
 compose.yml              Separate PostgreSQL 17 development and test instances
 .env.example             Local Compose password placeholders
 client/
-  src/App.tsx            Minimal application shell
-  src/App.test.tsx       Shell smoke test
+  src/App.tsx            Customer routes, protected layout and navigation
+  src/*.test.tsx        Customer workflow, keyboard and API behavior tests
   src/test/setup.ts      jest-dom matchers and DOM cleanup
   .env.example           Public frontend API base URL convention
   vite.config.ts         React, Tailwind, and local API proxy
@@ -80,7 +80,7 @@ if (-not (Test-Path client/.env)) {
 
 Set distinct local passwords in root `.env` (`DB_DEV_PASSWORD`, `DB_TEST_PASSWORD`) and replace the corresponding URL password placeholders in `server/.env`. URL-encode special characters in connection-string passwords. If `server/.env` already exists from issue #1, add the new database variables from the template without discarding existing values. The development URL uses `event_dev`, database `event_booking_dev`, port 5433; the test URL uses `event_test`, database `event_booking_test`, port 5434. These guarded local identities are intentional.
 
-`server/.env.example` also retains `PORT=3000`. The backend defaults to port 3000, but startup now requires DATABASE_URL and JWT_SECRET. Health/unit-test imports remain configuration-independent. `client/.env.example` reserves `VITE_API_BASE_URL=/api` for future API calls. Those calls should use `import.meta.env.VITE_API_BASE_URL ?? '/api'` as the base, without a trailing slash, then append endpoint paths such as `/health`. The current shell makes no API calls and does not yet consume this value.
+`server/.env.example` also retains `PORT=3000`. The backend defaults to port 3000, but startup now requires DATABASE_URL and JWT_SECRET. Health/unit-test imports remain configuration-independent. `client/.env.example` configures `VITE_API_BASE_URL=/api` for the typed API client. Those calls should use `import.meta.env.VITE_API_BASE_URL ?? '/api'` as the base, without a trailing slash, then append endpoint paths such as `/health`. The customer application consumes this value; it requires a running backend for registration, login and authenticated customer workflows.
 
 Vite proxies `/api` to `http://127.0.0.1:3000` during development, keeping browser requests on the frontend origin. If you change the backend port, update the proxy target in `client/vite.config.ts` too. This is a development convenience, not production routing. Restart Vite after changing environment values. `VITE_*` values are public and embedded at build time: never put secrets in them. JWT_SECRET is required by backend startup; generate and configure it using [authentication setup](docs/authentication.md). Never expose it to frontend code.
 
@@ -116,6 +116,22 @@ npm run db:verify:migrations --prefix server -- --confirm-test-reset
 ```
 
 The reset command deletes test data. There is no development rollback command. Guards check local database/role names and live PostgreSQL 17 identity. The restart script checks a UUID-tagged record, restarts only `db-test`, verifies persistence and development isolation, then removes its own probe. See [database design](docs/database-design.md) for the complete schema, INR/paise representation, deletion policy and safety boundaries.
+
+## Customer Application
+
+Open `http://localhost:5173` after starting both packages. Register, log in, discover upcoming events, combine name, venue, category, date and price filters, select a ticket quantity and book. My Bookings shows historical totals and confirmed or cancelled status. Eligible cancellations require confirmation. An empty database produces an empty discovery state until an administrator creates an upcoming event.
+
+Routes: `/login`, `/register`, protected `/` and protected `/bookings`. Authentication persists in localStorage until JWT expiration or logout. This makes the token readable by same-origin scripts; see the documented trade-offs in [customer application architecture](docs/customer-application.md). Production hosting needs SPA fallback and same-origin API routing. No backend contract or dependency was changed for Issue #7.
+
+See [Issue #7 verification](docs/issue-7-verification.md) for actual TDD evidence, test coverage, browser checks and screenshots.
+
+## Administrator Application
+
+Apply the development migrations and run `npm run admin:create --prefix server` in an interactive terminal. After starting both packages, sign in at `/login` with the provisioned administrator account and select **Manage events**, or open `/admin/events` directly.
+
+The dashboard lists past and upcoming events and shows pricing and inventory. Create an event with its initial capacity, edit metadata, add seats to an upcoming event, or confirm deletion. Confirmed bookings block deletion. The server enforces the administrator role independently of the browser.
+
+See [administrator workflows](docs/administrator-application.md) and [Issue #8 verification](docs/issue-8-verification.md) for contracts, TDD evidence and browser screenshots.
 
 ## Event API
 
@@ -223,6 +239,10 @@ See [authentication contracts](docs/authentication.md) and [issue #3 verificatio
 - **Codex, issue #4:** implemented the supplied event API plan through observed RED/GREEN cycles, tested PostgreSQL lock coordination and rollback, and documented actual verification. Existing ChatGPT planning attribution is retained. No conversation export or personal reflection was fabricated.
 
 - **Codex, issue #5:** implemented the supplied booking and inventory design, verified PostgreSQL lock contention and recorded the TDD evidence. Complete conversation preservation remains pending. See [booking contracts](docs/ticket-booking.md) and [verification](docs/issue-5-verification.md).
+- **Codex, issue #6:** implemented booking history, cancellation, PostgreSQL contention tests and documentation with AI assistance. The linked verification record distinguishes observed RED runs from tests that passed on introduction. Complete conversation preservation remains a submission action. See [booking contracts](docs/ticket-booking.md) and [verification](docs/issue-6-verification.md).
+
+- **Codex, issue #7:** inspected the completed backend and GitHub scope, designed and implemented the customer application through six observed RED/GREEN cycles, added behavioral tests and typed API fixtures, ran real-backend browser verification, captured screenshots and documented results. Both required ChatGPT and Codex trailers are preserved in every new commit. No personal reflection, original assessment transcript or conversation export was fabricated. The complete session must still be preserved after this turn.
+- **Codex, issue #8.** Inspected the existing contracts, implemented the administrator dashboard and protected listing through committed RED/GREEN cycles, verified behavior with component, PostgreSQL and Chromium runs, and drafted the documentation. The Issue #8 verification record lists actual results and the commit attribution check. Preserve the complete Codex conversation after this turn. Varun's personal reflection remains pending.
 
 ### Attribution Practices
 

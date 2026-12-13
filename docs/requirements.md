@@ -15,7 +15,7 @@
 - [x] Issue #1 AI preservation practices and historical attribution reviewed (full assessment histories tracked below)
 
 The environment checklist does not imply completion of application features below.
-The API implements GET /api/health and POST /api/auth/register and /api/auth/login. The protected event creation/list/search/update/delete API is implemented. Ticket booking and administrator seat additions are implemented. Booking history and cancellation remain pending.
+The API implements GET /api/health and POST /api/auth/register and /api/auth/login. The protected event creation/list/search/update/delete API, ticket booking, administrator seat additions, personal booking history and cancellation are implemented.
 
 ## Database Schema and Persistence — Issue #2
 
@@ -43,13 +43,14 @@ Issue #2 schema support is separate from the authentication implementation below
 - [x] Admin authorization
 - [x] Create event
 - [x] List upcoming events
+- [x] List past and upcoming nondeleted events for administrators
 - [x] Search and filter events
 - [x] Update event
 - [x] Delete event
 - [x] Book tickets
 - [x] Add seats
-- [ ] View personal bookings
-- [ ] Cancel booking
+- [x] View personal bookings
+- [x] Cancel booking
 - [x] Persistent database
 
 ## Business Rules
@@ -61,33 +62,62 @@ Issue #2 schema support is separate from the authentication implementation below
 - [x] Prevent booking past events
 - [x] Persist complete booking records
 - [x] Preserve ticket price at time of booking
-- [ ] Restrict cancellation to booking owner
-- [ ] Prevent cancellation after event starts
-- [ ] Restore seats upon cancellation
-- [ ] Prevent repeated cancellation
+- [x] Restrict cancellation to booking owner
+- [x] Prevent cancellation after event starts
+- [x] Restore seats upon cancellation
+- [x] Prevent repeated cancellation
 
 ## Frontend
 
-- [ ] Registration and login
-- [ ] Upcoming events dashboard
-- [ ] Search and filtering
-- [ ] Ticket quantity selection
-- [ ] Disabled booking for unavailable events
-- [ ] My Bookings page
-- [ ] Booking cancellation
-- [ ] Admin event management
-- [ ] Admin seat management
-- [ ] Responsive design
+- [x] Registration and login
+- [x] Upcoming events dashboard
+- [x] Search and filtering
+- [x] Ticket quantity selection
+- [x] Disabled booking for unavailable events
+- [x] My Bookings page
+- [x] Booking cancellation
+- [x] Admin event management
+- [x] Admin seat management
+- [x] Responsive design
 
 ## Deliverables
 
 - [x] Fresh Git repository
 - [x] Red-Green-Refactor commit history (health endpoint, shell and issue #2 persistence increments)
-- [ ] AI co-author trailers
+- [ ] Repository-wide AI co-author attribution verification (historical review remains outstanding after the Issue #7 and #8 commit checks)
 - [ ] Complete AI conversation histories
 - [x] Local setup instructions
-- [ ] Application screenshots
+- [x] Customer and administrator application screenshots (Issues #7 and #8)
 - [x] My AI Usage section (personal reflection remains for Varun)
 - [x] Test reports (issue #1 and issue #2 verification; issue #2 remote CI pending)
 - [ ] Repository or Git bundle submission
 - [ ] Live deployment (optional)
+
+## Customer Application — Issue #7
+
+- [x] Client routing, protected shared layout and responsive navigation
+- [x] Typed API client, reload persistence, logout and expired/invalid session handling
+- [x] All seven supported combined filters, reset and stale-response protection
+- [x] Exact paise totals, quantity/availability guards and mutation submission protection
+- [x] Historical booking prices, confirmation and cancellation reconciliation
+- [x] Keyboard focus, labels and loading/empty/success/error states
+- [x] Six observed committed RED/GREEN cycles plus additional verification
+- [x] Real Express/PostgreSQL browser smoke and responsive screenshots
+- [x] Local test, coverage, lint, typecheck and build verification
+- [x] Issue #7 commit attribution verified: both required trailers; repository-wide verification remains outstanding
+
+See [architecture](customer-application.md) and [actual verification](issue-7-verification.md).
+
+## Administrator Application — Issue #8
+
+- [x] Dedicated event management route and administrator navigation
+- [x] Shared authentication with logout and account replacement handling
+- [x] Past and upcoming event listing with price and availability
+- [x] Create and edit forms with exact paise and local datetime handling
+- [x] Confirmed deletion and dedicated positive seat additions
+- [x] API error feedback, duplicate submission prevention and post-mutation refresh
+- [x] Committed RED/GREEN cycles and authorization regression tests
+- [x] Chromium smoke and responsive checks against Express and guarded PostgreSQL
+- [x] Both required co-author trailers verified on Issue #8 commits
+
+See [administrator workflows](administrator-application.md) and [actual verification](issue-8-verification.md). Full AI histories, repository-wide historical attribution review, personal reflection and final submission remain outstanding.

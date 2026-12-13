@@ -13,6 +13,9 @@ export async function updateMetadata(db: Database,id: string,data: ReturnType<ty
   return (await db.query(`UPDATE events SET event_code=$2,name=$3,venue=$4,category=$5,starts_at=$6,ticket_price_paise=$7,updated_at=clock_timestamp() WHERE id=$1 RETURNING ${columns}`,[id,data.eventCode,data.name,data.venue,data.category,data.startsAt,data.ticketPricePaise])).rows[0];
 }
 export const columns = `id,event_code AS "eventCode",name,venue,category,starts_at AS "startsAt",ticket_price_paise AS "ticketPricePaise",total_seats AS "totalSeats",available_seats AS "availableSeats"`;
+export async function managedEvents(db: Database) {
+  return (await db.query(`SELECT ${columns} FROM events WHERE deleted_at IS NULL ORDER BY starts_at,id`)).rows;
+}
 export async function upcoming(db: Database, filters: Record<string,string> = {}) {
   const predicates=['deleted_at IS NULL','starts_at > statement_timestamp()'];
   const values:string[]=[];
