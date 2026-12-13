@@ -53,3 +53,13 @@ it('rejects excessive demand and allows multiple bookings up to the last seat',a
  expect((await db().query('SELECT quantity FROM bookings WHERE event_id=$1 ORDER BY quantity',[event.id])).rows).toEqual([{quantity:4},{quantity:6}]);
  expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(0);
 });
+it('snapshots exact prices including free tickets and rejects BIGINT overflow',async()=>{
+ const {event,post}=await fixture();
+ const original=await post('book',{quantity:2}).expect(201);
+ await db().query('UPDATE events SET ticket_price_paise=0 WHERE id=$1',[event.id]);
+ expect((await post('book',{quantity:1}).expect(201)).body.totalPricePaise).toBe('0');
+ await db().query('UPDATE events SET ticket_price_paise=9223372036854775807 WHERE id=$1',[event.id]);
+ await post('book',{quantity:2}).expect(400);
+ expect((await db().query('SELECT unit_price_paise,total_price_paise FROM bookings WHERE id=$1',[original.body.id])).rows[0]).toEqual({unit_price_paise:event.ticketPricePaise,total_price_paise:'18014398509481986'});
+ expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(7);
+});
