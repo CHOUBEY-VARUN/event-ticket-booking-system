@@ -1,3 +1,4 @@
+import {AuthError} from '../auth/errors';
 import type {Database} from '../auth/users';
 import {eventTransaction} from '../events/transaction';
 import {inventoryRequest,lockUpcomingEvent} from '../events/inventory';
@@ -6,6 +7,7 @@ export async function book(db: Database, rawId: unknown, userId: string, body: u
   const {id,quantity}=inventoryRequest(rawId,body);
   return eventTransaction(db, async client => {
     const event=await lockUpcomingEvent(client,id);
+    if (quantity>event.available_seats) throw new AuthError(409,'Insufficient available seats');
     await client.query('UPDATE events SET available_seats=available_seats-$2, updated_at=clock_timestamp() WHERE id=$1',[id,quantity]);
     const result=await client.query(`
       INSERT INTO bookings(user_id,event_id,quantity,unit_price_paise,booked_at)
