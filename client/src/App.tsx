@@ -3,6 +3,7 @@ import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { AuthProvider } from './AuthProvider'
 import { AuthPage } from './AuthPage'
 import { EventsPage } from './EventsPage'
+import { BookingsPage } from './BookingsPage'
 import { useAuth } from './auth-context'
 
 function Protected() {
@@ -18,6 +19,7 @@ function Layout() {
 }
 
 export default function App() {
-  return <AuthProvider><Routes><Route element={<Layout />}><Route path="login" element={<AuthPage />} /><Route path="register" element={<AuthPage register />} /><Route element={<Protected />}><Route index element={<EventsPage />} /><Route path="bookings" element={<h1>My bookings</h1>} /></Route><Route path="*" element={<section className="empty"><h1>Page not found</h1><p>This page may have moved.</p><Link to="/">Back to discover</Link></section>} /></Route></Routes></AuthProvider>
+  return <AuthProvider><Routes><Route element={<Layout />}><Route path="login" element={<AuthPage />} /><Route path="register" element={<AuthPage register />} /><Route element={<Protected />}><Route index element={<EventsPage />} /><Route path="bookings" element={<BookingsPage />} /></Route><Route path="*" element={<section className="empty"><h1>Page not found</h1><p>This page may have moved.</p><Link to="/">Back to discover</Link></section>} /></Route></Routes></AuthProvider>
 }
+
 
