@@ -19,7 +19,7 @@ The corrected baseline was rebuilt from the preserved 144-commit audit with the 
 
 ## Deployment configuration
 
-The backend accepts production `DATABASE_URL` and `MIGRATION_DATABASE_URL` only with `sslmode=verify-full`. The runtime strips that URL parameter before constructing a `pg` pool and sets `ssl.rejectUnauthorized=true`. Local `dev` and `test` URL guards remain strict and continue to reject query options. Production migrations are forward-only and run with `npm run db:migrate:prod --prefix server` after setting `MIGRATION_DATABASE_URL`. Production administrator provisioning is interactive and uses `npm run admin:create:prod --prefix server`. Render configuration is in [render.yaml](../render.yaml). Vercel's [client/vercel.json](../client/vercel.json) provides SPA fallback. Set Vercel `VITE_API_BASE_URL` to the deployed Render API origin and Render `CORS_ORIGIN` to the Vercel origin. No database or JWT secret belongs in frontend variables.
+The backend accepts production `DATABASE_URL` and `MIGRATION_DATABASE_URL` only with `sslmode=verify-full`. `NODE_ENV=production` selects that path. The runtime strips the URL parameter before constructing a `pg` pool and sets `ssl.rejectUnauthorized=true`. Local `dev` and `test` URL guards remain strict and continue to reject query options. Production migrations are forward-only and run with `npm run db:migrate:prod --prefix server` after setting `MIGRATION_DATABASE_URL`. Production administrator provisioning is interactive and uses `npm run admin:create:prod --prefix server`. Render configuration is in [render.yaml](../render.yaml). Vercel's [client/vercel.json](../client/vercel.json) provides SPA fallback. Set Vercel `VITE_API_BASE_URL` to the deployed Render API origin and Render `CORS_ORIGIN` to the Vercel origin. No database or JWT secret belongs in frontend variables.
 
 ## Independent local verification
 
@@ -27,7 +27,7 @@ The backend accepts production `DATABASE_URL` and `MIGRATION_DATABASE_URL` only 
 
 The frontend default-worker run reproduced the known timing-sensitive failures in `AdminMutationOwnership.test.tsx` and `CancellationOwnership.test.tsx` while the two-worker run passed all 107 tests. This is recorded as a release verification finding rather than concealed by retries. The test code and assertions were not changed to alter the result.
 
-`git diff --check` passed after the release configuration changes. Browser verification was not rerun against this isolated checkout after adding deployment configuration. Earlier local Chromium verification against the approved application candidate covered registration, login, direct event refresh, stale-price reconfirmation, booking, cancellation, administrator workflows, FrontRow branding and the decorative barcode. No hosted deployment, remote CI, physical-device, cross-browser or screen-reader verification is claimed.
+`git diff --check` passed after the release configuration changes. The rebuilt local production server started with the documented local `.env`, and `GET /api/health` returned `{"status":"ok"}`. Browser verification was not rerun against this isolated checkout after adding deployment configuration. Earlier local Chromium verification against the approved application candidate covered registration, login, direct event refresh, stale-price reconfirmation, booking, cancellation, administrator workflows, FrontRow branding and the decorative barcode. No hosted deployment, remote CI, physical-device, cross-browser or screen-reader verification is claimed.
 
 ## Security audit
 
