@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ApiError, request } from './api'
 import type { Session } from './api'
@@ -12,7 +12,9 @@ import {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState(storedSession)
   const [notice, setNotice] = useState('')
+  const generation = useRef(0)
   const clear = useCallback((message = '') => {
+    generation.current += 1
     try {
       localStorage.removeItem(sessionKey)
     } catch {
@@ -27,8 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
   useEffect(() => {
     if (!session) return
+    const owner = generation.current
     const timer = setTimeout(
-      expire,
+      () => { if (generation.current === owner) expire() },
       Math.min(expiration(session) - Date.now(), 2147483647),
     )
     const sync = () => {
@@ -42,10 +45,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [session, expire, clear])
   const api = useCallback(
     async <T,>(path: string, init?: RequestInit): Promise<T> => {
+      const owner = generation.current
       try {
         return await request<T>(path, init, session?.token)
       } catch (error) {
-        if (error instanceof ApiError && error.status === 401) expire()
+        if (error instanceof ApiError && error.status === 401 && generation.current === owner) expire()
         throw error
       }
     },
@@ -61,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         'Browser storage is unavailable. Enable site storage to log in.',
       )
     }
+    generation.current += 1
     setSession(value)
     setNotice('')
   }
@@ -70,3 +75,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     </AuthContext>
   )
 }
+
