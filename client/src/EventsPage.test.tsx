@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { event, json, mockApi, openApp } from './test/helpers'
@@ -14,6 +14,7 @@ describe('Event discovery', () => {
     ).toBeVisible()
     expect(screen.getByText('City Hall')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Music' })).toBeVisible()
+    expect(within(screen.getByRole('article', { name: event.name })).getByText('Music')).toBeVisible()
     expect(screen.getByText('8 seats left')).toBeVisible()
     expect(screen.getAllByText('₹100.10').length).toBeGreaterThan(0)
     expect(screen.getByText(/Times shown in/)).toBeVisible()
@@ -105,6 +106,7 @@ describe('Event discovery', () => {
     })
     await userEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
     expect(screen.getByRole('alert')).toHaveTextContent(/two decimal places/)
+    expect(screen.getByLabelText('Min price (₹)')).toHaveAccessibleDescription(/two decimal places/)
     fireEvent.change(screen.getByLabelText('Min price (₹)'), {
       target: { value: '100' },
     })

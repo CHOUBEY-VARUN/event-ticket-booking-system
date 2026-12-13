@@ -131,82 +131,88 @@ export function AdminEventForm({
       onCancel={onCancel}
       onSuccess={() => onSuccess(event ? 'Event updated.' : 'Event created.')}
     >
-      <div className="admin-form-grid">
-        <div>
-          <label>
-            Event code
-            <input
-              name="eventCode"
-              defaultValue={event?.eventCode}
-              required
-              aria-describedby={`${helpId}-code`}
-            />
-          </label>
-          <p id={`${helpId}-code`} className="field-help">
-            Unique, up to 64 characters. Stored in uppercase.
-          </p>
-        </div>
-        <label>
-          Event name
-          <input name="name" defaultValue={event?.name} required />
-        </label>
-        <label>
-          Venue
-          <input name="venue" defaultValue={event?.venue} required />
-        </label>
-        <label>
-          Category
-          <input name="category" defaultValue={event?.category} required />
-        </label>
-        <div>
-          <label>
-            Starts at
-            <input
-              name="startsAt"
-              type="datetime-local"
-              step="any"
-              required
-              defaultValue={original?.clock}
-              aria-describedby={`${helpId}-time`}
-            />
-          </label>
-          <p id={`${helpId}-time`} className="field-help">
-            {utc ? 'Time in UTC.' : `Local time (${timeZone}).`}
-          </p>
-        </div>
-        <div>
-          <label>
-            Ticket price (₹)
-            <input
-              name="ticketPrice"
-              inputMode="decimal"
-              required
-              aria-describedby={`${helpId}-price`}
-              defaultValue={
-                event
-                  ? `${price / 100n}.${String(price % 100n).padStart(2, '0')}`
-                  : undefined
-              }
-            />
-          </label>
-          <p id={`${helpId}-price`} className="field-help">
-            Use up to two decimal places. Enter 0 for free tickets.
-          </p>
-        </div>
-        {!event && (
-          <label>
-            Initial seats
-            <input
-              name="totalSeats"
-              type="number"
-              min={0}
-              max={maxEventSeats}
-              step={1}
-              required
-            />
-          </label>
-        )}
-      </div>
+      {({ message, id }) => {
+        const codeInvalid = message === 'Event code already exists' || message.startsWith('Event code must ')
+        return (
+          <div className="admin-form-grid">
+            <div>
+              <label>
+                Event code
+                <input
+                  name="eventCode"
+                  defaultValue={event?.eventCode}
+                  required
+                  aria-invalid={codeInvalid || undefined}
+                  aria-describedby={codeInvalid ? `${helpId}-code ${id}` : `${helpId}-code`}
+                />
+              </label>
+              <p id={`${helpId}-code`} className="field-help">
+                Unique, up to 64 characters. Stored in uppercase.
+              </p>
+            </div>
+            <label>
+              Event name
+              <input name="name" defaultValue={event?.name} required />
+            </label>
+            <label>
+              Venue
+              <input name="venue" defaultValue={event?.venue} required />
+            </label>
+            <label>
+              Category
+              <input name="category" defaultValue={event?.category} required />
+            </label>
+            <div>
+              <label>
+                Starts at
+                <input
+                  name="startsAt"
+                  type="datetime-local"
+                  step="any"
+                  required
+                  defaultValue={original?.clock}
+                  aria-describedby={`${helpId}-time`}
+                />
+              </label>
+              <p id={`${helpId}-time`} className="field-help">
+                {utc ? 'Time in UTC.' : `Local time (${timeZone}).`}
+              </p>
+            </div>
+            <div>
+              <label>
+                Ticket price (₹)
+                <input
+                  name="ticketPrice"
+                  inputMode="decimal"
+                  required
+                  aria-describedby={`${helpId}-price`}
+                  defaultValue={
+                    event
+                      ? `${price / 100n}.${String(price % 100n).padStart(2, '0')}`
+                      : undefined
+                  }
+                />
+              </label>
+              <p id={`${helpId}-price`} className="field-help">
+                Use up to two decimal places. Enter 0 for free tickets.
+              </p>
+            </div>
+            {!event && (
+              <label>
+                Initial seats
+                <input
+                  name="totalSeats"
+                  type="number"
+                  min={0}
+                  max={maxEventSeats}
+                  step={1}
+                  required
+                />
+              </label>
+            )}
+          </div>
+        )
+      }}
     </AdminMutationForm>
   )
 }

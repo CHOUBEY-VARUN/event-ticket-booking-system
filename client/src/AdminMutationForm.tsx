@@ -17,7 +17,7 @@ export function AdminMutationForm({
   path: string
   prepare: (form: FormData) => RequestInit
   submitLabel: string
-  children: ReactNode
+  children: ReactNode | ((feedback: { message: string; id: string }) => ReactNode)
   onCancel?: () => void
   onSuccess: () => void
   destructive?: boolean
@@ -79,9 +79,9 @@ export function AdminMutationForm({
         {title}
       </h2>
       <fieldset disabled={pending}>
-        {children}
+        {typeof children === 'function' ? children({ message: error, id: `${id}-error` }) : children}
         {error && (
-          <p role="alert" className="error">
+          <p id={`${id}-error`} role="alert" className="error">
             {error}
           </p>
         )}

@@ -1,9 +1,8 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { booking, event, json, mockApi, openApp } from './test/helpers'
 import { EventArtwork } from './EventArtwork'
-import { render } from '@testing-library/react'
 
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.unstubAllGlobals())
@@ -28,6 +27,8 @@ it('loads event details directly and updates the exact total with the stepper', 
   await userEvent.click(screen.getByRole('button', {name: 'Add one ticket'}))
   expect(screen.getByLabelText('Ticket quantity')).toHaveValue(2)
   expect(screen.getByText('₹200.20')).toBeVisible()
+  await userEvent.click(screen.getByRole('button', { name: 'Remove one ticket' }))
+  expect(screen.getByLabelText('Ticket quantity')).toHaveValue(1)
 })
 
 it('offers an empty state when no tickets match a booking status', async () => {
@@ -71,7 +72,11 @@ it('uses stable decorative fallback art and recognizes illustrated aliases', () 
   rerender(<EventArtwork category=" COMMUNITY " />)
   expect(container.firstElementChild).toHaveAttribute('data-palette', palette)
   rerender(<EventArtwork category=" Theater " />)
-  expect(container.querySelector('img')).toHaveAttribute('alt', '')
+  const image = container.querySelector('img')!
+  expect(image).toHaveAttribute('alt', '')
+  fireEvent.error(image)
+  expect(image).not.toBeVisible()
+  expect(container.firstElementChild).toHaveAttribute('data-palette')
 })
 
 it('opens the account disclosure from navigation and restores focus on Escape', async () => {
@@ -84,4 +89,27 @@ it('opens the account disclosure from navigation and restores focus on Escape', 
   await userEvent.keyboard('{Escape}')
   expect(account).toHaveFocus()
   expect(account).toHaveAttribute('aria-expanded', 'false')
+  await userEvent.click(account)
+  await userEvent.tab()
+  await userEvent.tab()
+  expect(account).toHaveAttribute('aria-expanded', 'false')
+})
+
+it('drops invalid link filters and supports removing an active chip and clearing the remaining filters', async () => {
+  const api = mockApi(() => json([event]))
+  openApp('/?minPrice=2.999&category=Sports', true)
+  expect(await screen.findByRole('heading', { name: event.name })).toBeVisible()
+  expect(api.mock.calls.map(([url]) => url)).toEqual(['/api/events'])
+  expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true')
+  await userEvent.click(screen.getByRole('button', { name: 'Reset filters' }))
+  expect(screen.queryByText(/Some filters in this link/)).not.toBeInTheDocument()
+  await userEvent.type(screen.getByRole('searchbox'), 'Evening')
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Music' }))
+  await userEvent.click(screen.getByRole('button', { name: /Remove Category/ }))
+  expect(screen.queryByRole('button', { name: /Remove Category/ })).not.toBeInTheDocument()
+  expect(api.mock.calls.at(-1)?.[0]).toBe('/api/events/search?name=Evening')
+  await userEvent.click(screen.getByRole('button', { name: 'Reset filters' }))
+  expect(screen.getByRole('searchbox')).toHaveValue('')
+  expect(api.mock.calls.at(-1)?.[0]).toBe('/api/events')
 })

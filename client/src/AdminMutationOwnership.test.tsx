@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { storeAdmin } from './test/admin'
@@ -30,15 +30,16 @@ it.each(['creation first', 'edit first', 'edit fails', 'creation fails'] as cons
       ['Ticket price (₹)', '5.00'], ['Initial seats', '5'],
     ]
     for (const [label, value] of fields)
-      await user.type(create.getByLabelText(label), value)
+      fireEvent.change(create.getByLabelText(label), { target: { value } })
     await user.click(create.getByRole('button', { name: 'Create event' }))
     expect(create.getByRole('button', { name: 'Saving…' })).toBeDisabled()
     await user.click(await screen.findByRole('button', { name: /^Edit Evening concert/ }))
     const dialog = screen.getByRole('dialog', { name: 'Edit event' })
     const edit = within(dialog)
-    await user.clear(edit.getByLabelText('Event name'))
-    await user.type(edit.getByLabelText('Event name'), 'Updated concert')
+    fireEvent.change(edit.getByLabelText('Event name'), { target: { value: 'Updated concert' } })
     await user.click(edit.getByRole('button', { name: 'Save changes' }))
+    fireEvent(dialog, new Event('cancel', { cancelable: true }))
+    expect(dialog).toBeVisible()
 
     if (order === 'edit first') {
       editName = 'Updated concert'
@@ -73,6 +74,8 @@ it.each(['creation first', 'edit first', 'edit fails', 'creation fails'] as cons
       expect(order === 'creation fails'
         ? create.getByRole('alert')
         : screen.getByText('Event created.')).toBeVisible()
+      if (order === 'creation fails')
+        expect(create.getByLabelText('Event code')).toHaveAccessibleDescription(/Event code already exists/)
     }
   },
 )

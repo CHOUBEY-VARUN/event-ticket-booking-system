@@ -17,7 +17,7 @@ function BookingCard({
   booking: BookingHistory
   now: number
   pending: boolean
-  onCancel: () => Promise<void>
+  onCancel: (requestedAt: number) => Promise<void>
 }) {
   const [confirm, setConfirm] = useState(false)
   const cancelButton = useRef<HTMLButtonElement>(null)
@@ -102,7 +102,7 @@ function BookingCard({
               <button
                 className="button danger full"
                 disabled={pending}
-                onClick={() => void onCancel().then(() => setConfirm(false))}
+                onClick={() => void onCancel(Date.now()).then(() => setConfirm(false))}
               >
                 {pending ? 'Cancelling…' : 'Confirm cancellation'}
               </button>
@@ -144,9 +144,9 @@ export function BookingsPage() {
   const now = useNow()
   const [filter, setFilter] = useState('All')
   const visible = data?.filter((item) => filter === 'All' || item.status === filter.toUpperCase())
-  async function cancel(booking: BookingHistory) {
+  async function cancel(booking: BookingHistory, requestedAt: number) {
     const { id, status, event } = booking
-    if (inFlight.current.has(id) || status !== 'CONFIRMED' || Date.parse(event.startsAt) <= Date.now()) return
+    if (inFlight.current.has(id) || status !== 'CONFIRMED' || Date.parse(event.startsAt) <= requestedAt) return
     inFlight.current.add(id)
     setPendingIds(new Set(inFlight.current))
     try {
@@ -215,7 +215,7 @@ export function BookingsPage() {
                 booking={booking}
                 now={now}
                 pending={pendingIds.has(booking.id)}
-                onCancel={() => cancel(booking)}
+                onCancel={(requestedAt) => cancel(booking, requestedAt)}
               />
             ))}
           </div>

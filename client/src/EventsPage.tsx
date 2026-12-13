@@ -7,13 +7,22 @@ import { formatDate, formatMoney, parseRupees, timeZone } from './format'
 import { useNow, useResource } from './useResource'
 import { Empty, EventMeta, Feedback } from './ui'
 
+class FilterInputError extends Error {
+  readonly fields: Field[]
+
+  constructor(message: string, fields: Field[]) {
+    super(message)
+    this.fields = fields
+  }
+}
+
 function searchPath(data: URLSearchParams) {
   const params = new URLSearchParams()
   for (const field of ['name', 'venue', 'category']) {
     const value = String(data.get(field) ?? '').trim()
     if (value) params.set(field, value)
   }
-  for (const field of ['from', 'to']) {
+  for (const field of ['from', 'to'] as const) {
     const value = String(data.get(field) ?? '')
     if (value) {
       const date = new Date(value)
@@ -22,26 +31,32 @@ function searchPath(data: URLSearchParams) {
         date.getUTCFullYear() < 1 ||
         date.getUTCFullYear() > 9999
       )
-        throw new Error('Enter a valid date and time.')
+        throw new FilterInputError('Enter a valid date and time.', [field])
       params.set(field, date.toISOString())
     }
   }
-  for (const field of ['minPrice', 'maxPrice']) {
+  for (const field of ['minPrice', 'maxPrice'] as const) {
     const value = String(data.get(field) ?? '').trim()
-    if (value) params.set(`${field}Paise`, parseRupees(value))
+    if (value) {
+      try {
+        params.set(`${field}Paise`, parseRupees(value))
+      } catch (error) {
+        throw new FilterInputError(errorMessage(error), [field])
+      }
+    }
   }
   if (
     params.has('from') &&
     params.has('to') &&
     params.get('from')! > params.get('to')!
   )
-    throw new Error('From date must be before the To date.')
+    throw new FilterInputError('From date must be before the To date.', ['from', 'to'])
   if (
     params.has('minPricePaise') &&
     params.has('maxPricePaise') &&
     BigInt(params.get('minPricePaise')!) > BigInt(params.get('maxPricePaise')!)
   )
-    throw new Error('Minimum price must not exceed maximum price.')
+    throw new FilterInputError('Minimum price must not exceed maximum price.', ['minPrice', 'maxPrice'])
   return params.size ? `/events/search?${params}` : '/events'
 }
 const fields = {
@@ -102,16 +117,20 @@ function Discovery({ query, setQuery }: {
   const [{ source, values }, setDraft] = useState({ source: queryKey, values: query })
   const draft = source === queryKey ? values : query
   const [expanded, setExpanded] = useState(false)
-  const [filterError, setFilterError] = useState('')
+  const [filterError, setFilterError] = useState<{ message: string; fields: Field[] } | null>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const focusVenue = useRef(false)
   const filterId = useId()
   const catalog = useResource<TicketEvent[]>('/events')
   // A manually edited URL can contain invalid filters. Leave the catalog usable.
-  function appliedPath() {
-    try { return searchPath(query) } catch { return '/events' }
+  let path = '/events'
+  let invalidQuery = false
+  try {
+    path = searchPath(query)
+  } catch {
+    invalidQuery = true
   }
-  const path = appliedPath()
+  const applied = invalidQuery ? new URLSearchParams() : query
   const search = useResource<TicketEvent[]>(path === '/events' ? null : path)
   const { data, loading, error, refresh } = path === '/events' ? catalog : search
   const categories = Array.from(new Map((catalog.data ?? []).map(
@@ -127,7 +146,7 @@ function Discovery({ query, setQuery }: {
         const value = next.get(field)?.trim()
         if (value) clean.set(field, value)
       }
-      setFilterError('')
+      setFilterError(null)
       setDraft({ source: clean.toString(), values: clean })
       if (clean.toString() === queryKey) refresh()
       else {
@@ -136,7 +155,7 @@ function Discovery({ query, setQuery }: {
       }
       if (close) closeFilters()
     } catch (err) {
-      setFilterError(errorMessage(err))
+      setFilterError({ message: errorMessage(err), fields: err instanceof FilterInputError ? err.fields : [] })
     }
   }
 
@@ -146,9 +165,12 @@ function Discovery({ query, setQuery }: {
   }
 
   function fieldProps(field: Field) {
+    const invalid = filterError?.fields.includes(field)
     return {
       name: field,
       value: draft.get(field) ?? '',
+      'aria-invalid': invalid || undefined,
+      'aria-describedby': invalid ? `${filterId}-error` : undefined,
       onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
         const next = new URLSearchParams(draft)
         next.set(field, event.target.value)
@@ -158,7 +180,7 @@ function Discovery({ query, setQuery }: {
   }
 
   function shortcut(field: Field, value?: string) {
-    const next = new URLSearchParams(query)
+    const next = new URLSearchParams(applied)
     if (value) next.set(field, value)
     else next.delete(field)
     apply(next)
@@ -176,7 +198,7 @@ function Discovery({ query, setQuery }: {
           event.preventDefault()
           if (expanded) apply(draft, true)
           else {
-            const next = new URLSearchParams(query)
+            const next = new URLSearchParams(applied)
             next.set('name', draft.get('name') ?? '')
             apply(next)
           }
@@ -229,28 +251,39 @@ function Discovery({ query, setQuery }: {
             </div>
           </section>
         )}
-        {filterError && <p className="error" role="alert">{filterError}</p>}
+        {filterError && <p id={`${filterId}-error`} className="error" role="alert">{filterError.message}</p>}
       </form>
+      {invalidQuery && (
+        <div className="notice">
+          <p role="status">Some filters in this link are invalid. Showing all events.</p>
+          {!expanded && <button type="button" className="button" onClick={() => {
+            apply(new URLSearchParams())
+            trigger.current?.focus()
+          }}>Reset filters</button>}
+        </div>
+      )}
       <div className="pills" role="group" aria-label="Event categories">
-        <button className="pill" aria-pressed={!query.get('category')} onClick={() => shortcut('category')}>All</button>
+        <button className="pill" aria-pressed={!applied.get('category')} onClick={() => shortcut('category')}>All</button>
         {categories.map((category) => (
           <button key={category} className="pill"
-            aria-pressed={query.get('category')?.toLowerCase() === category.toLowerCase()}
+            aria-pressed={applied.get('category')?.toLowerCase() === category.toLowerCase()}
             onClick={() => shortcut('category', category)}>{category}</button>
         ))}
       </div>
       {active.length > 0 && (
         <div className="pills applied-filters" role="group" aria-label="Active filters">
-          {active.map((field) => (
-            <button className="pill" key={field} onClick={() => {
-              shortcut(field)
-              trigger.current?.focus()
-            }}>
-              <span className="sr-only">Remove </span>{fields[field]} · {field === 'from' || field === 'to'
-                ? formatDate(new Date(query.get(field)!).toString())
-                : query.get(field)} <span aria-hidden="true">×</span>
-            </button>
-          ))}
+          {active.map((field) => {
+            const raw = query.get(field)!
+            const value = field === 'from' || field === 'to' ? formatDate(raw) : raw
+            return (
+              <button className="pill" key={field} aria-label={`Remove ${fields[field]} filter: ${value}`} onClick={() => {
+                shortcut(field)
+                trigger.current?.focus()
+              }}>
+                {fields[field]} · {value} <span aria-hidden="true">×</span>
+              </button>
+            )
+          })}
           {!expanded && <button type="button" className="button" onClick={() => {
             apply(new URLSearchParams())
             trigger.current?.focus()
