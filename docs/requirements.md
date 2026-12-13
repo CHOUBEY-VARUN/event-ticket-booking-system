@@ -15,7 +15,7 @@
 - [x] Issue #1 AI preservation practices and historical attribution reviewed (full assessment histories tracked below)
 
 The environment checklist does not imply completion of application features below.
-The API implements GET /api/health and POST /api/auth/register and /api/auth/login. Authentication and administrator middleware are reusable; feature endpoints remain pending.
+The API implements GET /api/health and POST /api/auth/register and /api/auth/login. The protected event creation/list/search/update/delete API is implemented. Booking/cancellation and dedicated seat management remain pending.
 
 ## Database Schema and Persistence — Issue #2
 
@@ -33,7 +33,7 @@ The API implements GET /api/health and POST /api/auth/register and /api/auth/log
 - [ ] Docker container startup/restart execution (local engine unavailable)
 - [ ] Issue #2 remote GitHub Actions execution (pending approved push)
 
-Issue #2 schema support is separate from the authentication implementation below; booking and event services remain pending.
+Issue #2 schema support is separate from the authentication implementation below; event services are implemented in Issue #4; booking services remain pending.
 
 ## Backend
 
@@ -41,11 +41,11 @@ Issue #2 schema support is separate from the authentication implementation below
 - [x] User login
 - [x] Token-based authentication
 - [x] Admin authorization
-- [ ] Create event
-- [ ] List upcoming events
-- [ ] Search and filter events
-- [ ] Update event
-- [ ] Delete event
+- [x] Create event
+- [x] List upcoming events
+- [x] Search and filter events
+- [x] Update event
+- [x] Delete event
 - [ ] Book tickets
 - [ ] Add seats
 - [ ] View personal bookings
