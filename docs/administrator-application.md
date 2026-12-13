@@ -14,7 +14,7 @@ npm run admin:create --prefix server
 
 The command checks the development database and prompts for email, a hidden password and confirmation. It creates a new account with the `ADMIN` role. If the email is already registered, use a separate address. Public registration creates regular customer accounts.
 
-Start the server and client as described in the README. Sign in at `/login` and choose **Manage events**, or start from `/admin/events` to return there after login.
+Start the server and client as described in the README. Sign in at `/login` and choose **Admin**, or start from `/admin/events` to return there after login.
 
 ## Manage events
 
@@ -33,7 +33,7 @@ The list refreshes from the server after each successful operation. A failed mut
 - The shared authenticated client uses the backend's `ADMIN` role and bearer token. The Express route still validates the token and enforces administrator permissions. Generation checks isolate old 401s and expiry timers, including when an active tab receives a replacement stored session. A generation change remounts the dashboard. Closing it aborts stale reads and ignores completion from obsolete mutation views.
 - `GET /api/events/admin` was added because the customer list excludes past events, which remain eligible for editing and deletion. It reuses the existing event representation, filters soft-deleted events, and leaves customer discovery and mutation contracts intact. See the [event API](event-management.md).
 - Forms mirror backend bounds. Prices convert to exact decimal paise strings through BigInt. Date inputs identify the browser timezone and convert to UTC on submission. Unchanged edit values preserve their original UTC timestamp through repeated local times and milliseconds. If a boundary timestamp falls outside the local input's year range, that edit uses a labeled UTC input.
-- A single inline form is active at a time. Labels and help text identify fields, the pending fieldset and submission guard prevent duplicate requests, and success returns focus to the page heading. The server's validation and transactional checks decide the outcome under concurrency.
+- The creation form sits alongside the event list on desktop and below it on narrower screens. Editing, seat allocation and deletion open native modal dialogs. Escape dismisses an idle dialog and restores focus to the originating control. The pending fieldset and submission guard prevent duplicate requests. Success returns focus to the page heading. The server's validation and transactional checks decide the outcome under concurrency.
 
 ## Limitations
 

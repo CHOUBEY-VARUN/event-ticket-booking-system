@@ -6,8 +6,9 @@ Gather uses React 19, React Router 7, TypeScript, Vite 8 and Tailwind v4. Admini
 
 | Route | Access | Behavior |
 | --- | --- | --- |
-| `/` | Authenticated | Upcoming events, combined filters and ticket purchase |
-| `/bookings` | Authenticated | Personal history and eligible cancellation |
+| `/` | Authenticated | Upcoming events, name search, category shortcuts and combined advanced filters |
+| `/events/:id` | Authenticated | Direct-loadable upcoming event details and ticket purchase |
+| `/bookings` | Authenticated | Ticket-style personal history, status filters and eligible cancellation |
 | `/register` | Public | Email/password registration, followed by explicit login |
 | `/login` | Public | Login and recovery of the intended protected destination |
 | Other paths | Public | Not-found state with a discovery link |
@@ -17,16 +18,17 @@ Protected routes retain the intended pathname/query in router state. Login and r
 ## Components and data flow
 
 - `main.tsx`: BrowserRouter and React StrictMode.
-- `App.tsx`: shared header/footer/layout, route table, protected outlet and not-found page.
+- `App.tsx`: shared navigation with a mobile bottom bar, account disclosure, route table, protected outlet and not-found page.
 - `AuthProvider.tsx` / `auth-context.ts`: session lifecycle, storage, expiration, logout and authenticated API calls. The context stays small; there is no global state library.
 - `api.ts`: exact backend DTOs, configured API base, JSON requests and consistent HTTP/network errors.
 - `AuthPage.tsx`: validated login/registration, pending guards and server feedback. Distinct route keys discard credentials and form feedback when switching pages.
-- `EventsPage.tsx`: filter validation/serialization, discovery feedback and responsive event cards.
+- `EventsPage.tsx`: query-backed filters, discovery feedback and responsive event cards.
+- `EventPage.tsx` / `EventArtwork.tsx`: direct-loadable event details and reusable local category illustrations.
 - `BookingForm.tsx`: integer quantities, exact total preview, inventory/start/overflow checks and purchase feedback.
 - `BookingsPage.tsx`: historical details, eligibility and inline cancellation confirmation. Confirmation focuses **Keep tickets** and restores the cancel trigger when dismissed.
 - `useResource.ts`: abortable resource requests with request identity and stale-result guards; explicit refresh and a one-second UI clock.
 - `format.ts` / `ui.tsx`: exact money/date formatting, shared event details and loading/error/empty components.
-- `index.css`: Tailwind import/theme tokens and reusable styles. System fonts, restrained green/cream colors, flexible grids, 44px primary controls and navigation, no remote assets, gradients or motion dependencies.
+- `index.css`: dark design tokens, system typography, responsive layouts, minimum 44px primary controls and keyboard focus indicators.
 
 Filters apply on explicit submission rather than issuing a request on every keystroke. Reset restores the unfiltered endpoint. Request identity immediately hides outdated results while a replacement is pending. AbortController cancels obsolete requests, and a separate aborted check prevents stale responses even if a transport ignores cancellation. Mutations are never automatically retried. A ref guards repeat submissions before React state can update; disabled controls also show pending state.
 
@@ -46,9 +48,9 @@ All event and booking endpoints require a bearer token. Request bodies/response 
 
 Search supports exactly `name`, `venue`, `category`, `from`, `to`, `minPricePaise`, `maxPricePaise`. Text fields accept literal case-insensitive substrings through the backend; category is a free-text input because there is no category-list API. Date/time inputs use the browser timezone and serialize to UTC ISO strings. Reversed date/price ranges and invalid prices are rejected before requesting. Empty filters are omitted. Price inputs are INR rupees; all arithmetic/conversion uses BigInt and decimal strings. The UI handles zero prices and signed-BIGINT boundaries without converting money to Number. Ticket quantities remain bounded JSON integers.
 
-Cards show the actual event name, event code, category, venue, start time, unit price and inventory. The API has no description or image field, so neither is invented. Dates display with an explicit timezone abbreviation; the browser's IANA timezone is also shown near controls/history. Event and cancellation eligibility update while a page remains open, with a synchronous clock recheck at submission. The server remains authoritative for clock skew, current price, deletions and concurrent inventory changes.
+Cards show the event name, category, venue, start time, unit price and inventory. The event code appears on the details page. Artwork is selected locally by category. Dates display with a timezone abbreviation, with the browser's IANA timezone shown in discovery and history. Event and cancellation eligibility update while a page remains open, with a synchronous clock recheck at submission. The server remains authoritative for clock skew, current price, deletions and concurrent inventory changes.
 
-A successful purchase displays the **returned** quantity and total, links to My Bookings, and refreshes the current discovery query. A 404/409 purchase failure also refreshes it. History displays stored `unitPricePaise` and `totalPricePaise`, never the current event price multiplied by quantity. Successful cancellations and 404/409 conflicts refetch history; cancelled bookings remain visible. Discovery has no persistent cache and always refetches on navigation back, including after cancellation, so restored inventory is observed. Failed refreshes show a retry action rather than retaining actionable stale cards. Other errors are displayed without automatic mutation retries.
+A successful purchase displays the **returned** quantity and total, links to My Bookings, and refreshes the details from the upcoming-event endpoint. A 404/409 purchase failure also refreshes the details. History displays stored `unitPricePaise` and `totalPricePaise`. Successful cancellations and 404/409 conflicts refetch history. Cancelled bookings remain available in the All and Cancelled filters. Discovery refetches on return, including after cancellation, so restored inventory is visible. Failed refreshes show a retry action. Other errors are displayed without automatic mutation retries.
 
 ## Authentication persistence and trade-offs
 

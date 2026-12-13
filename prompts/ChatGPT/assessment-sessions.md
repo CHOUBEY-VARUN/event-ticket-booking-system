@@ -36,3 +36,10 @@
 | Codex release verification | Local release, test evidence, history audit and documentation, #9 | This session must be captured after completion. |
 
 Varun should inventory any additional sessions and preserve actual records according to the original assessment once available. The entries above are tracking metadata. The accepted export, share and redaction rules still require confirmation.
+
+## Codex — Gather UI refinement
+
+- Date and branch — 13 December 2026, `feature/ui-ux-refinement`.
+- Scope — design, frontend implementation, original SVG artwork, regression and browser verification, screenshots and documentation.
+- Conversation record — **pending**. Include this complete Codex conversation in the assessment records using an exact export or permitted share link.
+- Implementation evidence — [UI refinement verification](../../docs/ui-ux-refinement.md).

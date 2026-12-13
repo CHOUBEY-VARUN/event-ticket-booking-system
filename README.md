@@ -62,9 +62,19 @@ The frontend build includes TypeScript checking. The backend suite checks the li
 The customer workflow ends at reservation confirmation. Payment processing and hosted deployments are outside the current application. Production hosting needs SPA fallback, same-origin API routing and managed secrets. The supported local environment uses separate development and test databases. [Release verification](docs/final-verification.md) · [Requirements checklist](docs/requirements.md)
 ## Application screenshots
 
+![Gather Discover on desktop](docs/screenshots/gather-discover-desktop.png)
+
+[Discover on mobile](docs/screenshots/gather-discover-mobile.png) · [Advanced filters](docs/screenshots/gather-filters.png) · [Event details and booking](docs/screenshots/gather-event-booking.png) · [My Bookings on desktop](docs/screenshots/gather-bookings-desktop.png) · [My Bookings on mobile](docs/screenshots/gather-bookings-mobile.png) · [Admin](docs/screenshots/gather-admin.png) · [Login](docs/screenshots/gather-login.png)
+
+See the [UI refinement record](docs/ui-ux-refinement.md) for design decisions, artwork provenance, test results and branch integration.
+
+### Issue #9 screenshots
+
 [Registration](docs/screenshots/issue-9-register.jpg) · [Event discovery](docs/screenshots/issue-9-discover.jpg) · [Ticket booking](docs/screenshots/issue-9-book.jpg) · [My Bookings](docs/screenshots/issue-9-bookings.jpg) · [Administrator dashboard](docs/screenshots/issue-9-admin.jpg) · [Mobile editing](docs/screenshots/issue-9-edit-mobile.jpg)
 
 ## My AI Usage
+
+- **Codex, Gather UI refinement:** designed and implemented the responsive dark interface, authored local category illustrations, adapted regression tests, verified the real application against PostgreSQL and recorded design and verification evidence. Preserve this complete Codex session for the assessment. [UI refinement record](docs/ui-ux-refinement.md)
 
 ### Tools Used and Contributions
 

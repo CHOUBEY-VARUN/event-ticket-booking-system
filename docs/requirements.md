@@ -69,6 +69,15 @@ Issue #2 schema support is separate from the authentication implementation below
 
 ## Frontend
 
+- [x] Responsive dark shell and role-based navigation with account disclosure
+- [x] Compact name search, category shortcuts and keyboard-accessible advanced filters
+- [x] Direct-loadable upcoming-event details, bounded quantity stepper and exact booking totals
+- [x] Ticket-style booking history with status filters and retained cancellation rules
+- [x] Responsive administrator workspace and modal edit, seat and delete workflows
+- [x] Local category illustrations, deterministic fallback, and updated browser screenshots
+
+See the [UI refinement record](ui-ux-refinement.md) for branch verification and known limits.
+
 - [x] Registration and login
 - [x] Upcoming events dashboard
 - [x] Search and filtering
