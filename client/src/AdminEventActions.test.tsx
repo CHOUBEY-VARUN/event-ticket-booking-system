@@ -8,7 +8,6 @@ async function openCreate() {
   const user = userEvent.setup()
   storeAdmin()
   openApp('/admin/events')
-  await user.click(screen.getByRole('button', { name: 'Create event' }))
   const form = screen.getByRole('form', { name: 'Create event' })
   const view = within(form)
   return {
@@ -379,6 +378,7 @@ it.each([201, 401])(
     const { user, view, submit } = await openCreate()
     fillCreation(view)
     await user.click(submit)
+    await user.click(screen.getByRole('button', { name: 'Account' }))
     await user.click(screen.getByRole('button', { name: 'Log out' }))
     await user.type(screen.getByLabelText('Email'), adminSession.user.email)
     await user.type(screen.getByLabelText('Password'), 'long-test-password')
@@ -398,6 +398,7 @@ it.each([201, 401])(
       screen.getByRole('heading', { name: 'Current session event' }),
     ).toBeVisible()
     expect(screen.queryByText('Event created.')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Account' }))
     expect(screen.getByRole('button', { name: 'Log out' })).toBeVisible()
     expect(reads).toBe(2)
   },

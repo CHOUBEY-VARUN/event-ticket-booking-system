@@ -13,7 +13,7 @@ describe('Event discovery', () => {
       await screen.findByRole('heading', { name: event.name }),
     ).toBeVisible()
     expect(screen.getByText('City Hall')).toBeVisible()
-    expect(screen.getByText('Music')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Music' })).toBeVisible()
     expect(screen.getByText('8 seats left')).toBeVisible()
     expect(screen.getAllByText('₹100.10').length).toBeGreaterThan(0)
     expect(screen.getByText(/Times shown in/)).toBeVisible()
@@ -54,6 +54,7 @@ describe('Event discovery', () => {
     fireEvent.change(screen.getByLabelText('Event name'), {
       target: { value: 'concert' },
     })
+    await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
     fireEvent.change(screen.getByLabelText('Venue'), {
       target: { value: 'Hall' },
     })
@@ -98,6 +99,7 @@ describe('Event discovery', () => {
     const api = mockApi(() => json([]))
     openApp('/', true)
     await screen.findByText('No events found')
+    await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
     fireEvent.change(screen.getByLabelText('Min price (₹)'), {
       target: { value: '1.001' },
     })
@@ -129,11 +131,11 @@ describe('Event discovery', () => {
     fireEvent.change(screen.getByLabelText('Event name'), {
       target: { value: 'old' },
     })
-    await userEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
     fireEvent.change(screen.getByLabelText('Event name'), {
       target: { value: 'new' },
     })
-    await userEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
     expect(
       await screen.findByRole('heading', { name: 'New result' }),
     ).toBeVisible()

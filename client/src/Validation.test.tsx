@@ -39,6 +39,7 @@ describe('Additional validation and server verification', () => {
     const api = mockApi(() => json([]))
     openApp('/', true)
     await screen.findByText('No events found')
+    await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
     fireEvent.change(screen.getByLabelText('From'), {
       target: { value: '2099-12-30T10:00' },
     })
@@ -60,14 +61,14 @@ describe('Additional validation and server verification', () => {
       }
       return json(started ? [] : [event])
     })
-    openApp('/', true)
+    openApp('/events/' + event.id, true)
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Book tickets' }),
+      await screen.findByRole('button', { name: 'Confirm booking' }),
     )
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Event has started',
     )
-    expect(await screen.findByText('No events found')).toBeVisible()
+    expect(await screen.findByText('Event unavailable')).toBeVisible()
   })
   it('accepts free tickets and displays the server confirmation total', async () => {
     mockApi((url) =>
@@ -83,9 +84,9 @@ describe('Additional validation and server verification', () => {
           )
         : json([{ ...event, ticketPricePaise: '0' }]),
     )
-    openApp('/', true)
+    openApp('/events/' + event.id, true)
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Book tickets' }),
+      await screen.findByRole('button', { name: 'Confirm booking' }),
     )
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Booking confirmed: 1 ticket · ₹0.00',

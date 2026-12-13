@@ -7,7 +7,7 @@ beforeEach(() => localStorage.clear())
 afterEach(() => vi.unstubAllGlobals())
 async function load() {
   await act(async () => {
-    openApp('/', true)
+    openApp('/events/' + event.id, true)
   })
   expect(screen.getByRole('heading', { name: event.name })).toBeVisible()
 }
@@ -27,7 +27,7 @@ describe('Ticket purchase', () => {
     })
     expect(screen.getByText('₹300.30')).toBeVisible()
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Book tickets' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm booking' }))
     })
     expect(screen.getByRole('status')).toHaveTextContent(
       /Booking confirmed/,
@@ -51,10 +51,10 @@ describe('Ticket purchase', () => {
         target: { value: quantity },
       })
       expect(
-        screen.getByRole('button', { name: 'Book tickets' }),
+        screen.getByRole('button', { name: 'Confirm booking' }),
       ).toBeDisabled()
       fireEvent.submit(
-        screen.getByRole('button', { name: 'Book tickets' }).closest('form')!,
+        screen.getByRole('button', { name: 'Confirm booking' }).closest('form')!,
       )
       expect(
         api.mock.calls.filter(([url]) => url.endsWith('/book')),
@@ -70,7 +70,7 @@ describe('Ticket purchase', () => {
     fireEvent.change(screen.getByLabelText('Ticket quantity'), {
       target: { value: '2' },
     })
-    expect(screen.getByRole('button', { name: 'Book tickets' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Confirm booking' })).toBeDisabled()
     expect(screen.getByText(/Total exceeds/)).toBeVisible()
   })
   it.each([409, 404])(
@@ -86,7 +86,7 @@ describe('Ticket purchase', () => {
       })
       await load()
       await userEvent.click(
-        screen.getByRole('button', { name: 'Book tickets' }),
+        screen.getByRole('button', { name: 'Confirm booking' }),
       )
       expect(await screen.findByRole('alert')).toHaveTextContent(
         'Insufficient available seats',
@@ -108,7 +108,7 @@ describe('Ticket purchase', () => {
     )
     await load()
     const form = screen
-      .getByRole('button', { name: 'Book tickets' })
+      .getByRole('button', { name: 'Confirm booking' })
       .closest('form')!
     fireEvent.submit(form)
     fireEvent.submit(form)

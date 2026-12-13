@@ -36,6 +36,7 @@ it('exposes admin navigation only while the administrator is signed in', async (
     'aria-current',
     'page',
   )
+  await userEvent.click(screen.getByRole('button', { name: 'Account' }))
   await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
   expect(
     await screen.findByRole('heading', { name: 'Welcome back' }),

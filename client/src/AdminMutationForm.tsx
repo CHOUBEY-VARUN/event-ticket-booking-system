@@ -18,7 +18,7 @@ export function AdminMutationForm({
   prepare: (form: FormData) => RequestInit
   submitLabel: string
   children: ReactNode
-  onCancel: () => void
+  onCancel?: () => void
   onSuccess: () => void
   destructive?: boolean
 }) {
@@ -26,14 +26,20 @@ export function AdminMutationForm({
   const id = useId()
   const heading = useRef<HTMLHeadingElement>(null)
   const cancel = useRef<HTMLButtonElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
   const active = useRef<AbortController | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
+    const modal = dialog.current
+    modal?.showModal()
     if (destructive) cancel.current?.focus()
-    else heading.current?.focus()
-    return () => active.current?.abort()
+    else if (modal) heading.current?.focus()
+    return () => {
+      modal?.close()
+      active.current?.abort()
+    }
   }, [destructive])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -62,7 +68,7 @@ export function AdminMutationForm({
     }
   }
 
-  return (
+  const form = (
     <form
       className="panel admin-form"
       aria-labelledby={id}
@@ -80,14 +86,14 @@ export function AdminMutationForm({
           </p>
         )}
         <div className="admin-actions">
-          <button
+          {onCancel && <button
             className="button"
             type="button"
             ref={cancel}
             onClick={onCancel}
           >
             Cancel
-          </button>
+          </button>}
           <button
             className={destructive ? 'button danger' : 'button primary'}
             type="submit"
@@ -102,5 +108,16 @@ export function AdminMutationForm({
         </p>
       )}
     </form>
+  )
+  if (!onCancel) return form
+  return (
+    <dialog ref={dialog} className="admin-dialog" aria-labelledby={id}
+      onCancel={(event) => {
+        event.preventDefault()
+        if (!active.current) onCancel()
+      }}
+    >
+      {form}
+    </dialog>
   )
 }

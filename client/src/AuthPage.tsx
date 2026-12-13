@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { request, errorMessage } from './api'
 import type { Session } from './api'
 import { useAuth } from './auth-context'
+import { EventArtwork } from './EventArtwork'
 
 export function AuthPage({ register = false }: { register?: boolean }) {
   const { session, login, notice } = useAuth()
@@ -76,29 +77,12 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   }
   return (
     <div className="auth-grid">
-      <section className="auth-story">
-        <span className="eyebrow">GOOD TIMES START HERE</span>
-        <h2>
-          Make room
-          <br />
-          for memorable.
-        </h2>
-        <p>
-          Discover something worth stepping out for. Find an event, save your
-          seat, and look forward to what’s next.
-        </p>
-        <div className="ticket-art" aria-hidden="true">
-          <span>ADMIT ONE</span>
-          <strong>
-            Your next
-            <br />
-            great experience
-          </strong>
-          <span>DISCOVER · BOOK · BE THERE</span>
-        </div>
+      <section className="auth-story" aria-label="Discover live events">
+        <p className="auth-motto">Life happens live.</p>
+        <p>Find something worth going out for.</p>
+        <div className="auth-art"><EventArtwork category="Concert" eager /></div>
       </section>
       <section className="panel auth-panel">
-        <span className="eyebrow">YOUR NEXT EXPERIENCE AWAITS</span>
         <h1>{register ? 'Create your account' : 'Welcome back'}</h1>
         <p className="muted">
           {register

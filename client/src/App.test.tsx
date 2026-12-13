@@ -102,7 +102,7 @@ describe('Customer authentication', () => {
     const api = mockApi()
     const view = openApp('/')
     expect(
-      await screen.findByRole('heading', { name: 'Find your next experience' }),
+      await screen.findByRole('heading', { name: 'Find your next night out' }),
     ).toBeVisible()
     await waitFor(() =>
       expect(api).toHaveBeenCalledWith(
@@ -120,6 +120,7 @@ describe('Customer authentication', () => {
         <App />
       </MemoryRouter>,
     )
+    await userEvent.click(screen.getByRole('button', { name: 'Account' }))
     expect(screen.getByRole('button', { name: 'Log out' })).toBeVisible()
     await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
     expect(

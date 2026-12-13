@@ -7,9 +7,9 @@ import { AdminMutationForm } from './AdminMutationForm'
 import { formatDate, formatMoney } from './format'
 import { Empty, Feedback } from './ui'
 import { useNow, useResource } from './useResource'
+import { EventArtwork } from './EventArtwork'
 
-type AdminAction =
-  { kind: 'create' } | { kind: 'edit' | 'delete' | 'seats'; event: TicketEvent }
+type AdminAction = { kind: 'edit' | 'delete' | 'seats'; event: TicketEvent }
 
 function EventRow({
   event,
@@ -28,10 +28,13 @@ function EventRow({
         : ''
   return (
     <li className="panel admin-event">
-      <div>
-        <p className="event-code">{event.eventCode}</p>
-        <h3>{event.name}</h3>
-        <p className="muted">{event.category}</p>
+      <div className="admin-event-title">
+        <EventArtwork category={event.category} thumbnail />
+        <div>
+          <h3>{event.name}</h3>
+          <p className="event-code">{event.eventCode}</p>
+          <p className="muted">{event.category}</p>
+        </div>
       </div>
       <dl className="admin-event-details">
         <div>
@@ -50,8 +53,9 @@ function EventRow({
         </div>
         <div>
           <dt>Available seats</dt>
-          <dd>
+          <dd className={event.availableSeats === 0 ? 'unavailable' : event.availableSeats <= 15 ? 'low' : undefined}>
             {event.availableSeats} of {event.totalSeats}
+            {event.availableSeats === 0 ? ' · Sold out' : ''}
           </dd>
         </div>
       </dl>
@@ -92,14 +96,16 @@ export function AdminEventsPage() {
   const now = useNow()
   const [action, setAction] = useState<AdminAction | null>(null)
   const [notice, setNotice] = useState('')
+  const [creation, setCreation] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const restoreFocus = useRef(false)
+  const restoreFocus = useRef<'trigger' | 'heading' | null>(null)
 
   useEffect(() => {
     if (!action && restoreFocus.current) {
-      restoreFocus.current = false
-      trigger.current?.focus()
+      if (restoreFocus.current === 'heading') heading.current?.focus()
+      else trigger.current?.focus()
+      restoreFocus.current = null
     }
   }, [action])
 
@@ -110,15 +116,16 @@ export function AdminEventsPage() {
   }
 
   function cancel() {
-    restoreFocus.current = true
+    restoreFocus.current = 'trigger'
     setAction(null)
   }
 
   function finish(message: string) {
+    if (action) restoreFocus.current = 'heading'
+    else heading.current?.focus()
     setAction(null)
     trigger.current = null
     setNotice(message)
-    heading.current?.focus()
     refresh()
   }
 
@@ -131,22 +138,15 @@ export function AdminEventsPage() {
           </h1>
           <p className="muted">Upcoming and past events in one list.</p>
         </div>
-        <button
-          className="button primary"
-          disabled={Boolean(action)}
-          onClick={(e) => open({ kind: 'create' }, e.currentTarget)}
-        >
-          Create event
-        </button>
       </header>
       {notice && (
         <p className="notice" role="status">
           {notice}
         </p>
       )}
-      {(action?.kind === 'create' || action?.kind === 'edit') && (
+      {action?.kind === 'edit' && (
         <AdminEventForm
-          event={action.kind === 'edit' ? action.event : undefined}
+          event={action.event}
           onCancel={cancel}
           onSuccess={finish}
         />
@@ -181,7 +181,8 @@ export function AdminEventsPage() {
           onSuccess={() => finish('Seats added.')}
         />
       )}
-      <div inert={Boolean(action)}>
+      <div className="admin-workspace">
+      <div>
         <Feedback
           loading={loading}
           error={error}
@@ -191,8 +192,12 @@ export function AdminEventsPage() {
           {data?.length ? (
             <section aria-labelledby="managed-events">
               <h2 id="managed-events">
-                All events <span className="result-count">{data.length}</span>
+                All events <span className="result-count">{data.length} listed</span>
               </h2>
+              <p className="muted admin-stats">
+                {data.reduce((sum, event) => sum + event.availableSeats, 0).toLocaleString('en-IN')} available seats across all listed events
+                {' · '}{data.filter((event) => event.availableSeats === 0).length} sold out
+              </p>
               <ul className="admin-event-list" role="list">
                 {data.map((event) => (
                   <EventRow
@@ -208,6 +213,13 @@ export function AdminEventsPage() {
             <Empty title="No events yet">New events will appear here.</Empty>
           )}
         </Feedback>
+      </div>
+      <aside aria-label="Add an event">
+        <AdminEventForm key={creation} onSuccess={(message) => {
+          setCreation((value) => value + 1)
+          finish(message)
+        }} />
+      </aside>
       </div>
     </section>
   )

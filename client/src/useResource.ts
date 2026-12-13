@@ -3,7 +3,7 @@ import { useAuth } from './auth-context'
 import { errorMessage } from './api'
 
 // Each request owns its result. Abort saves work; identity also guards transports that ignore it.
-export function useResource<T>(path: string) {
+export function useResource<T>(path: string | null) {
   const { api } = useAuth()
   const [revision, setRevision] = useState(0)
   const key = useMemo(() => ({ api, path, revision }), [api, path, revision])
@@ -13,6 +13,7 @@ export function useResource<T>(path: string) {
     error: string
   }>({ key: null, data: null, error: '' })
   useEffect(() => {
+    if (path === null) return
     const controller = new AbortController()
     void api<T>(path, { signal: controller.signal })
       .then((data) => {
@@ -25,10 +26,10 @@ export function useResource<T>(path: string) {
     return () => controller.abort()
   }, [api, path, key])
   const refresh = useCallback(() => setRevision((value) => value + 1), [])
-  const loading = state.key !== key
+  const loading = path !== null && state.key !== key
   return {
-    data: loading ? null : state.data,
-    error: loading ? '' : state.error,
+    data: path === null || loading ? null : state.data,
+    error: path === null || loading ? '' : state.error,
     loading,
     refresh,
   }

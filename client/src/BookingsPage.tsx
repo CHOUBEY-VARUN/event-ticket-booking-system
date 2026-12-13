@@ -6,6 +6,7 @@ import { useAuth } from './auth-context'
 import { formatDate, formatMoney, timeZone } from './format'
 import { useNow, useResource } from './useResource'
 import { Empty, EventMeta, Feedback } from './ui'
+import { EventArtwork } from './EventArtwork'
 
 function BookingCard({
   booking,
@@ -62,10 +63,14 @@ function BookingCard({
   }
   return (
     <article
-      className="panel booking-card"
+      className={`panel booking-card ${booking.status === 'CANCELLED' ? 'cancelled' : ''}`}
       aria-labelledby={`booking-${booking.id}`}
     >
       <div className="booking-info">
+        <div className="ticket-brand">
+          <EventArtwork category={booking.event.category} thumbnail />
+          <span>Gather</span>
+        </div>
         <div className="card-topline">
           <span className="category">{booking.event.category}</span>
           <span
@@ -88,7 +93,7 @@ function BookingCard({
           {booking.quantity} {booking.quantity === 1 ? 'ticket' : 'tickets'}
         </span>
         <p className="price">
-          {formatMoney(booking.totalPricePaise)}
+          <strong>{formatMoney(booking.totalPricePaise)}</strong>
           <span>
             booking total · {formatMoney(booking.unitPricePaise)} per ticket
           </span>
@@ -159,15 +164,13 @@ export function BookingsPage() {
     useResource<BookingHistory[]>('/bookings/me')
   const [result, setResult] = useState<{ error?: string; success?: string }>({})
   const now = useNow()
+  const [filter, setFilter] = useState('All')
+  const visible = data?.filter((item) => filter === 'All' || item.status === filter.toUpperCase())
   return (
     <>
       <section className="page-heading">
         <div>
-          <span className="eyebrow">GOOD PLANS, ALL IN ONE PLACE</span>
           <h1>My bookings</h1>
-          <p className="muted">
-            Your upcoming experiences and the ones you’ve kept memories of.
-          </p>
           <p className="field-help">
             Times shown in {timeZone}. Totals reflect the price when you booked.
           </p>
@@ -176,6 +179,12 @@ export function BookingsPage() {
           Explore events <span aria-hidden="true">↗</span>
         </Link>
       </section>
+      <div className="pills booking-filters" role="group" aria-label="Booking status">
+        {['All', 'Confirmed', 'Cancelled'].map((status) => (
+          <button className="pill" key={status} aria-pressed={filter === status}
+            onClick={() => setFilter(status)}>{status}</button>
+        ))}
+      </div>
       {result.success && (
         <p className="notice" role="status">
           {result.success}
@@ -199,9 +208,13 @@ export function BookingsPage() {
               to.
             </p>
           </Empty>
+        ) : !visible?.length ? (
+          <Empty title={`No ${filter.toLowerCase()} bookings`}>
+            <p>Choose another status to see more bookings.</p>
+          </Empty>
         ) : (
           <div className="booking-list">
-            {data.map((booking) => (
+            {visible.map((booking) => (
               <BookingCard
                 key={booking.id}
                 booking={booking}

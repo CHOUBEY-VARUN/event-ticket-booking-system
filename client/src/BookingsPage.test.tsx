@@ -52,7 +52,7 @@ describe('My bookings', () => {
     expect(within(card).getByText('2 tickets')).toBeVisible()
     expect(within(card).getByText(booking.id)).toBeVisible()
     expect(within(card).getByText(event.venue)).toBeVisible()
-    expect(screen.getByText('Cancelled')).toBeVisible()
+    expect(screen.getByText('Cancelled', { selector: '.badge' })).toBeVisible()
     expect(
       screen.getAllByRole('button', { name: 'Cancel booking' }),
     ).toHaveLength(1)
@@ -115,7 +115,7 @@ describe('My bookings', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Confirm cancellation' }),
     )
-    expect(await screen.findByText('Cancelled')).toBeVisible()
+    expect(await screen.findByText('Cancelled', { selector: '.badge' })).toBeVisible()
     expect(screen.getByRole('status')).toHaveTextContent('Booking cancelled')
     expect(api).toHaveBeenCalledWith(
       `/api/bookings/${booking.id}/cancel`,

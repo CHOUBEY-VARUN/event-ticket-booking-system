@@ -2,6 +2,8 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { booking, event, json, mockApi, openApp } from './test/helpers'
+import { EventArtwork } from './EventArtwork'
+import { render } from '@testing-library/react'
 
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.unstubAllGlobals())
@@ -36,4 +38,50 @@ it('offers an empty state when no tickets match a booking status', async () => {
   expect(screen.getByRole('heading', {name: 'No cancelled bookings'})).toBeVisible()
   await userEvent.click(screen.getByRole('button', {name: 'Confirmed'}))
   expect(screen.getByRole('heading', {name: booking.event.name})).toBeVisible()
+})
+
+it('preserves a filter draft across dismissal and clears it on reset', async () => {
+  mockApi(() => json([event]))
+  openApp('/', true)
+  const filters = screen.getByRole('button', { name: 'Filters' })
+  await userEvent.click(filters)
+  await userEvent.type(screen.getByLabelText('Venue'), 'City Hall')
+  await userEvent.keyboard('{Escape}')
+  await userEvent.click(filters)
+  expect(screen.getByLabelText('Venue')).toHaveValue('City Hall')
+  await userEvent.click(screen.getByRole('button', { name: 'Reset filters' }))
+  expect(screen.getByLabelText('Venue')).toHaveValue('')
+})
+
+it('uses the API category spelling and synchronizes the free-text filter', async () => {
+  const api = mockApi(() => json([{ ...event, category: 'Community Dance' }]))
+  openApp('/', true)
+  await userEvent.click(await screen.findByRole('button', { name: 'Community Dance' }))
+  expect(api.mock.calls.at(-1)?.[0]).toBe('/api/events/search?category=Community+Dance')
+  expect(screen.getByRole('button', { name: 'Community Dance' })).toHaveAttribute('aria-pressed', 'true')
+  await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
+  expect(screen.getByLabelText('Category')).toHaveValue('Community Dance')
+})
+
+it('uses stable decorative fallback art and recognizes illustrated aliases', () => {
+  const { container, rerender } = render(<EventArtwork category="Community" />)
+  const palette = container.firstElementChild?.getAttribute('data-palette')
+  expect(palette).toMatch(/^[0-3]$/)
+  expect(container.querySelector('img')).toBeNull()
+  rerender(<EventArtwork category=" COMMUNITY " />)
+  expect(container.firstElementChild).toHaveAttribute('data-palette', palette)
+  rerender(<EventArtwork category=" Theater " />)
+  expect(container.querySelector('img')).toHaveAttribute('alt', '')
+})
+
+it('opens the account disclosure from navigation and restores focus on Escape', async () => {
+  mockApi(() => json([]))
+  openApp('/', true)
+  const account = screen.getByRole('button', { name: 'Account' })
+  await userEvent.click(account)
+  await userEvent.tab()
+  expect(screen.getByRole('button', { name: 'Log out' })).toHaveFocus()
+  await userEvent.keyboard('{Escape}')
+  expect(account).toHaveFocus()
+  expect(account).toHaveAttribute('aria-expanded', 'false')
 })

@@ -80,20 +80,20 @@ describe('Additional clock and network verification', () => {
     mockApi(() =>
       json([{ ...event, startsAt: new Date(Date.now() + 2000).toISOString() }]),
     )
-    openApp('/', true)
+    openApp('/events/' + event.id, true)
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1)
     })
-    expect(screen.getByRole('button', { name: 'Book tickets' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Confirm booking' })).toBeEnabled()
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3000)
     })
-    expect(screen.getByText('Event started')).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Book tickets' })).toBeDisabled()
+    expect(screen.getByText('Booking has closed for this event.')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Confirm booking' })).toBeDisabled()
   })
   it('presents network failures without leaking underlying transport details', async () => {
     mockApi(() => Promise.reject(new Error('Internal network stack details')))
-    openApp('/', true)
+    openApp('/events/' + event.id, true)
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Unable to connect',
     )
@@ -103,7 +103,7 @@ describe('Additional clock and network verification', () => {
   })
   it('handles an unreadable server response', async () => {
     mockApi(() => new Response('<html>Bad gateway</html>', { status: 502 }))
-    openApp('/', true)
+    openApp('/events/' + event.id, true)
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'unreadable response',
     )

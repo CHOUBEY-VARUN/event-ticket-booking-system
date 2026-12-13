@@ -28,7 +28,7 @@ describe('Accessible navigation and guidance', () => {
   })
   it('explains unavailable inventory without suggesting an impossible quantity', async () => {
     mockApi(() => json([{ ...event, availableSeats: 0 }]))
-    openApp('/', true)
+    openApp('/events/' + event.id, true)
     expect(
       await screen.findByText('No tickets are currently available.'),
     ).toBeVisible()

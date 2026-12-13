@@ -71,8 +71,11 @@ export function BookingForm({
       aria-label={`Book ${event.name}`}
     >
       <div className="booking-controls">
-        <label htmlFor={id}>
-          Ticket quantity
+        <label htmlFor={id}>Ticket quantity</label>
+        <div className="quantity-stepper">
+          <button type="button" className="button" aria-label="Remove one ticket"
+            disabled={pending || unavailable || !Number.isInteger(count) || count <= 1}
+            onClick={() => setQuantity(String(Math.min(count - 1, event.availableSeats)))}>−</button>
           <input
             id={id}
             type="number"
@@ -85,14 +88,21 @@ export function BookingForm({
             disabled={pending || unavailable}
             aria-describedby={`${id}-help`}
           />
-        </label>
-        <div className="booking-total">
-          <span>Total</span>
-          <strong aria-live="polite">
-            {total !== null && !overflow ? formatMoney(total) : '—'}
-          </strong>
+          <button type="button" className="button" aria-label="Add one ticket"
+            disabled={pending || unavailable || count >= event.availableSeats || count >= 2147483647}
+            onClick={() => setQuantity(String(Number.isInteger(count) && count >= 1 ? count + 1 : 1))}>+</button>
         </div>
       </div>
+      <dl className="booking-prices">
+        <div><dt>Price per ticket</dt><dd>{formatMoney(event.ticketPricePaise)}</dd></div>
+        <div><dt>Quantity</dt><dd>{validQuantity ? `× ${count}` : '—'}</dd></div>
+        <div className="booking-total">
+          <dt>Total</dt>
+          <dd><strong aria-live="polite">
+            {total !== null && !overflow ? formatMoney(total) : '—'}
+          </strong></dd>
+        </div>
+      </dl>
       <p className="field-help quantity-help" id={`${id}-help`}>
         {unavailable
           ? Date.parse(event.startsAt) <= now
@@ -102,10 +112,10 @@ export function BookingForm({
             ? 'Total exceeds the supported limit.'
             : !validQuantity
               ? `Choose a whole number from 1 to ${event.availableSeats}.`
-              : 'Your price is confirmed at booking.'}
+              : ''}
       </p>
       <button className="button primary full" disabled={disabled}>
-        {pending ? 'Booking…' : 'Book tickets'}
+        {pending ? 'Booking…' : 'Confirm booking'}
       </button>
     </form>
   )

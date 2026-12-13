@@ -78,6 +78,7 @@ it('discards an old administrator list response after signing in as a customer',
   storeAdmin()
   openApp('/admin/events')
   expect(screen.getByRole('status')).toHaveTextContent('Loading events')
+  await user.click(screen.getByRole('button', { name: 'Account' }))
   await user.click(screen.getByRole('button', { name: 'Log out' }))
   await user.type(screen.getByLabelText('Email'), loginResponse.user.email)
   await user.type(screen.getByLabelText('Password'), 'long-test-password')

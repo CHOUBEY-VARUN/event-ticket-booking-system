@@ -81,7 +81,7 @@ export function AdminEventForm({
   onSuccess,
 }: {
   event?: TicketEvent
-  onCancel: () => void
+  onCancel?: () => void
   onSuccess: (message: string) => void
 }) {
   const helpId = useId()
