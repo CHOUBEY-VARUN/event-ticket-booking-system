@@ -94,7 +94,11 @@ export function BookingForm({
         </div>
       </div>
       <p className="field-help quantity-help" id={`${id}-help`}>
-        {overflow
+        {unavailable
+          ? Date.parse(event.startsAt) <= now
+            ? 'Booking has closed for this event.'
+            : 'No tickets are currently available.'
+          : overflow
           ? 'Total exceeds the supported limit.'
           : !validQuantity
             ? `Choose a whole number from 1 to ${event.availableSeats}.`
