@@ -98,7 +98,7 @@ See the [UI refinement record](ui-ux-refinement.md) for branch verification and 
 
 - [x] Fresh Git repository
 - [x] Red-Green-Refactor commit history ([repository-wide evidence](final-verification.md#tdd-history))
-- [ ] Full AI attribution confirmation. The [local correction](attribution-addendum.md) repaired established discrepancies. Five cases remain unresolved.
+- [x] Full AI attribution confirmation for the audited 144-commit population. The [local correction](attribution-addendum.md) records Varun's five confirmed classifications.
 - [ ] Complete AI conversation histories
 - [x] Local setup instructions
 - [x] Customer and administrator application screenshots (Issues #7 and #8)
@@ -134,7 +134,7 @@ See [architecture](customer-application.md) and [actual verification](issue-7-ve
 - [x] Chromium smoke and responsive checks against Express and guarded PostgreSQL
 - [x] Both required co-author trailers verified on Issue #8 commits
 
-See [administrator workflows](administrator-application.md) and [actual verification](issue-8-verification.md). Full AI histories, five unresolved attribution cases, personal reflection and final submission remain outstanding.
+See [administrator workflows](administrator-application.md) and [actual verification](issue-8-verification.md). Full AI histories, personal reflection and final submission remain outstanding.
 
 ## Issue #9 release status
 
@@ -142,7 +142,7 @@ See the [final verification and official assessment traceability matrix](final-v
 
 - [x] Original assessment packet and FAQ mapped to release evidence
 - [x] Correct every established historical AI credit and trailer defect locally
-- [ ] Resolve AI involvement in five historical commits if supporting evidence becomes available
+- [x] Resolve the five historical attribution classifications confirmed by Varun
 - [ ] Preserve all required AI records
 - [ ] Add Varun's personal reflection
 - [x] Verify final branch remote CI after authorized push

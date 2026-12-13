@@ -29,13 +29,13 @@ Source documents are *TDD Kata: Event Ticket Booking System* (four pages) and *I
 | Comprehensive README with project explanation, frontend and backend setup, screenshots, and actual test report | [README](../README.md) and release evidence | [Local setup](local-setup.md), [test reports](reports/issue-9/) and [screenshots](#browser-execution) | Met |
 | My AI Usage names tools and their use. Author reflects on workflow impact and can discuss it in the interview. | [My AI Usage](../README.md#my-ai-usage) | Varun must finish the personal reflection and confirm all tools used. Packet specifies no length or fixed structure. | Partial |
 | Preserve every AI session in root prompts/ as the exact tool save/export or public link, or a complete copy naming the tool if it cannot export/store history. | [Conversation index](../prompts/ChatGPT/assessment-sessions.md) | Exports or links still needed for planning, implementation, reviews and this correction. Packet allows redacting credentials, personal information and local paths. | Pending |
-| Credit every AI-assisted commit, using specified address and two blank lines before the trailer block | Corrected Git messages and audit | [Raw and parsed audit](attribution-addendum.md) | Established discrepancies corrected. Five commits remain unresolved. |
+| Credit every AI-assisted commit, using specified address and two blank lines before the trailer block | Corrected Git messages and audit | [Raw and parsed audit](attribution-addendum.md) | Confirmed classifications applied across the audited population. |
 | Deliver a public GitHub repository or verified full-history Git bundle | Public baseline and local release candidate | Publish the final revision or run `git bundle create <your-full-name>.bundle --all` and `git bundle verify <your-full-name>.bundle`. Use the official channel from the assessment email. | Pending |
 | Optional live deployment and CI/CD enhancement | Existing CI workflow. [Deployment plan](deployment.md). | Baseline CI passed. No deployment or final-branch remote CI execution. | Optional |
 
 ## Git history and attribution
 
-The [history correction record](attribution-addendum.md) documents the original discrepancies, corrected history, and unresolved cases. The [complete mapping](attribution-commit-map.csv) records original and corrected hashes and tree IDs.
+The [history correction record](attribution-addendum.md) documents the original discrepancies, confirmed classifications and corrected history. The [complete mapping](attribution-commit-map.csv) records original and corrected hashes and tree IDs.
 
 ## TDD history
 
@@ -43,7 +43,7 @@ The baseline has 40 explicitly RED-labeled and 40 explicitly GREEN-labeled subje
 
 ## Submission blockers
 
-Varun needs to complete the AI records and personal workflow reflection, confirm the first commit follows assessment receipt, and determine the AI involvement in the five unresolved commits if further evidence becomes available. The available Issue #1 share link returned HTTP 503 in prior checks. Missing records still include ChatGPT planning for Issues #2–6 and Codex work for Issues #1–9, independent reviews and follow-ups, and this correction session. Confirm exact session boundaries and tools before submission. Deliver the final revision through the official channel by 13 December 2026 at 10 PM IST.
+Varun needs to complete the AI records and personal workflow reflection, confirm the first commit follows assessment receipt, and provide the missing exact records for planning, implementation, independent reviews and this correction session. The available Issue #1 share link returned HTTP 503 in prior checks. Confirm exact session boundaries and tools before submission. Deliver the final revision through the official channel by 13 December 2026 at 10 PM IST.
 
 ## Security and hygiene
 
@@ -51,7 +51,7 @@ The baseline scan traversed all 142 reachable commits and 401 unique Git blobs. 
 
 ## Release readiness
 
-The local engineering evidence supports independent review of the existing implementation. Final submission readiness remains blocked by incomplete AI records, Varun's reflection, the unresolved attribution cases and delivery. Production builds are available for a hosting setup with SPA fallback, same-origin API routing, database configuration and secrets. Deployment was outside Issue #9 execution.
+The local engineering evidence supports independent review of the existing implementation. Final submission readiness remains blocked by incomplete AI records, Varun's reflection and delivery of the final documentation commit. Production deployment evidence is recorded separately in the current release verification.
 
 ## Automated execution
 

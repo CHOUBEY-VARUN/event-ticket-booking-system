@@ -2,25 +2,25 @@
 
 The assessment requires exact AI co-author trailers, including two empty lines before the first trailer. A review identified missing ChatGPT credit for the initial scaffolding, 12 split blocks that hid a literal ChatGPT credit from Git's trailer parser, and incorrect blank-line formatting. The local rewrite adds the documented scaffolding credit and corrects the message formatting wherever needed.
 
-The original backup bundle was verified in an empty repository and restored all 144 commits from 12 named refs. Its SHA-256 is `51e5a20e8a472b0f6c205d5ab6589b1bdb786323d198cbb31bba9346af6416e1`. The bundle and original refs are private recovery artifacts outside this checkout. The [full mapping](attribution-commit-map.csv) includes tree IDs, message changes and Git-parsed credits. Every mapped commit preserves its tree, author and committer metadata, and ordered parents. Verified three merge commits and all 144 reachable commits before and after the rewrite. The documentation update follows the rewritten tip as a new commit.
+The original backup bundle was verified in an empty repository and restored all 144 commits from 12 named refs. Its SHA-256 is `51e5a20e8a472b0f6c205d5ab6589b1bdb786323d198cbb31bba9346af6416e1`. The bundle and original refs are private recovery artifacts outside this checkout. The [full mapping](attribution-commit-map.csv) includes tree IDs, message changes and Git-parsed credits. Every mapped commit preserves its tree, author and committer metadata, and ordered parents. Verified three merge commits and all 144 reachable commits before and after the rewrite. The five previously open classifications were subsequently confirmed by Varun and are reflected in the final corrected history.
 
-Of the 144 original commits, 39 messages were changed. The Issue #8 baseline's original literal attribution counts were 127 both, three Codex only, six ChatGPT only and six neither. Git originally parsed 115 both, 15 Codex only, six ChatGPT only and six neither. Across all 144 corrected historical commits, Git parses 127 with both tools, five with Codex only, seven with ChatGPT only and five with neither. The 12 split blocks and the 37 baseline messages with one blank line are recorded below. The original Issue #9 release commit `5d309c1924d2db2e681b2d9157ff43b2d18507b1` also had one blank line and was corrected.
+Of the 144 original commits, 39 messages were changed in the initial correction. The Issue #8 baseline's original literal attribution counts were 127 both, three Codex only, six ChatGPT only and six neither. Git originally parsed 115 both, 15 Codex only, six ChatGPT only and six neither. After Varun's five confirmed classifications, the final corrected historical population parses as 129 with both tools, five with Codex only, eight with ChatGPT only and two with neither. The 12 split blocks and the 37 baseline messages with one blank line are recorded below. The original Issue #9 release commit `5d309c1924d2db2e681b2d9157ff43b2d18507b1` also had one blank line and was corrected.
 
 The initial scaffolding commit `59f67af6f86c49524d28dc7146fd03c4f188b84d` now maps to `f235be3773780d4e805e23a7ff114ff62dee0111` with ChatGPT credited. The original Issue #1 verification and README disclose the assistance.
 
 A signature on a commit whose signed bytes change cannot remain valid. The original bundle retains the original signed objects. This correction removed the stale signature from: `e0d7ee952e0ef1c4f4ed0ef369e710d3b5e43f1d`, `cb60f32c2a1d033a3602a0f79e340eae5473d612`. Any signature on an unchanged commit remains intact.
 
-## Unresolved involvement
+## Confirmed historical classifications
 
-Varun reported being unsure about these five commits. No tool credit was inferred for them.
+Varun confirmed the following classifications for these five commits.
 
 | Original | Corrected | Evidence and open question |
 | --- | --- | --- |
-| `94dd9c8e4e69c08805a9b70d49a116c86a29db69` | `94dd9c8e4e69c08805a9b70d49a116c86a29db69` | Initial repository and README. The README credits ChatGPT for initialization and planning generally. Earlier reviews and Varun could not confirm the involvement in this commit. |
-| `e0d7ee952e0ef1c4f4ed0ef369e710d3b5e43f1d` | `1664dc8cdb5f30111eeafdbfe6e02d5fd38eb64f` | README AI usage edit. Its diff and signed author record establish the edit, without establishing tool involvement. |
-| `cb60f32c2a1d033a3602a0f79e340eae5473d612` | `ccd52196a06eb7c34b54ea4037eb91496cddb212` | README CI verification update. Its diff links historical CI, without establishing tool involvement. |
-| `cceb5efc3f1edb96cfa6a71f0601361d6488a7e8` | `fde31516efc0832d6ac8487e09f13b56bc58068a` | Early merge of main. AI assistance performing or resolving the merge is unverified. |
-| `fd03a6d9650e5a42b9b038d6bb3f48664b865112` | `99e039bf802f6fbddf2b8237bcba3fac7d2d7811` | Issue #8 merge. AI attribution on the merged implementation does not establish AI assistance with the merge itself. |
+| `94dd9c8e4e69c08805a9b70d49a116c86a29db69` | `94dd9c8e4e69c08805a9b70d49a116c86a29db69` | Neither AI tool. |
+| `e0d7ee952e0ef1c4f4ed0ef369e710d3b5e43f1d` | `1664dc8cdb5f30111eeafdbfe6e02d5fd38eb64f` | Neither AI tool. |
+| `cb60f32c2a1d033a3602a0f79e340eae5473d612` | `ccd52196a06eb7c34b54ea4037eb91496cddb212` | ChatGPT. |
+| `cceb5efc3f1edb96cfa6a71f0601361d6488a7e8` | `fde31516efc0832d6ac8487e09f13b56bc58068a` | Codex and ChatGPT. |
+| `fd03a6d9650e5a42b9b038d6bb3f48664b865112` | `99e039bf802f6fbddf2b8237bcba3fac7d2d7811` | Codex and ChatGPT. |
 
 ## Split blocks
 

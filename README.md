@@ -109,7 +109,7 @@ See [authentication contracts](docs/authentication.md) and [issue #3 verificatio
 
 ### Attribution Practices
 
-Credits use `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>` after two empty lines. The controlled local correction added the confirmed ChatGPT scaffolding credit and repaired historical trailer formatting. It preserved original trees, author metadata, parent order and TDD history. The [correction record](docs/attribution-addendum.md) lists five commits whose AI involvement remains unresolved. Codex also performed the Issue #9 reliability corrections, attribution rewrite and local verification.
+Credits use `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>` after two empty lines. The controlled local correction added the confirmed historical classifications and repaired trailer formatting while preserving original trees, author metadata, parent order and TDD history. The [correction record](docs/attribution-addendum.md) records the five classifications confirmed by Varun. Codex also performed the Issue #9 reliability corrections, attribution rewrite and local verification.
 
 ### Reflection on AI Usage
 
