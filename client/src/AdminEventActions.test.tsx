@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
-import { storeAdmin } from './test/admin'
+import { adminSession, storeAdmin } from './test/admin'
 import { event, json, mockApi, openApp } from './test/helpers'
 
 async function openCreate() {
@@ -259,4 +259,27 @@ it('keeps past events editable and prevents opening seat addition for events tha
   expect(screen.getByRole('button', { name: /^edit/i })).toBeEnabled()
   expect(screen.getByRole('button', { name: /^delete/i })).toBeEnabled()
   expect(screen.getByText('Event has started.')).toBeVisible()
+})
+
+it.each([201, 401])('ignores a pending mutation response (%s) after a new sign-in with the same token', async (status) => {
+  let complete!: (response: Response) => void
+  let reads = 0
+  mockApi((url, init) => {
+    if (url.endsWith('/login')) return json(adminSession)
+    if (init?.method === 'POST') return new Promise((resolve) => { complete = resolve })
+    return json(++reads === 1 ? [] : [{ ...event, name: 'Current session event' }])
+  })
+  const { user, view, submit } = await openCreate()
+  fillCreation(view)
+  await user.click(submit)
+  await user.click(screen.getByRole('button', { name: 'Log out' }))
+  await user.type(screen.getByLabelText('Email'), adminSession.user.email)
+  await user.type(screen.getByLabelText('Password'), 'long-test-password')
+  await user.click(screen.getByRole('button', { name: 'Log in' }))
+  expect(await screen.findByRole('heading', { name: 'Current session event' })).toBeVisible()
+  await act(async () => complete(json(status === 201 ? event : { error: 'Authentication required' }, status)))
+  expect(screen.getByRole('heading', { name: 'Current session event' })).toBeVisible()
+  expect(screen.queryByText('Event created.')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Log out' })).toBeVisible()
+  expect(reads).toBe(2)
 })
