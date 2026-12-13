@@ -32,3 +32,20 @@ it('returns owned history with event details, including cancelled bookings',asyn
   expect((await request(app).get('/api/bookings/me').set('Authorization',auth).expect(200)).body[0]).toMatchObject({id:booking.id,status:'CANCELLED'});
   expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(10);
 });
+it('rejects invalid, absent, foreign, repeated and late cancellations without restoring seats',async()=>{
+  const {app,event,booking,auth}=await fixture();
+  const other=(await db().query("INSERT INTO users(email,password_hash,role) VALUES($1,'fixture','ADMIN') RETURNING id,email,role",[randomUUID()+'@example.com'])).rows[0];
+  const otherAuth='Bearer '+tokenService(eventSecret).sign(other);
+  await request(app).post('/api/bookings/invalid/cancel').set('Authorization',auth).expect(400);
+  await request(app).post('/api/bookings/'+randomUUID()+'/cancel').set('Authorization',auth).expect(404);
+  await request(app).post('/api/bookings/'+booking.id+'/cancel').set('Authorization',otherAuth).expect(403);
+  expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(7);
+  await request(app).post('/api/bookings/'+booking.id+'/cancel').set('Authorization',auth).expect(200);
+  await request(app).post('/api/bookings/'+booking.id+'/cancel').set('Authorization',auth).expect(409);
+  expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(10);
+  const later=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:2}).expect(201)).body;
+  await db().query('UPDATE events SET starts_at=clock_timestamp() WHERE id=$1',[event.id]);
+  await request(app).post('/api/bookings/'+later.id+'/cancel').set('Authorization',otherAuth).expect(403);
+  await request(app).post('/api/bookings/'+later.id+'/cancel').set('Authorization',auth).expect(409);
+  expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(8);
+});
