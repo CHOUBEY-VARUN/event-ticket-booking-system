@@ -68,16 +68,16 @@ Issue #2 schema support is separate from the authentication implementation below
 
 ## Frontend
 
-- [ ] Registration and login
-- [ ] Upcoming events dashboard
-- [ ] Search and filtering
-- [ ] Ticket quantity selection
-- [ ] Disabled booking for unavailable events
-- [ ] My Bookings page
-- [ ] Booking cancellation
+- [x] Registration and login
+- [x] Upcoming events dashboard
+- [x] Search and filtering
+- [x] Ticket quantity selection
+- [x] Disabled booking for unavailable events
+- [x] My Bookings page
+- [x] Booking cancellation
 - [ ] Admin event management
 - [ ] Admin seat management
-- [ ] Responsive design
+- [x] Responsive design
 
 ## Deliverables
 
@@ -86,8 +86,22 @@ Issue #2 schema support is separate from the authentication implementation below
 - [ ] AI co-author trailers
 - [ ] Complete AI conversation histories
 - [x] Local setup instructions
-- [ ] Application screenshots
+- [x] Customer application screenshots (Issue #7; final administrator screenshots remain for Issue #8)
 - [x] My AI Usage section (personal reflection remains for Varun)
 - [x] Test reports (issue #1 and issue #2 verification; issue #2 remote CI pending)
 - [ ] Repository or Git bundle submission
 - [ ] Live deployment (optional)
+
+## Customer Application — Issue #7
+
+- [x] Client routing, protected shared layout and responsive navigation
+- [x] Typed API client, reload persistence, logout and expired/invalid session handling
+- [x] All seven supported combined filters, reset and stale-response protection
+- [x] Exact paise totals, quantity/availability guards and mutation submission protection
+- [x] Historical booking prices, confirmation and cancellation reconciliation
+- [x] Keyboard focus, labels and loading/empty/success/error states
+- [x] Six observed committed RED/GREEN cycles plus additional verification
+- [x] Real Express/PostgreSQL browser smoke and responsive screenshots
+- [x] Local test, coverage, lint, typecheck, build and attribution verification
+
+See [architecture](customer-application.md) and [actual verification](issue-7-verification.md). Administrator management remains unchecked above. Full AI histories, personal reflection and final submission remain independent outstanding actions.
