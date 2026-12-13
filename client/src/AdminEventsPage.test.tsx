@@ -2,7 +2,14 @@ import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import { adminSession, storeAdmin } from './test/admin'
-import { event, json, loginResponse, mockApi, openApp, sessionKey } from './test/helpers'
+import {
+  event,
+  json,
+  loginResponse,
+  mockApi,
+  openApp,
+  sessionKey,
+} from './test/helpers'
 
 it('loads upcoming and past events with metadata and inventory', async () => {
   const past = {
@@ -94,14 +101,22 @@ it('closes the administrator dashboard when the browser session is replaced in a
   const replacement = JSON.stringify(loginResponse)
   await act(async () => {
     localStorage.setItem(sessionKey, replacement)
-    window.dispatchEvent(new StorageEvent('storage', {
-      key: sessionKey,
-      newValue: replacement,
-      storageArea: localStorage,
-    }))
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: sessionKey,
+        newValue: replacement,
+        storageArea: localStorage,
+      }),
+    )
   })
-  expect(screen.getByRole('alert')).toHaveTextContent('Administrator access required')
-  expect(screen.queryByRole('heading', { name: event.name })).not.toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: 'Manage events' })).not.toBeInTheDocument()
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'Administrator access required',
+  )
+  expect(
+    screen.queryByRole('heading', { name: event.name }),
+  ).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('link', { name: 'Manage events' }),
+  ).not.toBeInTheDocument()
   expect(localStorage.getItem(sessionKey)).toBe(replacement)
 })
