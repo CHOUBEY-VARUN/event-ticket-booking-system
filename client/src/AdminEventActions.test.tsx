@@ -201,3 +201,62 @@ it('reports a deletion conflict and leaves the event in the list', async () => {
   await user.click(confirmation.getByRole('button', { name: 'Cancel' }))
   expect(screen.getByRole('heading', { name: event.name })).toBeVisible()
 })
+
+it('adds seats through the inventory endpoint once and displays server inventory after refresh', async () => {
+  let complete!: (response: Response) => void
+  let current = event
+  const fetch = mockApi((_url, init) => init?.method === 'POST'
+    ? new Promise((resolve) => { complete = resolve })
+    : json([current]))
+  const { user } = await openEventAction('Add seats to')
+  const form = screen.getByRole('form', { name: 'Add seats' })
+  const inventory = within(form)
+  expect(inventory.getByText('8 of 40 seats available.')).toBeVisible()
+  await user.type(inventory.getByLabelText('Seats to add'), '2')
+  await user.click(inventory.getByRole('button', { name: 'Add seats' }))
+  fireEvent.submit(form)
+  const additions = fetch.mock.calls.filter(([, init]) => init?.method === 'POST')
+  expect(additions).toHaveLength(1)
+  expect(additions[0][0]).toBe(`/api/events/${event.id}/add-seats`)
+  expect(JSON.parse(String(additions[0][1]?.body))).toEqual({ quantity: 2 })
+  current = { ...event, availableSeats: 9, totalSeats: 42 }
+  await act(async () => complete(json(current)))
+  expect(await screen.findByText('Seats added.')).toBeVisible()
+  expect(await screen.findByText('9 of 42')).toBeVisible()
+})
+
+it('rejects zero, fractional and overflowing additions and displays server eligibility and capacity errors', async () => {
+  let attempts = 0
+  const fetch = mockApi((_url, init) => {
+    if (init?.method !== 'POST') return json([{ ...event, totalSeats: 2147483646 }])
+    return ++attempts === 1
+      ? json({ error: 'Capacity exceeds the supported limit' }, 400)
+      : json({ error: 'Event has started' }, 409)
+  })
+  const { user } = await openEventAction('Add seats to')
+  const inventory = within(screen.getByRole('form', { name: 'Add seats' }))
+  const input = inventory.getByLabelText('Seats to add')
+  const submit = inventory.getByRole('button', { name: 'Add seats' })
+  for (const value of ['0', '0.5', '2']) {
+    fireEvent.change(input, { target: { value } })
+    await user.click(submit)
+    expect(inventory.getByRole('alert')).toHaveTextContent('Enter a whole number from 1 to 1')
+  }
+  expect(fetch.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false)
+  fireEvent.change(input, { target: { value: '1' } })
+  await user.click(submit)
+  expect(await inventory.findByRole('alert')).toHaveTextContent('Capacity exceeds the supported limit')
+  await user.click(submit)
+  expect(await inventory.findByRole('alert')).toHaveTextContent('Event has started')
+  expect(screen.queryByText('Seats added.')).not.toBeInTheDocument()
+})
+
+it('keeps past events editable and prevents opening seat addition for events that have started', async () => {
+  mockApi(() => json([{ ...event, startsAt: '2020-01-01T12:00:00.000Z' }]))
+  storeAdmin()
+  openApp('/admin/events')
+  expect(await screen.findByRole('button', { name: /add seats to/i })).toBeDisabled()
+  expect(screen.getByRole('button', { name: /^edit/i })).toBeEnabled()
+  expect(screen.getByRole('button', { name: /^delete/i })).toBeEnabled()
+  expect(screen.getByText('Event has started.')).toBeVisible()
+})
