@@ -283,3 +283,19 @@ it.each([201, 401])('ignores a pending mutation response (%s) after a new sign-i
   expect(screen.getByRole('button', { name: 'Log out' })).toBeVisible()
   expect(reads).toBe(2)
 })
+
+it.each(['0001-01-01T00:00:00.123Z', '9999-12-31T23:59:59.123Z'])(
+  'can edit an event at the supported UTC boundary (%s)',
+  async (startsAt) => {
+    const fetch = mockApi((_url, init) => init?.method === 'PUT'
+      ? json({ ...event, startsAt })
+      : json([{ ...event, startsAt }]))
+    const { user } = await openEventAction('Edit')
+    const edit = within(screen.getByRole('form', { name: 'Edit event' }))
+    expect(edit.getByLabelText('Starts at')).not.toHaveValue('')
+    await user.click(edit.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText('Event updated.')).toBeVisible()
+    const update = fetch.mock.calls.find(([, init]) => init?.method === 'PUT')!
+    expect(JSON.parse(String(update[1]?.body)).startsAt).toBe(startsAt)
+  },
+)
