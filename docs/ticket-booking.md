@@ -24,6 +24,31 @@ A pool-backed operation owns its transaction and releases its connection, discar
 
 The existing request parser also enforces body size and supported encoding. Application errors use the existing JSON error field.
 
-## Contract for cancellation
+## Booking history and cancellation
 
-Identify the event, lock its row first, then re-read and validate the booking within the transaction. Check ownership, start time and confirmed status under lock before restoring inventory exactly once. Commit the status change and inventory restoration together. Deletion, price edits, purchases, seat additions and future cancellations must follow the same lock order.
+Both endpoints require `Authorization: Bearer <token>` for USER and ADMIN. Administrators can cancel only their own bookings.
+
+| Endpoint | Success | Failure |
+| --- | --- | --- |
+| GET /api/bookings/me | 200 array of owned bookings, newest `bookedAt` first, then descending ID; empty array if none | 401 without valid authentication |
+| POST /api/bookings/:id/cancel | 200 updated booking | 400 malformed UUID; 401 unauthenticated; 403 another owner's booking; 404 absent booking or event; 409 already cancelled or event started |
+
+Each history item has the booking fields returned by purchase plus `event` containing `id`, `eventCode`, `name`, `venue`, `category`, `startsAt` and current `ticketPricePaise`. Historical `unitPricePaise` and `totalPricePaise` remain the purchase snapshot. Money is represented as decimal strings. History retains cancelled bookings and does not expose user emails or other users' bookings.
+
+```http
+GET /api/bookings/me
+Authorization: Bearer <token>
+
+HTTP/1.1 200 OK
+[{"id":"<uuid>","userId":"<uuid>","eventId":"<uuid>","quantity":3,"unitPricePaise":"100","totalPricePaise":"300","status":"CONFIRMED","bookedAt":"<ISO time>","cancelledAt":null,"event":{"id":"<uuid>","eventCode":"SHOW-1","name":"Concert","venue":"Hall","category":"Music","startsAt":"<ISO time>","ticketPricePaise":"100"}}]
+```
+
+```http
+POST /api/bookings/<uuid>/cancel
+Authorization: Bearer <token>
+
+HTTP/1.1 200 OK
+{"id":"<uuid>","userId":"<uuid>","eventId":"<uuid>","quantity":3,"unitPricePaise":"100","totalPricePaise":"300","status":"CANCELLED","bookedAt":"<ISO time>","cancelledAt":"<ISO time>"}
+```
+
+Errors follow the existing `{"error":"message"}` shape. The service first looks up the immutable event ID, then locks the active event row with `SELECT FOR UPDATE`, then locks and checks the booking row. It checks ownership before revealing cancellation eligibility. After both locks it rechecks wall-clock start time, status and capacity. It changes the status and restores exactly the booked quantity within one transaction; a failure rolls both changes back. This event-first order matches purchase, capacity additions, metadata updates and deletion, so competing operations serialize without an inverted lock order. The lookup is only a routing hint; no mutable decision is made from it. The existing check constraint enforces status/timestamp consistency, and no migration is needed.

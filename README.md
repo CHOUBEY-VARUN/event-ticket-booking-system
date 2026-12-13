@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. Issue #3 adds backend registration, login, JWT authentication and administrator authorization middleware. Issue #4 adds authenticated event creation, listing, search, metadata updates and protected soft deletion. Issue #5 adds ticket booking and administrator seat additions. The React shell remains minimal. GET /api/health still returns HTTP 200 with {"status":"ok"}. See [requirements](docs/requirements.md) for the remaining scope.
+An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. Issue #3 adds backend registration, login, JWT authentication and administrator authorization middleware. Issue #4 adds authenticated event creation, listing, search, metadata updates and protected soft deletion. Issue #5 adds ticket booking and administrator seat additions. Issue #6 adds personal booking history and cancellation. The React shell remains minimal. GET /api/health still returns HTTP 200 with {"status":"ok"}. See [requirements](docs/requirements.md) for the remaining scope.
 
 ## Technology Stack
 
@@ -223,6 +223,7 @@ See [authentication contracts](docs/authentication.md) and [issue #3 verificatio
 - **Codex, issue #4:** implemented the supplied event API plan through observed RED/GREEN cycles, tested PostgreSQL lock coordination and rollback, and documented actual verification. Existing ChatGPT planning attribution is retained. No conversation export or personal reflection was fabricated.
 
 - **Codex, issue #5:** implemented the supplied booking and inventory design, verified PostgreSQL lock contention and recorded the TDD evidence. Complete conversation preservation remains pending. See [booking contracts](docs/ticket-booking.md) and [verification](docs/issue-5-verification.md).
+- **Codex, issue #6:** implemented booking history, cancellation, PostgreSQL contention tests and documentation with AI assistance. The linked verification record distinguishes observed RED runs from tests that passed on introduction. Complete conversation preservation remains a submission action. See [booking contracts](docs/ticket-booking.md) and [verification](docs/issue-6-verification.md).
 
 ### Attribution Practices
 

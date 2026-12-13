@@ -31,6 +31,9 @@ it('returns owned history with event details, including cancelled bookings',asyn
   expect(cancelled).toMatchObject({id:booking.id,status:'CANCELLED',quantity:3,cancelledAt:expect.any(String)});
   expect((await request(app).get('/api/bookings/me').set('Authorization',auth).expect(200)).body[0]).toMatchObject({id:booking.id,status:'CANCELLED'});
   expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(10);
+  const othersBooking=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',otherAuth).send({quantity:1}).expect(201)).body;
+  expect((await request(app).get('/api/bookings/me').set('Authorization',otherAuth).expect(200)).body.map((item:{id:string})=>item.id)).toEqual([othersBooking.id]);
+  expect((await request(app).get('/api/bookings/me').set('Authorization',auth).expect(200)).body.map((item:{id:string})=>item.id)).toEqual([booking.id]);
 });
 it('rejects invalid, absent, foreign, repeated and late cancellations without restoring seats',async()=>{
   const {app,event,booking,auth}=await fixture();
