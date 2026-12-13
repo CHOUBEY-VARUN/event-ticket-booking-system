@@ -13,6 +13,10 @@ Targeted runs used `npm run test:integration -- booking-cancellation` in `server
 | `102740a` RED | 1 of 3 tests failed: a nonowner cancelling after event start received 409 instead of 403. |
 | `64e0023` GREEN | All 3 tests passed after ownership was checked under locks before event eligibility. |
 | `ce2a9e4` verification | 4 lock and rollback tests passed on introduction. They are not claimed as RED tests. The first run had a fixture setup failure from a lowercase event code; the corrected fixture passed. |
+| `389d0b3` RED | Foreign and administrator cancellation attempts still returned 403, exposing booking existence. |
+| `2c26644` GREEN | Owner-scoped discovery and a locked ownership recheck made both unauthorized cases return uniform 404; 7 targeted tests passed. |
+| `e5893f6` verification | Added controlled timestamps and same-timestamp ID tie coverage for history ordering; 8 targeted tests passed on introduction. |
+| `a1e857e` verification | Added two independently started cancellation transactions, deterministic PostgreSQL lock observation, one-success/one-409 assertions, and exact-once restoration; 5 lock tests passed on introduction. |
 
 ## Final checks
 
@@ -20,4 +24,4 @@ Targeted runs used `npm run test:integration -- booking-cancellation` in `server
 
 `npm run test:ci` in `client` passed its 1 test; reported coverage was 100% of its measured shell file. Frontend `npm run lint` and `npm run build` passed. The contention tests used separate PostgreSQL connections and `pg_blocking_pids` to observe blocking before release. They covered duplicate cancellation, purchase versus cancellation, and event start during a lock wait. A fault injected after the booking status mutation demonstrated transaction rollback. No timing claim relies solely on an arbitrary delay.
 
-The existing frontend remains a shell and does not expose the new endpoints. Remote CI and code review require a later push. AI assisted with implementation, tests and documentation; the test outcomes above were observed locally.
+The existing frontend remains a shell and does not expose the new endpoints. Remote CI and code review require a later push. The review environment blocker was reproducible only as missing local configuration: this checkout has no `server/.env`, while integration setup imports `dotenv/config` and therefore expects `DATABASE_URL` and `TEST_DATABASE_URL` in the process environment or that file. The guarded PostgreSQL cluster was available locally; running with the existing temporary connection configuration (test port 55434) passed the suite. No credentials or environment files were committed, and database identity guards were unchanged. AI assisted with implementation, tests and documentation; the test outcomes above were observed locally.
