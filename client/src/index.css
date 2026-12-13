@@ -81,3 +81,53 @@ form > label { margin-bottom: 20px; }
   .site-footer { margin: 0 20px; gap: 12px; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+.discovery-hero { display: flex; justify-content: space-between; align-items: center; gap: 32px; padding: 12px 0 40px; }
+.discovery-hero .muted { margin-bottom: 0; }
+.hero-stamp { flex: 0 0 240px; border: 1px solid #c9d5be; background: #e5eddb; padding: 20px 24px; border-radius: 12px; transform: rotate(3deg); }
+.hero-stamp span { display: block; font-size: .55rem; letter-spacing: .1em; }
+.hero-stamp strong { display: block; font-size: 1.8rem; line-height: 1; letter-spacing: -.04em; margin: 14px 0; font-weight: 600; }
+.filter-panel { padding: 24px; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+.section-heading h2 { margin: 0; font-size: 1.4rem; }
+.section-heading > .muted { font-size: .75rem; }
+.filter-panel h2 { font-size: 1rem; letter-spacing: -.015em; }
+.filter-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+.filter-grid.advanced { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 16px 0 0; }
+.filter-grid label { min-width: 0; }
+.more-filters { margin-top: 20px; }
+.more-filters summary { cursor: pointer; font-size: .8rem; font-weight: 600; color: #166653; min-height: 30px; }
+.filter-actions { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e7ece3; flex-wrap: wrap; }
+.filter-actions .field-help { margin: 0 auto 0 0; }
+.event-results { margin-top: 44px; }
+.event-results .eyebrow { margin-bottom: 8px; }
+.result-count { font-size: .8rem; color: #61715e; border: 1px solid #dbe3d5; border-radius: 30px; padding: 6px 12px; }
+.event-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.event-card { border: 1px solid #dce4d6; background: white; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; min-width: 0; }
+.card-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+.category { font-size: .7rem; font-weight: 650; color: #526343; background: #eef2e5; padding: 5px 9px; border-radius: 5px; overflow-wrap: anywhere; }
+.badge { color: #1d6248; background: #edf6ef; border-radius: 24px; padding: 5px 9px; font-size: .65rem; font-weight: 650; white-space: nowrap; }
+.badge.unavailable { color: #72533d; background: #f6eee5; }
+.event-code { font-size: .6rem; letter-spacing: .1em; color: #6b776a; margin-bottom: 8px; overflow-wrap: anywhere; }
+.event-card h3 { overflow-wrap: anywhere; margin-bottom: 18px; }
+.event-meta { color: #596b5e; font-size: .8rem; line-height: 1.6; margin-bottom: 20px; }
+.event-meta p { display: flex; gap: 9px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.event-meta p > span:first-child { color: #6c8064; }
+.card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 20px; border-top: 1px solid #e5eadf; }
+.price { font-size: 1.3rem; font-weight: 650; letter-spacing: -.035em; margin: 0; overflow-wrap: anywhere; }
+.price > span { display: block; font-size: .65rem; color: #63715f; font-weight: 400; letter-spacing: 0; margin-top: 3px; }
+.loading-state { padding: 64px; display: flex; gap: 12px; justify-content: center; align-items: center; color: #526d55; }
+.loading-mark { width: 12px; height: 12px; background: #166653; border-radius: 50%; }
+.empty-icon { color: #617c56; font-size: 2rem; display: block; margin-bottom: 20px; }
+@media (max-width: 1050px) { .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .hero-stamp { display: none; }
+  .discovery-hero { padding: 8px 0 28px; }
+  .filter-panel { padding: 20px; }
+  .filter-grid, .filter-grid.advanced { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .search-field { grid-column: 1 / -1; }
+  .filter-actions .field-help { width: 100%; line-height: 1.6; }
+  .event-grid { grid-template-columns: 1fr; }
+  .event-card { padding: 22px; }
+  .section-heading > .muted { display: none; }
+}
+@media (max-width: 380px) { .filter-grid.advanced { grid-template-columns: 1fr; } }
