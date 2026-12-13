@@ -15,7 +15,7 @@
 - [x] Issue #1 AI preservation practices and historical attribution reviewed (full assessment histories tracked below)
 
 The environment checklist does not imply completion of application features below.
-The API implements GET /api/health and POST /api/auth/register and /api/auth/login. The protected event creation/list/search/update/delete API is implemented. Ticket booking and administrator seat additions are implemented. Booking history and cancellation remain pending.
+The API implements GET /api/health and POST /api/auth/register and /api/auth/login. The protected event creation/list/search/update/delete API, ticket booking, administrator seat additions, personal booking history and cancellation are implemented.
 
 ## Database Schema and Persistence — Issue #2
 
@@ -48,8 +48,8 @@ Issue #2 schema support is separate from the authentication implementation below
 - [x] Delete event
 - [x] Book tickets
 - [x] Add seats
-- [ ] View personal bookings
-- [ ] Cancel booking
+- [x] View personal bookings
+- [x] Cancel booking
 - [x] Persistent database
 
 ## Business Rules
@@ -61,10 +61,10 @@ Issue #2 schema support is separate from the authentication implementation below
 - [x] Prevent booking past events
 - [x] Persist complete booking records
 - [x] Preserve ticket price at time of booking
-- [ ] Restrict cancellation to booking owner
-- [ ] Prevent cancellation after event starts
-- [ ] Restore seats upon cancellation
-- [ ] Prevent repeated cancellation
+- [x] Restrict cancellation to booking owner
+- [x] Prevent cancellation after event starts
+- [x] Restore seats upon cancellation
+- [x] Prevent repeated cancellation
 
 ## Frontend
 
