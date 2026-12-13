@@ -44,3 +44,12 @@ it('rejects absent, deleted and started events',async()=>{
   await db().query('UPDATE events SET deleted_at=clock_timestamp() WHERE id=$1',[event.id]);
   await post('book',{quantity:1}).expect(404);
 });
+it('rejects excessive demand and allows multiple bookings up to the last seat',async()=>{
+ const {post,event}=await fixture();
+ await post('book',{quantity:11}).expect(409);
+ await post('book',{quantity:4}).expect(201);
+ await post('book',{quantity:6}).expect(201);
+ await post('book',{quantity:1}).expect(409);
+ expect((await db().query('SELECT quantity FROM bookings WHERE event_id=$1 ORDER BY quantity',[event.id])).rows).toEqual([{quantity:4},{quantity:6}]);
+ expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(0);
+});
