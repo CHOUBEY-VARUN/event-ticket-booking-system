@@ -4,13 +4,15 @@
 
 All `/api/events` endpoints require `Authorization: Bearer <token>` using the
 existing authentication middleware. Missing/invalid authentication returns 401;
-ADMIN manages event metadata, deletion and seat additions. Both roles can list, search and book. See [booking and inventory](ticket-booking.md).
+ADMIN manages event metadata, deletion and seat additions. Both roles can list
+and search upcoming events and book tickets. See [booking and inventory](ticket-booking.md).
 
 | Method and path | Contract |
 | --- | --- |
 | POST /api/events | ADMIN; create event, return 201 and event |
 | GET /api/events | Return 200 and upcoming nondeleted event array |
 | GET /api/events/search | Same array with optional combined filters |
+| GET /api/events/admin | ADMIN; return 200 and all nondeleted events, including past events |
 | PUT /api/events/:id | ADMIN; replace all editable metadata, return 200 and event |
 | DELETE /api/events/:id | ADMIN; protected soft deletion, return 204 without body |
 
@@ -83,6 +85,14 @@ empty text, repeated/array parameters and unknown keys return 400. Query values
 are parameterized; dynamic SQL fragments come only from application constants.
 The static search route does not conflict with PUT/DELETE identifier routes.
 Pagination and specialized search indexes remain deferred.
+
+### Administrator list
+
+`GET /api/events/admin` uses the same event fields and start time/UUID ordering
+as discovery. It requires an authenticated administrator and includes past and
+sold-out events. Soft-deleted rows are excluded. The list has no search filters
+or pagination. This read supports the [administrator dashboard](administrator-application.md)
+while preserving the upcoming-only customer discovery contract.
 
 ## Uniqueness and error policy
 
