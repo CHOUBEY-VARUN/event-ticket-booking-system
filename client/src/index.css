@@ -202,8 +202,9 @@ meter::-moz-meter-bar { background: var(--warning); }
 .card-topline { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .booking-info h2 { margin: 8px 0; }
 .booking-reference, .booking-date { color: var(--muted); font-size: .8rem; }
-.booking-reference { margin-top: 13px; }
-.booking-reference span { color: var(--ink); }
+.booking-reference span { display: block; color: var(--ink); }
+.ticket-mark { display: grid; gap: 3px; margin-block: 5px; min-width: 0; }
+.ticket-bars { width: min(120px, 100%); height: auto; color: var(--muted); }
 .booking-summary { position: relative; border-inline-start: 1px dashed var(--control); border-radius: 0 var(--radius) var(--radius) 0; background: var(--raised); display: grid; align-content: start; gap: 9px; }
 .booking-summary::before, .booking-summary::after {
   content: '';

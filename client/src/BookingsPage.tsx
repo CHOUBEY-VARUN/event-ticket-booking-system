@@ -51,11 +51,6 @@ function BookingCard({
         <span className="event-code">{booking.event.eventCode}</span>
         <h2 id={`booking-${booking.id}`}>{booking.event.name}</h2>
         <EventMeta event={booking.event} />
-        <p className="booking-reference">
-          Booking reference
-          <br />
-          <span>{booking.id}</span>
-        </p>
       </div>
       <div className="booking-summary">
         <span className="ticket-count">
@@ -67,6 +62,15 @@ function BookingCard({
             booking total · {formatMoney(booking.unitPricePaise)} per ticket
           </span>
         </p>
+        <div className="ticket-mark">
+          <svg className="ticket-bars" viewBox="0 0 120 32" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M2 1h2v29H2zM7 1h4v29H7zM14 5h1v25h-1zM18 1h3v29h-3zM25 1h1v29h-1zM30 1h4v29h-4zM37 1h2v25h-2zM42 1h1v29h-1zM46 1h5v29h-5zM55 1h2v29h-2zM60 5h3v25h-3zM66 1h1v29h-1zM71 1h4v29h-4zM78 1h1v29h-1zM82 1h3v25h-3zM90 1h2v29h-2zM95 1h4v29h-4zM102 1h1v29h-1zM107 5h3v25h-3zM113 1h1v29h-1zM117 1h2v29h-2z" />
+          </svg>
+          <p className="booking-date">Decorative only · not scannable</p>
+          <p className="booking-reference">
+            Booking reference <span>{booking.id}</span>
+          </p>
+        </div>
         <p className="booking-date">
           Booked{' '}
           <time dateTime={booking.bookedAt}>
