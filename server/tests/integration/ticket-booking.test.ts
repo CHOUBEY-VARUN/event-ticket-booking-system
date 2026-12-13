@@ -63,3 +63,10 @@ it('snapshots exact prices including free tickets and rejects BIGINT overflow',a
  expect((await db().query('SELECT unit_price_paise,total_price_paise FROM bookings WHERE id=$1',[original.body.id])).rows[0]).toEqual({unit_price_paise:event.ticketPricePaise,total_price_paise:'18014398509481986'});
  expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(7);
 });
+it('rolls back the deduction when a signed identity no longer exists and keeps the outer transaction usable',async()=>{
+ const {app,event,post}=await fixture();
+ await request(app).post('/api/events/'+event.id+'/book').set('Authorization',bearer('USER')).send({quantity:3}).expect(401);
+ expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(10);
+ expect((await db().query('SELECT id FROM bookings WHERE event_id=$1',[event.id])).rowCount).toBe(0);
+ await post('book',{quantity:1}).expect(201);
+});
