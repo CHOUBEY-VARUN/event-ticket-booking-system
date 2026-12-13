@@ -1,5 +1,7 @@
 # Issue #2 implementation and verification — 2026-12-12
 
+Commit references in this historical record use the corrected local hashes. The original executions and any linked remote CI ran before the rewrite. [Original-to-corrected map](attribution-commit-map.csv)
+
 ## Outcome and scope
 
 Implemented the approved PostgreSQL schema, connectivity, migrations, isolated
@@ -8,10 +10,10 @@ extension. No registration/login, JWT, feature endpoints, frontend changes or
 deployment were implemented. The health app and its original test are unchanged.
 
 Work is on `feature/issue-2-database`. The working tree was clean before work.
-After fetching, local main (`b0da098`) and origin/main (`cb60f32`) each had one
+After fetching, local main (`b82b465`) and origin/main (`ccd5219`) each had one
 documentation commit absent from the other. The feature branch was created
 from origin/main and merged the existing local main document commit in
-`2a36f3a`. Both histories were preserved; main itself was not changed, rebased
+`b3c1e77`. Both histories were preserved; main itself was not changed, rebased
 or reset. The issue #1 verification additions in this branch are the author's
 existing work, not a newly invented verification record.
 
@@ -83,21 +85,21 @@ contain only unimplemented function contracts plus tests.
 
 | Increment | RED commit and observation | GREEN commit and observation |
 | --- | --- | --- |
-| Users | `9e35d52`: 17 failures; users relation absent, `to_regclass` returned NULL | `43fd479`: all 17 user tests passed |
-| Events | `c8ec7be`: 27 failures; events relation absent | `3f52e07`: 45 integration tests passed |
-| Bookings | `78fa7e5`: 27 failures; bookings absent while user/event fixtures worked | `4ae8892`: 85 backend tests passed |
-| Admin provisioning | `9782f47`: 12 failures against unimplemented contract | `70b925a`: 97 backend tests passed |
-| Hidden CLI input | `8a830f1`: 3 failures against unimplemented input contract | `ad0faf2`: hidden input, confirmation and cancellation passed |
-| Safe CLI diagnostics | `5510c97`: 2 failures because errors were too generic | `787b11d`: all 18 unit tests passed |
+| Users | `4c6d749`: 17 failures; users relation absent, `to_regclass` returned NULL | `d56b961`: all 17 user tests passed |
+| Events | `ca627b2`: 27 failures; events relation absent | `b7c1e30`: 45 integration tests passed |
+| Bookings | `ca6f207`: 27 failures; bookings absent while user/event fixtures worked | `28cb61a`: 85 backend tests passed |
+| Admin provisioning | `bd394b9`: 12 failures against unimplemented contract | `5421974`: 97 backend tests passed |
+| Hidden CLI input | `e83122f`: 3 failures against unimplemented input contract | `fb1445b`: hidden input, confirmation and cancellation passed |
+| Safe CLI diagnostics | `5447e80`: 2 failures because errors were too generic | `c3db568`: all 18 unit tests passed |
 
 Other commits:
 
-- `2a36f3a`: preserve the two existing documentation histories on the feature branch.
-- `2336109`: infrastructure prerequisites; verified connectivity and 13 initial unit tests.
-- `3bedb4e`: verification of migration lifecycle/reconnect/restart infrastructure; 105 tests passed.
-- `2ad3dc2`: meaningful refactor to scope admin assertions to their own email fixtures and clear released clients; 105 tests and type checks passed.
-- `6bfed7f`: PostgreSQL CI integration, preserving existing independent jobs, pins, cache and reports.
-- `aaa3246`: formatting-only trailing-newline cleanup found during the full-branch diff review; no semantic changes.
+- `b3c1e77`: preserve the two existing documentation histories on the feature branch.
+- `1a58e2c`: infrastructure prerequisites; verified connectivity and 13 initial unit tests.
+- `44bf20c`: verification of migration lifecycle/reconnect/restart infrastructure; 105 tests passed.
+- `b956f03`: meaningful refactor to scope admin assertions to their own email fixtures and clear released clients; 105 tests and type checks passed.
+- `c50b4bc`: PostgreSQL CI integration, preserving existing independent jobs, pins, cache and reports.
+- `1d706cd`: formatting-only trailing-newline cleanup found during the full-branch diff review; no semantic changes.
 - The documentation commit containing this record can be found with `git log`.
 
 New commits credit both Codex implementation and the material ChatGPT planning

@@ -1,6 +1,6 @@
 # Issue #9 release verification
 
-The engineering baseline is `fd03a6d9650e5a42b9b038d6bb3f48664b865112` on local and remote main. It includes Issue #8 at `71919c16b30d959247d0c236eaddfc492abafd6f`. The release branch is `feature/issue-9-final-submission`. GitHub reported successful [baseline CI](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/actions/runs/49095094178) and [Issue #8 CI](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/actions/runs/49094991949). Issue #9 was open and the assessment milestone showed eight closed issues and one open issue. The Issue #9 branch requires its own remote CI run after an authorized push.
+The original engineering baseline was `fd03a6d9650e5a42b9b038d6bb3f48664b865112` (corrected equivalent `99e039bf802f6fbddf2b8237bcba3fac7d2d7811`). It included Issue #8 at `71919c16b30d959247d0c236eaddfc492abafd6f` (corrected equivalent `7b7414c7b9c53774e21bd524d9c35f765845c2bd`). GitHub reported successful [baseline CI](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/actions/runs/49095094178) and [Issue #8 CI](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/actions/runs/49094991949) on the original hashes. The corrected local branch is `feature/issue-9-final-submission`. Its remote CI remains pending. See the [history correction record](attribution-addendum.md) and [current local verification](#post-rewrite-verification).
 
 ## Official assessment traceability
 
@@ -27,21 +27,21 @@ Source documents are *TDD Kata: Event Ticket Booking System* (four pages) and *I
 | Comprehensive README with project explanation, frontend and backend setup, screenshots, and actual test report | [README](../README.md) and release evidence | [Local setup](local-setup.md), [test reports](reports/issue-9/) and [screenshots](#browser-execution) | Met |
 | My AI Usage names tools and their use. Author reflects on workflow impact and can discuss it in the interview. | [My AI Usage](../README.md#my-ai-usage) | Varun must finish the personal reflection and confirm all tools used. Packet specifies no length or fixed structure. | Partial |
 | Preserve every AI session in root prompts/ as the exact tool save/export or public link, or a complete copy naming the tool if it cannot export/store history. | [Conversation index](../prompts/ChatGPT/assessment-sessions.md) | Exports or links still needed for planning, implementation, reviews and this correction. Packet allows redacting credentials, personal information and local paths. | Pending |
-| Credit every AI-assisted commit, using specified address and two blank lines before the trailer block | Git messages and attribution addendum | [Raw and parsed audit](attribution-addendum.md) | Historical discrepancies remain |
+| Credit every AI-assisted commit, using specified address and two blank lines before the trailer block | Corrected Git messages and audit | [Raw and parsed audit](attribution-addendum.md) | Established discrepancies corrected. Five commits remain unresolved. |
 | Deliver a public GitHub repository or verified full-history Git bundle | Public baseline and local release candidate | Publish the final revision or run `git bundle create <your-full-name>.bundle --all` and `git bundle verify <your-full-name>.bundle`. Use the official channel from the assessment email. | Pending |
 | Optional live deployment and CI/CD enhancement | Existing CI workflow. [Deployment plan](deployment.md). | Baseline CI passed. No deployment or final-branch remote CI execution. | Optional |
 
 ## Git history and attribution
 
-The [attribution addendum](attribution-addendum.md) records the raw and Git-parsed counts, exact historical discrepancies and the question of acceptance by Incubyte.
+The [history correction record](attribution-addendum.md) documents the original discrepancies, corrected history, and unresolved cases. The [complete mapping](attribution-commit-map.csv) records original and corrected hashes and tree IDs.
 
 ## TDD history
 
-The baseline has 40 explicitly RED-labeled and 40 explicitly GREEN-labeled subjects, with additional documented pairs using ordinary subjects. Representative pairs span the health endpoint (`12387ca` → `5499d57`), user persistence (`9e35d52` → `43fd479`), registration (`8fc4b41` → `7604c79`), event creation (`75f1995` → `e7b7a75`), purchasing (`ce98358` → `f8948bf`), cancellation (`96c0fa3` → `7ea2ffd`), discovery (`b17c4eb` → `ce2d161`), and admin listing (`2422a5a` → `0ac4e60`). Refactors include event persistence consolidation (`5eba08a`), customer request state (`ad2a015`), and admin layout and fixtures (`2215e0f`). Historical failure observations are in the issue verification logs. Issue #9 did not replay the historical RED runs.
+The baseline has 40 explicitly RED-labeled and 40 explicitly GREEN-labeled subjects, with additional documented pairs using ordinary subjects. Representative pairs span the health endpoint (`48879b6` → `3302d35`), user persistence (`4c6d749` → `d56b961`), registration (`0b1cd20` → `ebad236`), event creation (`d318546` → `b12ff56`), purchasing (`c0d0594` → `2a5973e`), cancellation (`9058071` → `71258ad`), discovery (`8fce09d` → `e5bb16d`), and admin listing (`ee85162` → `18b352f`). Refactors include event persistence consolidation (`531966e`), customer request state (`cee1e1c`), and admin layout and fixtures (`3568748`). Historical failure observations are in the issue verification logs. Issue #9 did not replay the historical RED runs.
 
 ## Submission blockers
 
-Varun needs to complete the AI records and personal workflow reflection, confirm the first commit follows assessment receipt, and confirm how Incubyte accepts the historical attribution correction. The available Issue #1 share link returned HTTP 503 in prior checks. Missing records still include ChatGPT planning for Issues #2–6 and Codex work for Issues #1–9, independent reviews and follow-ups, and this correction session. Confirm exact session boundaries and tools before submission. Deliver the final revision through the official channel by 13 December 2026 at 10 PM IST.
+Varun needs to complete the AI records and personal workflow reflection, confirm the first commit follows assessment receipt, and determine the AI involvement in the five unresolved commits if further evidence becomes available. The available Issue #1 share link returned HTTP 503 in prior checks. Missing records still include ChatGPT planning for Issues #2–6 and Codex work for Issues #1–9, independent reviews and follow-ups, and this correction session. Confirm exact session boundaries and tools before submission. Deliver the final revision through the official channel by 13 December 2026 at 10 PM IST.
 
 ## Security and hygiene
 
@@ -49,7 +49,7 @@ The baseline scan traversed all 142 reachable commits and 401 unique Git blobs. 
 
 ## Release readiness
 
-The local engineering evidence supports independent review of the existing implementation. Final submission readiness remains blocked by complete AI records, Varun's reflection, attribution acceptance and delivery. Production builds are available for a hosting setup with SPA fallback, same-origin API routing, database configuration and secrets. Deployment was outside Issue #9 execution.
+The local engineering evidence supports independent review of the existing implementation. Final submission readiness remains blocked by incomplete AI records, Varun's reflection, the unresolved attribution cases and delivery. Production builds are available for a hosting setup with SPA fallback, same-origin API routing, database configuration and secrets. Deployment was outside Issue #9 execution.
 
 ## Automated execution
 
@@ -106,3 +106,18 @@ Playwright 1.66.0 drove Chrome 159.0.8154.58 against Vite production preview, th
 - The dashboard and edit form had no horizontal overflow at 320, 390, 768 and 1440 CSS pixels wide by 950 high. The mobile screenshot used 390 × 1100. This was a single Chromium engine and simulated viewport check.
 
 [Registration](screenshots/issue-9-register.jpg) · [Discovery](screenshots/issue-9-discover.jpg) · [Booking](screenshots/issue-9-book.jpg) · [My Bookings](screenshots/issue-9-bookings.jpg) · [Administrator dashboard](screenshots/issue-9-admin.jpg) · [Mobile editing](screenshots/issue-9-edit-mobile.jpg)
+
+## Post-rewrite verification
+
+The checks below ran in the isolated corrected checkout on 13 December 2026 (IST), using Windows 11, Node 24.13.0, npm 11.8.0, Vitest 5.1.2 and PostgreSQL 17.12. Both clean `npm ci` installs passed. The four frontend runs were sequential, before other test, build or database jobs.
+
+| Check | Result |
+| --- | --- |
+| `npm run test:ci --prefix client`, default runs 1–3 | 92/92 each in 12 files, in 30.18 s, 28.20 s and 27.00 s |
+| `npm run test:ci --prefix client -- --maxWorkers=2` | 92/92 in 12 files, in 48.92 s |
+| `npm run lint --prefix client` and `client/node_modules/.bin/tsc.cmd -b client` | Passed |
+| `npm run build --prefix client`, `npm run typecheck --prefix server` and `npm run build --prefix server` | Passed |
+| `npm run db:ready:test --prefix server` and `npm run test:ci --prefix server -- --maxWorkers=2` | Guard verified PostgreSQL 17.12 on a fresh loopback test cluster. All 249 tests passed across 31 files, including 210 integration cases. The cluster was stopped. |
+| Test evidence and Git checks | JUnit case names and results matched historical successful reports. Coverage summaries matched after path normalization. Historical failed JUnit still records 3 failures. Review links and Git whitespace passed. |
+
+The historical browser and CI evidence above retains its original execution scope. The correction did not change application source, tests, migrations, CI configuration, package manifests, or lockfiles from the verified pre-rewrite release. [Local PowerShell setup](local-setup.md) and the [optional deployment plan](deployment.md) remain applicable.

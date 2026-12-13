@@ -1,10 +1,12 @@
 # Issue #7 verification
 
+Commit references in this historical record use the corrected local hashes. The original executions and any linked remote CI ran before the rewrite. [Original-to-corrected map](attribution-commit-map.csv)
+
 Implemented locally on 13 December 2026. No push, merge, history rewrite, issue closure or administrator UI work was performed.
 
 ## Inspection and baseline
 
-The initial working tree was clean on `feature/issue-6-booking-cancellation` at `f605623853b2aca939bc49466bf5488c54bf0157`. Created `feature/issue-7-customer-application` directly from that completed Issue #6 baseline. A fetch confirmed `origin/main` at `d87c680` (Issue #5); the fetched remote Issue #6 branch also still pointed to that older commit. Local completed Issue #6 history is retained. Review `f605623..HEAD` for Issue #7 alone; `origin/main..HEAD` also includes completed Issue #6.
+The initial working tree was clean on `feature/issue-6-booking-cancellation` at `492e113dbb2b66f0b1b0be13475b24f54c0e2a79`. Created `feature/issue-7-customer-application` directly from that completed Issue #6 baseline. A fetch confirmed `origin/main` at `f0e0b4e` (Issue #5); the fetched remote Issue #6 branch also still pointed to that older commit. Local completed Issue #6 history is retained. Review `492e113..HEAD` for Issue #7 alone; `origin/main..HEAD` also includes completed Issue #6.
 
 Inspected the existing React/Vite/TypeScript/Tailwind/testing configurations, API route/service/validation code, JWT lifetime/errors, exact BIGINT money and UTC timestamp conventions, documentation and commit trailers. Read [Issue #7](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/issues/7), remaining [Issue #8](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/issues/8) and [Issue #9](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/issues/9), and the repository's assessment checklist. No complete verbatim original assessment was in the checkout. Existing backend contracts remained the source of truth; no unsupported descriptions, image fields, filters or response envelopes were invented.
 
@@ -14,16 +16,16 @@ Commands were run locally; these observations are not claims about remote CI. RE
 
 | Behavior | RED commit and actual observation | GREEN commit and actual observation |
 | --- | --- | --- |
-| Authentication | `3f08789`: `npm test --prefix client`; 11 failures against the shell: no forms, protected navigation, persistence, logout, expiry or duplicate-submit handling. | `9160a74`: 11 passed after routed layout, typed API client, forms and session handling. |
-| Discovery | `b17c4eb`: targeted `EventsPage` run; all 7 failed because discovery/filter/loading/availability behavior was absent. | `ce2d161`: complete suite 18 passed, including combined filters, reset, date/price conversion and stale-response isolation. |
-| Purchase | `6b386b2`: targeted `BookingForm` run; 11 failed with missing quantity/form/mutation behavior and disabled purchase actions. | `f97dc95`: complete suite 29 passed with exact totals, overflow/quantity checks, success/conflict refresh and duplicate guards. |
-| History/cancellation | `c77bb00`: targeted `BookingsPage` run; all 8 failed against the heading-only history route. | `98b7c87`: complete suite 37 passed with historical totals, eligibility, confirmation, state reconciliation and errors. |
-| Authentication route state | `b113436`: targeted `SessionEdges` run; 2 failed because registration success/login errors and credentials survived route changes; 4 clock/network checks passed on introduction. | `15906be`: complete suite 43 passed after keying the auth forms by route. |
-| Keyboard/guidance | `f9ff7e2`: targeted `Accessibility` run; all 3 failed for route focus, safe confirmation/return focus and sold-out guidance. | `ae9df52`: complete suite 46 passed after focus management and corrected guidance; also removed a body minimum width found during browser testing. |
+| Authentication | `0a2b177`: `npm test --prefix client`; 11 failures against the shell: no forms, protected navigation, persistence, logout, expiry or duplicate-submit handling. | `44689ec`: 11 passed after routed layout, typed API client, forms and session handling. |
+| Discovery | `8fce09d`: targeted `EventsPage` run; all 7 failed because discovery/filter/loading/availability behavior was absent. | `e5bb16d`: complete suite 18 passed, including combined filters, reset, date/price conversion and stale-response isolation. |
+| Purchase | `93b1242`: targeted `BookingForm` run; 11 failed with missing quantity/form/mutation behavior and disabled purchase actions. | `da31ba5`: complete suite 29 passed with exact totals, overflow/quantity checks, success/conflict refresh and duplicate guards. |
+| History/cancellation | `1c3698e`: targeted `BookingsPage` run; all 8 failed against the heading-only history route. | `3377934`: complete suite 37 passed with historical totals, eligibility, confirmation, state reconciliation and errors. |
+| Authentication route state | `6d3a67e`: targeted `SessionEdges` run; 2 failed because registration success/login errors and credentials survived route changes; 4 clock/network checks passed on introduction. | `1da9827`: complete suite 43 passed after keying the auth forms by route. |
+| Keyboard/guidance | `f1193b7`: targeted `Accessibility` run; all 3 failed for route focus, safe confirmation/return focus and sold-out guidance. | `3081be2`: complete suite 46 passed after focus management and corrected guidance; also removed a body minimum width found during browser testing. |
 
-Intermediate results are not hidden: the purchase implementation first produced 28 passes/1 failure because the large-number expectation used incorrect Indian digit grouping; the test expectation was corrected against the exact BigInt value before GREEN. The history implementation first produced 35 passes/2 failures because `Cancelled` matched both status and timestamp text; the timestamp label became `Cancelled on` before GREEN. Early lint reported a control-character regex and synchronous effect state update; `ad2a015` refactored those with all 37 then-current tests passing. `ce34c59` formatted source/tests after a 43-test coverage pass.
+Intermediate results are not hidden: the purchase implementation first produced 28 passes/1 failure because the large-number expectation used incorrect Indian digit grouping; the test expectation was corrected against the exact BigInt value before GREEN. The history implementation first produced 35 passes/2 failures because `Cancelled` matched both status and timestamp text; the timestamp label became `Cancelled on` before GREEN. Early lint reported a control-character regex and synchronous effect state update; `cee1e1c` refactored those with all 37 then-current tests passing. `8bd615a` formatted source/tests after a 43-test coverage pass.
 
-`fa10e0d` adds **additional verification**, not a RED cycle: 13 money-boundary tests and 8 credential/date/free-ticket/storage/server/not-found checks passed on introduction, for 67 total. Fixtures use TypeScript `satisfies` for actual backend DTOs; mutation fixtures omit the history-only nested event. Small accessibility/text polish announced price totals, sized navigation targets and avoided implying payment processing. The final complete run below includes these changes.
+`aba714b` adds **additional verification**, not a RED cycle: 13 money-boundary tests and 8 credential/date/free-ticket/storage/server/not-found checks passed on introduction, for 67 total. Fixtures use TypeScript `satisfies` for actual backend DTOs; mutation fixtures omit the history-only nested event. Small accessibility/text polish announced price totals, sized navigation targets and avoided implying payment processing. The final complete run below includes these changes.
 
 ## Automated verification
 
@@ -115,11 +117,11 @@ git fetch origin
 git switch feature/issue-7-customer-application
 git status --short
 git rev-parse HEAD
-git log --reverse --oneline f605623..HEAD
-git diff --stat f605623..HEAD
-git diff f605623..HEAD -- client/src README.md docs prompts
+git log --reverse --oneline 492e113..HEAD
+git diff --stat 492e113..HEAD
+git diff 492e113..HEAD -- client/src README.md docs prompts
 git diff --check origin/main..HEAD
-git log --format=full f605623..HEAD
+git log --format=full 492e113..HEAD
 # After independent review:
 git push -u origin feature/issue-7-customer-application
 ```
@@ -128,10 +130,10 @@ The exact final documentation commit is obtained with `git rev-parse HEAD` and r
 
 ## Independent review follow-up
 
-Reviewed baseline: `5b8d18c049abd314ed20fce6d7116fb9278c4bbb`. Root cause: a late protected-request 401 unconditionally called expire, clearing a subsequent session and its localStorage entry. The focused correction uses an in-memory monotonic generation advanced on successful login and clear/logout. Requests and expiry timers expire only their owning generation, independently of token equality.
+Reviewed baseline: `bbed02a54b58812b3125532f357bfd2240fbe705`. Root cause: a late protected-request 401 unconditionally called expire, clearing a subsequent session and its localStorage entry. The focused correction uses an in-memory monotonic generation advanced on successful login and clear/logout. Requests and expiry timers expire only their owning generation, independently of token equality.
 
-- RED `1fbf88f`: deterministic controlled-promise provider regression authenticated, started a pending request, logged out, authenticated again with an intentionally identical token, then delivered the old 401. The replacement-session test failed (became Anonymous); the active-session 401 control passed. No delays were used.
-- GREEN `3f9e7ca`: both targeted tests passed; replacement authentication and its exact persisted credentials survived, while the active-session 401 still cleared authentication/storage. The passing control is verification, not an additional RED cycle.
+- RED `4af80b1`: deterministic controlled-promise provider regression authenticated, started a pending request, logged out, authenticated again with an intentionally identical token, then delivered the old 401. The replacement-session test failed (became Anonymous); the active-session 401 control passed. No delays were used.
+- GREEN `ad88313`: both targeted tests passed; replacement authentication and its exact persisted credentials survived, while the active-session 401 still cleared authentication/storage. The passing control is verification, not an additional RED cycle.
 - Complete frontend suite/coverage: 69 tests across 9 files passed; statements 96.38%, branches 90.21%, functions 98.30%, lines 98.41%.
 - Full guarded backend regression remained readily available on test port 55434: 247 tests across 30 files passed. No database troubleshooting or guard changes were needed.
 - Requested lint, TypeScript/build and backend unit/typecheck/build results were checked separately. No new browser smoke was needed for this provider-only race; prior browser evidence above belongs to the original implementation.

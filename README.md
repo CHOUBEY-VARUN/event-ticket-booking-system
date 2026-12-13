@@ -90,11 +90,7 @@ See [authentication contracts](docs/authentication.md) and [issue #3 verificatio
 
 ### Attribution Practices
 
-Every AI-assisted commit must identify its contributing tools. Codex commits use `Co-authored-by: Codex <AI@users.noreply.github.com>`, with two empty lines before the trailer block. Commits incorporating material ChatGPT contributions also retain `Co-authored-by: ChatGPT <AI@users.noreply.github.com>`. Existing ChatGPT-attributed RED/GREEN history has not been rewritten.
-
-The earlier scaffolding commit `59f67af` has no AI trailer despite the reported ChatGPT assistance. Initial documentation commit `94dd9c8`, README change `e0d7ee9`, and merge `cceb5ef` also have no AI trailer; whether those commits were AI-assisted needs the author's review. Existing ChatGPT trailers have one empty line before the trailer rather than the two requested for this work. No historical commits have been amended or rebased to resolve these concerns.
-
-The author subsequently recorded review of these historical concerns in the issue #1 verification document's Final Verification section. Issue #2 preserves that record and both local/remote documentation histories. Its new commits credit both Codex implementation and the material ChatGPT planning contribution.
+Credits use `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>` after two empty lines. The controlled local correction added the confirmed ChatGPT scaffolding credit and repaired historical trailer formatting. It preserved original trees, author metadata, parent order and TDD history. The [correction record](docs/attribution-addendum.md) lists five commits whose AI involvement remains unresolved. Codex also performed the Issue #9 reliability corrections, attribution rewrite and local verification.
 
 ### Reflection on AI Usage
 

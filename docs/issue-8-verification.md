@@ -1,6 +1,8 @@
 # Issue #8 verification
 
-Implemented locally on 13 December 2026 in `C:/Users/Varun/OneDrive/Documents/ChatGPT/event-ticket-booking-system`. The working tree started clean at Issue #7's completed commit, `dc2ea82c9585417a271b4836c42d2e201e71a4af`. The alternate checkout at `D:/AntiG_Workspace/event-ticket-booking-system` pointed to the same commit and was left untouched. Created `feature/issue-8-admin-dashboard` from the completed baseline. The live remote and local `origin/main` both pointed to `d87c680fc9bf0af0fc12df89bd5676ba23484736` (Issue #5), so the Issue #8-specific review starts at `dc2ea82`.
+Commit references in this historical record use the corrected local hashes. The original executions and any linked remote CI ran before the rewrite. [Original-to-corrected map](attribution-commit-map.csv)
+
+Implemented locally on 13 December 2026 in `C:/Users/Varun/OneDrive/Documents/ChatGPT/event-ticket-booking-system`. The working tree started clean at Issue #7's completed commit, `cbdd6f14301b037af66ad5d859164998403ac20b`. The alternate checkout at `D:/AntiG_Workspace/event-ticket-booking-system` pointed to the same commit and was left untouched. Created `feature/issue-8-admin-dashboard` from the completed baseline. The live remote and local `origin/main` both pointed to `f0e0b4e8562116fda4f4870ff89ddd75c786a0fa` (Issue #5), so the Issue #8-specific review starts at `cbdd6f1`.
 
 Read the [GitHub issue](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/issues/8), the repository's [assessment checklist](requirements.md), the existing customer architecture and event contracts. The original verbatim assessment was unavailable in the checkout. The linked Issue #1 shared conversation was inaccessible during this verification.
 
@@ -12,17 +14,17 @@ Each RED below was executed before its implementation and committed locally. Som
 
 | Behavior | RED observation | GREEN observation |
 | --- | --- | --- |
-| Route authorization | `8be6964`: all 3 authorization tests failed against the missing route. | `da08a1c`: all 3 passed, alongside the 2 existing authentication race controls. |
-| Dashboard and listing | `2422a5a`: all 3 dashboard tests failed against the heading-only page. Both PostgreSQL tests failed with 404 for the missing endpoint. | `0ac4e60`: 6 frontend authorization/dashboard tests and 4 PostgreSQL admin/customer listing tests passed. |
-| Creation | `3509b49`: all 3 tests failed at the missing Create event action. | `8a8189c`: 3 passed for exact money, validation, server errors, guarded submission and refresh. |
-| Editing | `688e7c5`: 2 new tests failed at the missing Edit action. The 3 creation cases passed. | `08ccc61`: all 5 passed with `TZ=America/New_York`, including timestamp milliseconds, maximum paise and duplicate/network errors. |
-| Deletion | `8143864`: 3 new tests failed at the missing Delete action. The 5 prior cases passed. | `e96eec0`: all 8 passed, including keyboard dismissal, focus restoration, 204 handling, duplicate prevention and confirmed-booking conflict. |
-| Seat addition | `9d66a5d`: 3 new tests failed at the missing Add seats action. The 8 prior cases passed. | `6bd1120`: all 11 passed, including exact capacity bounds, server errors and refreshed inventory. |
-| Date boundary regression | `3f5592d`: running the two boundary cases in New York exposed an empty datetime field for a valid UTC year-one event. The upper boundary passed in that timezone. | `0d1a4e6`: all 15 action tests passed in both America/New_York and Asia/Kolkata. |
-| Replacement across browser tabs | `88822b5`: 1 new test failed because the old admin view survived an account replacement. The prior 3 list tests passed. | `ead3438`: all 27 targeted dashboard, mutation and authentication tests passed. |
-| Old 401 before storage event | `77c7779`: the old request erased a replacement identity already in storage. | `7c4f4cc`: all 13 targeted dashboard and authentication tests passed. |
+| Route authorization | `4a39a92`: all 3 authorization tests failed against the missing route. | `2dee3ea`: all 3 passed, alongside the 2 existing authentication race controls. |
+| Dashboard and listing | `ee85162`: all 3 dashboard tests failed against the heading-only page. Both PostgreSQL tests failed with 404 for the missing endpoint. | `18b352f`: 6 frontend authorization/dashboard tests and 4 PostgreSQL admin/customer listing tests passed. |
+| Creation | `b1c21e3`: all 3 tests failed at the missing Create event action. | `b6ae406`: 3 passed for exact money, validation, server errors, guarded submission and refresh. |
+| Editing | `72c8875`: 2 new tests failed at the missing Edit action. The 3 creation cases passed. | `75f9cfc`: all 5 passed with `TZ=America/New_York`, including timestamp milliseconds, maximum paise and duplicate/network errors. |
+| Deletion | `2df6883`: 3 new tests failed at the missing Delete action. The 5 prior cases passed. | `1c999ee`: all 8 passed, including keyboard dismissal, focus restoration, 204 handling, duplicate prevention and confirmed-booking conflict. |
+| Seat addition | `5090923`: 3 new tests failed at the missing Add seats action. The 8 prior cases passed. | `d58d923`: all 11 passed, including exact capacity bounds, server errors and refreshed inventory. |
+| Date boundary regression | `2466fca`: running the two boundary cases in New York exposed an empty datetime field for a valid UTC year-one event. The upper boundary passed in that timezone. | `a2b953d`: all 15 action tests passed in both America/New_York and Asia/Kolkata. |
+| Replacement across browser tabs | `d28a755`: 1 new test failed because the old admin view survived an account replacement. The prior 3 list tests passed. | `36f09d3`: all 27 targeted dashboard, mutation and authentication tests passed. |
+| Old 401 before storage event | `42f062e`: the old request erased a replacement identity already in storage. | `3cb5469`: all 13 targeted dashboard and authentication tests passed. |
 
-The first authorization RED included an administrator fixture with a mismatched JWT role. Its fixture was corrected in `da08a1c`; an independent rerun of the corrected tests against a temporary archive of the Issue #7 baseline confirmed three missing-route failures. During the creation implementation the first targeted run also exposed help copy being included in the accessible input names. The labels and descriptions were separated before GREEN. The two late-mutation tests in `90d99a3` passed on introduction and are additional verification. `2215e0f` tightened the wide layout and brought the mocked identities and event codes in line with backend uniqueness rules.
+The first authorization RED included an administrator fixture with a mismatched JWT role. Its fixture was corrected in `2dee3ea`; an independent rerun of the corrected tests against a temporary archive of the Issue #7 baseline confirmed three missing-route failures. During the creation implementation the first targeted run also exposed help copy being included in the accessible input names. The labels and descriptions were separated before GREEN. The two late-mutation tests in `65eab5a` passed on introduction and are additional verification. `3568748` tightened the wide layout and brought the mocked identities and event codes in line with backend uniqueness rules.
 
 ## Automated verification
 
@@ -35,7 +37,7 @@ The first authorization RED included an administrator fixture with a mismatched 
 | `npm test --prefix server` | 249 tests across 31 files passed, including the two new administrator list cases. |
 | `npm run typecheck --prefix server` and `npm run build --prefix server` | Both passed. |
 | `git diff --check origin/main..HEAD` | Passed. |
-| Issue commit attribution | Both established ChatGPT and Codex trailers verified on every commit after `dc2ea82`. Historical repository-wide attribution work remains pending. |
+| Issue commit attribution | Both established ChatGPT and Codex trailers verified on every commit after `cbdd6f1`. Historical repository-wide attribution work remains pending. |
 
 The backend regression used the existing guarded PostgreSQL 17 test cluster on port 55434. The connection string was loaded privately, with the URL target and live database/role/version checks active. No development database was used.
 
@@ -75,10 +77,10 @@ git fetch origin
 git switch feature/issue-8-admin-dashboard
 git status --short --branch
 git rev-parse HEAD
-git log --reverse --oneline dc2ea82..HEAD
-git log --format=full dc2ea82..HEAD
-git diff --name-status dc2ea82..HEAD
-git diff dc2ea82..HEAD
+git log --reverse --oneline cbdd6f1..HEAD
+git log --format=full cbdd6f1..HEAD
+git diff --name-status cbdd6f1..HEAD
+git diff cbdd6f1..HEAD
 git diff --check origin/main..HEAD
 
 # After independent review:

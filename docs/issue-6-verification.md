@@ -1,6 +1,8 @@
 # Issue #6 verification
 
-The empty configured workspace was cloned from GitHub. `feature/issue-6-booking-cancellation` began at `d87c680`, the pushed Issue #5 commit. The working tree was clean. No schema, dependency, frontend or CI change was needed. The existing booking, seat addition, event update and deletion paths all lock the event first; cancellation follows that order.
+Commit references in this historical record use the corrected local hashes. The original executions and any linked remote CI ran before the rewrite. [Original-to-corrected map](attribution-commit-map.csv)
+
+The empty configured workspace was cloned from GitHub. `feature/issue-6-booking-cancellation` began at `f0e0b4e`, the pushed Issue #5 commit. The working tree was clean. No schema, dependency, frontend or CI change was needed. The existing booking, seat addition, event update and deletion paths all lock the event first; cancellation follows that order.
 
 ## Observed TDD sequence
 
@@ -8,15 +10,15 @@ Targeted runs used `npm run test:integration -- booking-cancellation` in `server
 
 | Commit | Observation |
 | --- | --- |
-| `96c0fa3` RED | 2 tests failed because both new routes returned 404. |
-| `7ea2ffd` GREEN | 2 tests passed after routes, history and cancellation were added. An intermediate run had 1 assertion failure because PostgreSQL `json_build_object` represented timestamp and BIGINT differently; mapping the selected values through the pg driver resolved it before the GREEN commit. |
-| `102740a` RED | 1 of 3 tests failed: a nonowner cancelling after event start received 409 instead of 403. |
-| `64e0023` GREEN | All 3 tests passed after ownership was checked under locks before event eligibility. |
-| `ce2a9e4` verification | 4 lock and rollback tests passed on introduction. They are not claimed as RED tests. The first run had a fixture setup failure from a lowercase event code; the corrected fixture passed. |
-| `389d0b3` RED | Foreign and administrator cancellation attempts still returned 403, exposing booking existence. |
-| `2c26644` GREEN | Owner-scoped discovery and a locked ownership recheck made both unauthorized cases return uniform 404; 7 targeted tests passed. |
-| `e5893f6` verification | Added controlled timestamps and same-timestamp ID tie coverage for history ordering; 8 targeted tests passed on introduction. |
-| `a1e857e` verification | Added two independently started cancellation transactions, deterministic PostgreSQL lock observation, one-success/one-409 assertions, and exact-once restoration; 5 lock tests passed on introduction. |
+| `9058071` RED | 2 tests failed because both new routes returned 404. |
+| `71258ad` GREEN | 2 tests passed after routes, history and cancellation were added. An intermediate run had 1 assertion failure because PostgreSQL `json_build_object` represented timestamp and BIGINT differently; mapping the selected values through the pg driver resolved it before the GREEN commit. |
+| `479d838` RED | 1 of 3 tests failed: a nonowner cancelling after event start received 409 instead of 403. |
+| `f29feb7` GREEN | All 3 tests passed after ownership was checked under locks before event eligibility. |
+| `7dadc78` verification | 4 lock and rollback tests passed on introduction. They are not claimed as RED tests. The first run had a fixture setup failure from a lowercase event code; the corrected fixture passed. |
+| `0b7db88` RED | Foreign and administrator cancellation attempts still returned 403, exposing booking existence. |
+| `90fb24a` GREEN | Owner-scoped discovery and a locked ownership recheck made both unauthorized cases return uniform 404; 7 targeted tests passed. |
+| `8f9b8d2` verification | Added controlled timestamps and same-timestamp ID tie coverage for history ordering; 8 targeted tests passed on introduction. |
+| `5ad2d48` verification | Added two independently started cancellation transactions, deterministic PostgreSQL lock observation, one-success/one-409 assertions, and exact-once restoration; 5 lock tests passed on introduction. |
 
 ## Final checks
 

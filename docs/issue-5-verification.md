@@ -1,6 +1,8 @@
 # Issue #5 verification
 
-On December 13, the existing feature/issue-5-ticket-booking branch, local main and remote main all pointed to 48e7999. This is the reviewed Issue #4 implementation. There was no subsequent remediation commit on main. The GitHub Issue #5 body and repository requirements agreed on both endpoints and the inventory rules. No standalone original specification was found in the checkout.
+Commit references in this historical record use the corrected local hashes. The original executions and any linked remote CI ran before the rewrite. [Original-to-corrected map](attribution-commit-map.csv)
+
+On December 13, the existing feature/issue-5-ticket-booking branch, local main and remote main all pointed to 218a6d0. This is the reviewed Issue #4 implementation. There was no subsequent remediation commit on main. The GitHub Issue #5 body and repository requirements agreed on both endpoints and the inventory rules. No standalone original specification was found in the checkout.
 
 ## Observed TDD sequence
 
@@ -8,13 +10,13 @@ Each targeted run used `npm run test:integration --prefix server -- ticket-booki
 
 | Increment | RED | Observed failure | GREEN | Targeted suite passed |
 | --- | --- | --- | --- | ---: |
-| Authenticated purchase | ce98358 | Both roles received 404 for missing route | f8948bf | 3 |
-| Input and eligibility | a41f8b9 | Invalid body and missing event returned 500 | b794328 | 5 |
-| Inventory | 32f8fca | Excess demand returned 500 instead of 409 | e342004 | 6 |
-| Historical money and overflow | b7c2769 | BIGINT overflow returned 500 instead of 400 | 224f683 | 7 |
-| Contention and rollback | c049697 | Stale user foreign key returned 500 instead of 401 | aae5b4e | 13 |
-| Administrator seat additions | 7890980 | Missing route returned 404 for success, authorization and validation cases | 25803bd | 16 |
-| Concurrent additions and capacity | 6015a51 | Capacity overflow returned 500 instead of 400 | ec70863 | 19 |
+| Authenticated purchase | c0d0594 | Both roles received 404 for missing route | 2a5973e | 3 |
+| Input and eligibility | 00e6258 | Invalid body and missing event returned 500 | 0f6e74b | 5 |
+| Inventory | b250230 | Excess demand returned 500 instead of 409 | f4f3439 | 6 |
+| Historical money and overflow | 36590e4 | BIGINT overflow returned 500 instead of 400 | 2ab7d55 | 7 |
+| Contention and rollback | f596a93 | Stale user foreign key returned 500 instead of 401 | 6142447 | 13 |
+| Administrator seat additions | a5a9a41 | Missing route returned 404 for success, authorization and validation cases | c79b3ff | 16 |
+| Concurrent additions and capacity | 3bafedd | Capacity overflow returned 500 instead of 400 | 651bab8 | 19 |
 
 The concurrency cases passed on introduction against the existing event-first transaction implementation. The RED observations for those groups came from the stale-identity and capacity-overflow contracts. No historical execution was reconstructed.
 

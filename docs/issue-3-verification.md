@@ -1,8 +1,10 @@
 # Issue #3 verification — 2026-12-12
 
+Commit references in this historical record use the corrected local hashes. The original executions and any linked remote CI ran before the rewrite. [Original-to-corrected map](attribution-commit-map.csv)
+
 ## Baseline and scope
 
-Fetched origin and verified clean main and origin/main at de6dcb8, containing
+Fetched origin and verified clean main and origin/main at f3c2b61, containing
 integrated Issue #2. Created feature/issue-3-authentication from that commit.
 GitHub Issue #3 was read and matches the supplied implementation plan. The
 repository requirements were available; no separate original assessment file
@@ -16,18 +18,18 @@ startup. No schema, package/lockfile, frontend or deployment changes.
 
 | Increment | RED | Observation | GREEN |
 | --- | --- | --- | --- |
-| Registration | 8fc4b41 | 16 assertions fail with missing-route 404 on reachable PostgreSQL | 7604c79: 123 total tests pass |
-| JWT | fcded09 | 6 fail for unimplemented signing/secret checks; 4 rejection tests already pass | 3c7175e: 133 pass |
-| Login | 1d50102 | 3 fail with 404 after real USER/ADMIN fixtures succeed | 3f2fcd1: 136 pass |
-| Authentication | 37b8996 | 6 fail against explicit 501 middleware contract | 79ee176: 142 pass |
-| Administrator authorization | 50019c5 | 3 fail against explicit 501 contract | b4457a7: 145 pass |
-| HTTP security boundaries | a3fbfea | 4 fail: parser/size errors map to 500 and missing secret accepted; 8 already pass | 54f459b: 157 pass |
+| Registration | 0b1cd20 | 16 assertions fail with missing-route 404 on reachable PostgreSQL | ebad236: 123 total tests pass |
+| JWT | 2bcf2ec | 6 fail for unimplemented signing/secret checks; 4 rejection tests already pass | ae98413: 133 pass |
+| Login | 2b5df8b | 3 fail with 404 after real USER/ADMIN fixtures succeed | 075e474: 136 pass |
+| Authentication | 8908e0c | 6 fail against explicit 501 middleware contract | fde4abc: 142 pass |
+| Administrator authorization | 5978c0b | 3 fail against explicit 501 contract | c3e57bc: 145 pass |
+| HTTP security boundaries | f21580d | 4 fail: parser/size errors map to 500 and missing secret accepted; 8 already pass | fc8e945: 157 pass |
 
-Final login edge-case cycle: f5afbdc introduced a test showing short incorrect
-passwords returned 400; 2382b30 makes them return uniform 401 for existing and
+Final login edge-case cycle: c6fa81b introduced a test showing short incorrect
+passwords returned 400; 03acc1c makes them return uniform 401 for existing and
 unknown accounts. Final regression count is 158.
 
-Refactor e38b287 shares credential policy with administrator provisioning and
+Refactor eb9a662 shares credential policy with administrator provisioning and
 separates routing; all 157 tests and type checks remained green. JWT was done
 before login because login depends on real signing. Infrastructure/startup
 wiring was checked directly, without claiming a fabricated RED cycle.
@@ -118,13 +120,13 @@ The temporary PostgreSQL test cluster was stopped after verification.
 
 ## Review remediation — 2026-12-12
 
-Continued from clean feature/issue-3-authentication at 5bf013e without rewriting
+Continued from clean feature/issue-3-authentication at d810c42 without rewriting
 history. Addressed both P2 findings in separate observed regression cycles:
 
 | Finding | RED | Observed failure | GREEN |
 | --- | --- | --- | --- |
-| Email controls | a17e769 | Ten registration/login cases fail: NUL returns 500; other controls are persisted or reach login lookup | 707eb2f: all 42 relevant integration tests and type checks pass |
-| Unsupported charset/encoding | af9ac0a | Both real parser requests return 500 instead of 415 | 7afa26d: all 171 backend tests, type checks and build pass |
+| Email controls | 3c2ecbd | Ten registration/login cases fail: NUL returns 500; other controls are persisted or reach login lookup | eeace59: all 42 relevant integration tests and type checks pass |
+| Unsupported charset/encoding | 443bca1 | Both real parser requests return 500 instead of 415 | ed4e213: all 171 backend tests, type checks and build pass |
 
 Email regressions cover NUL, C0, DEL, C1 and a leading tab. Spies call through
 to the actual test client and bcrypt and assert no SQL/hash calls on invalid

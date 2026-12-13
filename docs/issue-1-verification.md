@@ -1,5 +1,7 @@
 # Issue #1 verification — 2026-12-11
 
+Commit references in this historical record use the corrected local hashes. The original executions and any linked remote CI ran before the rewrite. [Original-to-corrected map](attribution-commit-map.csv)
+
 The development environment is locally green. Issue #1 should remain open until
 the author reviews the changes, preserves the complete AI histories, resolves
 historical attribution concerns, and verifies CI after an approved push.
@@ -45,18 +47,18 @@ generated evidence, not a substitute for remote Actions results.
 
 ## TDD evidence and commits
 
-- Existing health RED `12387ca` and GREEN `5499d57` commits were inspected and
+- Existing health RED `48879b6` and GREEN `3302d35` commits were inspected and
   preserved. Their original executions were reported by Varun; Codex did not
   claim to have observed those historical runs.
-- `f8bb91e` — `test: specify application shell with Vitest (RED)`.
+- `d475acd` — `test: specify application shell with Vitest (RED)`.
   Before changing `App.tsx`, `npm test` failed because no accessible level-one
   heading named “Event Ticket Booking System” existed. The rendered heading
   was “Get started”. This was an assertion failure, not a setup failure.
-- `586c174` — `feat: establish minimal Tailwind application shell (GREEN)`.
+- `50000fb` — `feat: establish minimal Tailwind application shell (GREEN)`.
   The same test passed after implementing the shell. Lint and build passed.
   This commit preserves the pre-existing Tailwind Vite edit and credits both
   ChatGPT and Codex.
-- `e05e5ff` — `ci: verify frontend and backend independently`.
+- `3213aa1` — `ci: verify frontend and backend independently`.
   Adds CI, backend reporting, and the backend Node engine declaration.
 - A subsequent documentation commit records setup, requirements, AI usage,
   and these results; inspect `git log` for its hash.
@@ -107,8 +109,8 @@ task remains incomplete until the following manual work is done.
    Do not summarize or convert histories. Only credentials, personal
    information, and local paths may be redacted. No complete export was
    available to Codex; no substitute transcript was created.
-2. Review missing attribution in `59f67af` (scaffolding reported as
-   ChatGPT-assisted). Also determine whether `94dd9c8`, `e0d7ee9`, or `cceb5ef`
+2. Review missing attribution in `f235be3` (scaffolding reported as
+   ChatGPT-assisted). Also determine whether `94dd9c8`, `1664dc8`, or `fde3151`
    involved AI assistance. A missing trailer alone does not establish AI use.
    Older ChatGPT trailers have one blank line rather than two. Any historical
    rewrite requires separate explicit approval; none was performed.

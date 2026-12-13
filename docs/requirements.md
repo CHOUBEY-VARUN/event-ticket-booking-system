@@ -84,7 +84,7 @@ Issue #2 schema support is separate from the authentication implementation below
 
 - [x] Fresh Git repository
 - [x] Red-Green-Refactor commit history ([repository-wide evidence](final-verification.md#tdd-history))
-- [ ] Repository-wide AI co-author attribution verification (historical review remains outstanding after the Issue #7 and #8 commit checks)
+- [ ] Full AI attribution confirmation. The [local correction](attribution-addendum.md) repaired established discrepancies. Five cases remain unresolved.
 - [ ] Complete AI conversation histories
 - [x] Local setup instructions
 - [x] Customer and administrator application screenshots (Issues #7 and #8)
@@ -104,7 +104,7 @@ Issue #2 schema support is separate from the authentication implementation below
 - [x] Six observed committed RED/GREEN cycles plus additional verification
 - [x] Real Express/PostgreSQL browser smoke and responsive screenshots
 - [x] Local test, coverage, lint, typecheck and build verification
-- [x] Issue #7 commit attribution verified: both required trailers; repository-wide verification remains outstanding
+- [x] Issue #7 commit attribution verified for both tools
 
 See [architecture](customer-application.md) and [actual verification](issue-7-verification.md).
 
@@ -120,14 +120,15 @@ See [architecture](customer-application.md) and [actual verification](issue-7-ve
 - [x] Chromium smoke and responsive checks against Express and guarded PostgreSQL
 - [x] Both required co-author trailers verified on Issue #8 commits
 
-See [administrator workflows](administrator-application.md) and [actual verification](issue-8-verification.md). Full AI histories, repository-wide historical attribution review, personal reflection and final submission remain outstanding.
+See [administrator workflows](administrator-application.md) and [actual verification](issue-8-verification.md). Full AI histories, five unresolved attribution cases, personal reflection and final submission remain outstanding.
 
 ## Issue #9 release status
 
 See the [final verification and official assessment traceability matrix](final-verification.md).
 
 - [x] Original assessment packet and FAQ mapped to release evidence
-- [ ] Confirm historical AI contributors and any permitted attribution addendum
+- [x] Correct every established historical AI credit and trailer defect locally
+- [ ] Resolve AI involvement in five historical commits if supporting evidence becomes available
 - [ ] Preserve all required AI records
 - [ ] Add Varun's personal reflection
 - [ ] Verify final branch remote CI after authorized push

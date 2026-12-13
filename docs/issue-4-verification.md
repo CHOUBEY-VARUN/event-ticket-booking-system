@@ -1,8 +1,10 @@
 # Issue #4 verification — 2026-12-12; handoff completed 2026-12-13
 
+Commit references in this historical record use the corrected local hashes. The original executions and any linked remote CI ran before the rewrite. [Original-to-corrected map](attribution-commit-map.csv)
+
 ## Baseline and scope
 
-Started from clean main/origin/main at 292a448, containing Issue #3 and both
+Started from clean main/origin/main at 2565a0e, containing Issue #3 and both
 review remediations. Fetched origin and created feature/issue-4-event-management.
 Read GitHub Issue #4, repository requirements/design/authentication documents and
 previous verification records. No separate original assessment document was
@@ -16,13 +18,13 @@ deletion. No schema, dependency, frontend, booking or deployment changes.
 
 | Increment | RED | Observed failure | GREEN |
 | --- | --- | --- | --- |
-| Creation/authorization | 75f1995 | 19 missing-route 404 failures | e7b7a75: 190 backend tests pass |
-| Unique codes/concurrency | 743163e | 3 duplicate paths return 500 instead of 409 | fdd6389: 193 pass |
-| Upcoming listing | fdeb7a1 | Listing 404; missing authentication already rejected | d5afa90: 195 pass |
-| Search | 3397c20 | 10 search cases return 404 | 9bf9c67: 205 pass |
-| Metadata updates | 388cc78 | 2 PUT contract cases return 404 after valid fixtures | 42f8b60: 207 pass |
-| Soft deletion | c7ab83f | 5 DELETE contract cases fail, including concurrent 404/404 | 428f47d: 212 pass |
-| Unicode boundary | f0ca63e | 2 unpaired-surrogate inputs incorrectly return 201 | 84b71c6: 216 pass |
+| Creation/authorization | d318546 | 19 missing-route 404 failures | b12ff56: 190 backend tests pass |
+| Unique codes/concurrency | 9f1a6d6 | 3 duplicate paths return 500 instead of 409 | 6bb2ddf: 193 pass |
+| Upcoming listing | dabe9b0 | Listing 404; missing authentication already rejected | 8817544: 195 pass |
+| Search | 2c7c294 | 10 search cases return 404 | bd3e542: 205 pass |
+| Metadata updates | 3fa7508 | 2 PUT contract cases return 404 after valid fixtures | 91700ed: 207 pass |
+| Soft deletion | 2c8ba70 | 5 DELETE contract cases fail, including concurrent 404/404 | cb443fb: 212 pass |
+| Unicode boundary | 23fd8bc | 2 unpaired-surrogate inputs incorrectly return 201 | 34919d1: 216 pass |
 
 All RED states were executed and committed before their implementation. Relevant
 tests and the complete regression suite ran before each GREEN commit; type checks
@@ -35,12 +37,12 @@ row. Corrected fixture generation to uppercase, reran all tests, and removed the
 two failed-run records by their exact UUIDs/codes from the guarded test database.
 This intermediate failure is not represented as a production defect or a clean run.
 
-6b7e9b0 adds verification of already implemented behavior: actual PostgreSQL lock
+36dbbcd adds verification of already implemented behavior: actual PostgreSQL lock
 waiting, a booking committed by the event-lock holder causing deletion 409,
 SQL-error rollback/pool release and individual search filters. Thirteen focused
 tests passed; no retrospective RED claim is made.
 
-5eba08a moves remaining SQL/row-lock queries into persistence, leaving policy in
+531966e moves remaining SQL/row-lock queries into persistence, leaving policy in
 the service. All 219 backend tests and type checks pass after this meaningful
 refactor. No artificial failing test was created for refactoring.
 
