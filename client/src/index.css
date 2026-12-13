@@ -807,3 +807,24 @@ form > label {
   .admin-event { grid-template-columns: minmax(0, 1fr); }
   .admin-event-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.admin-form {
+  padding: clamp(16px, 3vw, 28px);
+  margin-bottom: 28px;
+  overflow-wrap: anywhere;
+}
+.admin-form h2 { margin-bottom: 16px; }
+.admin-form fieldset { min-width: 0; }
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.admin-form label, .admin-form input { min-width: 0; }
+.admin-form .field-help { margin: 4px 0 0; }
+.admin-form .error { margin: 16px 0 0; }
+.admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.admin-form .admin-actions { margin-top: 20px; }
+@media (max-width: 640px) {
+  .admin-form-grid { grid-template-columns: minmax(0, 1fr); }
+}
