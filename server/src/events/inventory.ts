@@ -28,7 +28,9 @@ export async function lockUpcomingEvent(client: PoolClient,id: string) {
 export async function addSeats(db: Database,rawId: unknown,body: unknown) {
   const {id,quantity}=inventoryRequest(rawId,body);
   return eventTransaction(db,async client=>{
-    await lockUpcomingEvent(client,id);
+    const event=await lockUpcomingEvent(client,id);
+    // available_seats <= total_seats, so this bound protects both additions.
+    if (event.total_seats+quantity>maxSeats) throw new AuthError(400,'Capacity exceeds the supported limit');
     const result=await client.query(`UPDATE events SET total_seats=total_seats+$2,
       available_seats=available_seats+$2,updated_at=clock_timestamp()
       WHERE id=$1 RETURNING ${columns}`,[id,quantity]);
