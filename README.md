@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. Issue #3 adds backend registration, login, JWT authentication and administrator authorization middleware. Issue #4 adds authenticated event creation, listing, search, metadata updates and protected soft deletion. The React shell remains minimal; booking services are not implemented. GET /api/health still returns HTTP 200 with {"status":"ok"}. See [requirements](docs/requirements.md) for the remaining scope.
+An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. Issue #3 adds backend registration, login, JWT authentication and administrator authorization middleware. Issue #4 adds authenticated event creation, listing, search, metadata updates and protected soft deletion. Issue #5 adds ticket booking and administrator seat additions. The React shell remains minimal. GET /api/health still returns HTTP 200 with {"status":"ok"}. See [requirements](docs/requirements.md) for the remaining scope.
 
 ## Technology Stack
 
@@ -119,7 +119,7 @@ The reset command deletes test data. There is no development rollback command. G
 
 ## Event API
 
-See [event management](docs/event-management.md) for contracts, validation, exact monetary values, search and event-first transaction locking. All event endpoints require authentication; mutations require ADMIN. PUT edits metadata only, and deletion is blocked by confirmed bookings. [Issue #4 verification](docs/issue-4-verification.md) records actual TDD evidence and checks.
+See [event management](docs/event-management.md) for contracts, validation, exact monetary values, search and event-first transaction locking. All event endpoints require authentication; event management requires ADMIN. Both roles can book tickets. PUT edits metadata only, and deletion is blocked by confirmed bookings. [Issue #4 verification](docs/issue-4-verification.md) records actual TDD evidence and checks.
 
 ## Development
 
@@ -221,6 +221,8 @@ frontend and backend jobs. The issue #2 workflow changes still require remote ex
 See [authentication contracts](docs/authentication.md) and [issue #3 verification](docs/issue-3-verification.md). Complete issue #3 conversation preservation remains pending.
 
 - **Codex, issue #4:** implemented the supplied event API plan through observed RED/GREEN cycles, tested PostgreSQL lock coordination and rollback, and documented actual verification. Existing ChatGPT planning attribution is retained. No conversation export or personal reflection was fabricated.
+
+- **Codex, issue #5:** implemented the supplied booking and inventory design, verified PostgreSQL lock contention and recorded the TDD evidence. Complete conversation preservation remains pending. See [booking contracts](docs/ticket-booking.md) and [verification](docs/issue-5-verification.md).
 
 ### Attribution Practices
 

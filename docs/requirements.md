@@ -15,7 +15,7 @@
 - [x] Issue #1 AI preservation practices and historical attribution reviewed (full assessment histories tracked below)
 
 The environment checklist does not imply completion of application features below.
-The API implements GET /api/health and POST /api/auth/register and /api/auth/login. The protected event creation/list/search/update/delete API is implemented. Booking/cancellation and dedicated seat management remain pending.
+The API implements GET /api/health and POST /api/auth/register and /api/auth/login. The protected event creation/list/search/update/delete API is implemented. Ticket booking and administrator seat additions are implemented. Booking history and cancellation remain pending.
 
 ## Database Schema and Persistence — Issue #2
 
@@ -33,7 +33,7 @@ The API implements GET /api/health and POST /api/auth/register and /api/auth/log
 - [ ] Docker container startup/restart execution (local engine unavailable)
 - [ ] Issue #2 remote GitHub Actions execution (pending approved push)
 
-Issue #2 schema support is separate from the authentication implementation below; event services are implemented in Issue #4; booking services remain pending.
+Issue #2 schema support is separate from the authentication implementation below; event services are implemented in Issue #4; booking and seat additions are implemented in Issue #5.
 
 ## Backend
 
@@ -46,8 +46,8 @@ Issue #2 schema support is separate from the authentication implementation below
 - [x] Search and filter events
 - [x] Update event
 - [x] Delete event
-- [ ] Book tickets
-- [ ] Add seats
+- [x] Book tickets
+- [x] Add seats
 - [ ] View personal bookings
 - [ ] Cancel booking
 - [x] Persistent database
@@ -56,11 +56,11 @@ Issue #2 schema support is separate from the authentication implementation below
 
 - [x] Unique event codes (database constraint, including soft-deleted events)
 - [x] Positive whole-number ticket quantities (database constraint)
-- [ ] Reject bookings exceeding available seats
-- [ ] Preserve seat count on invalid requests
-- [ ] Prevent booking past events
-- [ ] Persist complete booking records (schema ready; booking service pending)
-- [ ] Preserve ticket price at time of booking (historical-price column tested; service must copy the price)
+- [x] Reject bookings exceeding available seats
+- [x] Preserve seat count on invalid requests
+- [x] Prevent booking past events
+- [x] Persist complete booking records
+- [x] Preserve ticket price at time of booking
 - [ ] Restrict cancellation to booking owner
 - [ ] Prevent cancellation after event starts
 - [ ] Restore seats upon cancellation
