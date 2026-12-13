@@ -5,7 +5,12 @@ import { formatDate, formatMoney } from './format'
 import { Empty, Feedback } from './ui'
 import { useResource } from './useResource'
 
-function EventRow({ event }: { event: TicketEvent }) {
+type AdminAction = { kind: 'create' } | { kind: 'edit'; event: TicketEvent }
+
+function EventRow({ event, open }: {
+  event: TicketEvent
+  open: (action: AdminAction, trigger: HTMLButtonElement) => void
+}) {
   return (
     <li className="panel admin-event">
       <div>
@@ -19,27 +24,43 @@ function EventRow({ event }: { event: TicketEvent }) {
         <div><dt>Ticket price</dt><dd>{formatMoney(event.ticketPricePaise)}</dd></div>
         <div><dt>Available seats</dt><dd>{event.availableSeats} of {event.totalSeats}</dd></div>
       </dl>
+      <div className="admin-actions">
+        <button className="button" aria-label={`Edit ${event.name} (${event.eventCode})`}
+          onClick={(e) => open({ kind: 'edit', event }, e.currentTarget)}>Edit</button>
+      </div>
     </li>
   )
 }
 
 export function AdminEventsPage() {
   const { data, loading, error, refresh } = useResource<TicketEvent[]>('/events/admin')
-  const [creating, setCreating] = useState(false)
+  const [action, setAction] = useState<AdminAction | null>(null)
   const [notice, setNotice] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const restoreFocus = useRef(false)
 
   useEffect(() => {
-    if (!creating && restoreFocus.current) {
+    if (!action && restoreFocus.current) {
       restoreFocus.current = false
       trigger.current?.focus()
     }
-  }, [creating])
+  }, [action])
+
+  function open(next: AdminAction, button: HTMLButtonElement) {
+    trigger.current = button
+    setNotice('')
+    setAction(next)
+  }
+
+  function cancel() {
+    restoreFocus.current = true
+    setAction(null)
+  }
 
   function finish(message: string) {
-    setCreating(false)
+    setAction(null)
+    trigger.current = null
     setNotice(message)
     heading.current?.focus()
     refresh()
@@ -52,23 +73,21 @@ export function AdminEventsPage() {
           <h1 ref={heading} tabIndex={-1}>Manage events</h1>
           <p className="muted">Manage your event details and ticket inventory.</p>
         </div>
-        <button className="button primary" ref={trigger} disabled={creating} onClick={() => {
-          setNotice('')
-          setCreating(true)
-        }}>Create event</button>
+        <button className="button primary" disabled={Boolean(action)}
+          onClick={(e) => open({ kind: 'create' }, e.currentTarget)}>Create event</button>
       </header>
       {notice && <p className="notice" role="status">{notice}</p>}
-      {creating && <AdminEventForm onCancel={() => {
-        restoreFocus.current = true
-        setCreating(false)
-      }} onSuccess={finish} />}
-      <div inert={creating}>
+      {action && (
+        <AdminEventForm event={action.kind === 'edit' ? action.event : undefined}
+          onCancel={cancel} onSuccess={finish} />
+      )}
+      <div inert={Boolean(action)}>
         <Feedback loading={loading} error={error} retry={refresh} loadingText="Loading events…">
         {data?.length ? (
           <section aria-labelledby="managed-events">
             <h2 id="managed-events">All events <span className="result-count">{data.length}</span></h2>
             <ul className="admin-event-list" role="list">
-              {data.map((event) => <EventRow key={event.id} event={event} />)}
+              {data.map((event) => <EventRow key={event.id} event={event} open={open} />)}
             </ul>
           </section>
         ) : (
