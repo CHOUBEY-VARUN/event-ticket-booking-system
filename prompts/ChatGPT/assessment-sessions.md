@@ -21,3 +21,18 @@
 - Branch: `feature/issue-8-admin-dashboard`.
 - Complete conversation export or share link: **pending**. Preserve the full session after the final response using the exact export, a share link, or a complete verbatim copy if export is unavailable.
 - Implementation and verification evidence: [Issue #8 verification](../../docs/issue-8-verification.md).
+
+## Release conversation inventory
+
+| Tool and session | Purpose and issue | Record location and completeness |
+| --- | --- | --- |
+| ChatGPT development setup | Planning and initial implementation, #1 | Share link above. Completeness and external access require confirmation. |
+| ChatGPT database planning | Schema and persistence design, #2 | Planning attribution is documented. Full record pending. |
+| ChatGPT authentication, event and booking planning | Planning material credited by repository history, #3–6 | Exact session boundaries and complete records pending Varun's confirmation. |
+| Codex implementation and verification | Setup, database, auth, events, booking and cancellation, #1–6 | Issue verification documents are available. Full records pending. |
+| Codex customer implementation and review follow-up | Customer frontend and authentication race work, #7 | Verification record above. Full record pending. |
+| Codex administrator implementation and review follow-up | Dashboard, inventory UI and authorization regressions, #8 | Verification record above. Full record pending. |
+| Independent customer and administrator code reviews | Review findings and corrections, #7–8 | Review and correction commits remain in history. Reviewer tool and session boundaries need confirmation. Full records pending. |
+| Codex release verification | Local release, test evidence, history audit and documentation, #9 | This session must be captured after completion. |
+
+Varun should inventory any additional sessions and preserve actual records according to the original assessment once available. The entries above are tracking metadata. The accepted export, share and redaction rules still require confirmation.

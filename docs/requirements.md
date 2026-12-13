@@ -83,13 +83,13 @@ Issue #2 schema support is separate from the authentication implementation below
 ## Deliverables
 
 - [x] Fresh Git repository
-- [x] Red-Green-Refactor commit history (health endpoint, shell and issue #2 persistence increments)
+- [x] Red-Green-Refactor commit history ([repository-wide evidence](final-verification.md#tdd-history))
 - [ ] Repository-wide AI co-author attribution verification (historical review remains outstanding after the Issue #7 and #8 commit checks)
 - [ ] Complete AI conversation histories
 - [x] Local setup instructions
 - [x] Customer and administrator application screenshots (Issues #7 and #8)
 - [x] My AI Usage section (personal reflection remains for Varun)
-- [x] Test reports (issue #1 and issue #2 verification; issue #2 remote CI pending)
+- [x] Release test reports and coverage summaries ([Issue #9 verification](final-verification.md))
 - [ ] Repository or Git bundle submission
 - [ ] Live deployment (optional)
 
@@ -121,3 +121,14 @@ See [architecture](customer-application.md) and [actual verification](issue-7-ve
 - [x] Both required co-author trailers verified on Issue #8 commits
 
 See [administrator workflows](administrator-application.md) and [actual verification](issue-8-verification.md). Full AI histories, repository-wide historical attribution review, personal reflection and final submission remain outstanding.
+
+## Issue #9 release status
+
+See the [final verification and provisional traceability matrix](final-verification.md).
+
+- [ ] Original assessment packet and authoritative compliance review
+- [ ] Confirm historical AI contributors and any permitted attribution addendum
+- [ ] Preserve all required AI records
+- [ ] Add Varun's personal reflection
+- [ ] Verify final branch remote CI after authorized push
+- [ ] Deliver a public release repository or verified Git bundle and submit the official form
