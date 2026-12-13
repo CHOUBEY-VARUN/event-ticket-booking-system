@@ -1,6 +1,12 @@
-# Event Ticket Booking System
+# FrontRow — Event Ticket Booking
 
 FrontRow is a local event ticketing application built for the Incubyte Software Craftsperson Apprenticeship assessment. Customers can register, find upcoming events, book tickets at an explicitly confirmed price and cancel eligible bookings. Administrators can manage events and inventory, including viewing past events. Earlier assessment records use the application's former name, Gather.
+
+**Live application:** [frontrow-phi-eight.vercel.app](https://frontrow-phi-eight.vercel.app) · **API:** [frontrow-api-v78q.onrender.com](https://frontrow-api-v78q.onrender.com) · [Health check](https://frontrow-api-v78q.onrender.com/api/health)
+
+The deployed release uses Vercel for the React frontend, Render for Express, and Neon PostgreSQL 17 in Singapore. It was deployed from `release/frontrow-final` at application commit `66f3a2d6591c81d94a8b89b358968cf30140ea4b`. The hosted service uses free-tier resources, so an initial request can be delayed by cold starts.
+
+The listed events and venues are fictional demonstration data. Bookings do not process real payments. The barcode pattern on ticket cards is decorative and is not an admission credential or scanning mechanism.
 
 React 19, TypeScript, Vite and Tailwind CSS provide the browser application. Express 5 exposes the API. PostgreSQL 17 stores users, events and bookings using versioned SQL migrations. Vitest, React Testing Library and Supertest cover the application and its database behavior. [GitHub Actions](.github/workflows/ci.yml) verifies frontend and backend independently.
 
@@ -59,7 +65,7 @@ The frontend build includes TypeScript checking. The backend suite checks the li
 - PostgreSQL stores prices in integer paise and snapshots the unit price on purchase. Event-row locks serialize inventory changes with booking and cancellation. Soft deletion preserves booking history, and confirmed bookings block event deletion. [Database design](docs/database-design.md) · [Events API](docs/event-management.md) · [Booking API](docs/ticket-booking.md)
 - The dashboard manages event metadata and adds seats through a dedicated inventory operation. [Administrator guide](docs/administrator-application.md)
 
-The customer workflow ends at reservation confirmation. Payment processing and hosted deployments are outside the current application. Production hosting needs SPA fallback, same-origin API routing and managed secrets. The supported local environment uses separate development and test databases. [Release verification](docs/final-verification.md) · [Requirements checklist](docs/requirements.md)
+The customer workflow ends at reservation confirmation. Payment processing is outside the current application. Production hosting uses SPA fallback, API routing and managed secrets. The supported local environment uses separate development and test databases. [Release verification](docs/final-verification.md) · [Requirements checklist](docs/requirements.md)
 ## Application screenshots
 
 ![FrontRow Discover on desktop](docs/screenshots/frontrow-discover-desktop.png)
@@ -99,6 +105,7 @@ See [authentication contracts](docs/authentication.md) and [issue #3 verificatio
 - **Codex, issue #8.** Inspected the existing contracts, implemented the administrator dashboard and protected listing through committed RED/GREEN cycles, verified behavior with component, PostgreSQL and Chromium runs, and drafted the documentation. The Issue #8 verification record lists actual results and the commit attribution check. Preserve the complete Codex conversation after this turn. Varun's personal reflection remains pending.
 
 - **Codex, Issue #9.** Ran release verification and authored the release record, test evidence and documentation. The [conversation inventory](prompts/ChatGPT/assessment-sessions.md) tracks outstanding records and independent reviews. Varun owns the personal reflection and submission decisions.
+- **ChatGPT and Codex, release integration and deployment preparation.** ChatGPT supplied the release and deployment requests. Codex performed the corrected-history integration, production-configuration review, test stabilization, documentation audit and local verification. The hosted deployment outcomes are recorded as user-reported evidence in [release verification](docs/release-verification.md). Preserve the exact deployment and review conversations where required.
 
 ### Attribution Practices
 

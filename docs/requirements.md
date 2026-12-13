@@ -105,7 +105,7 @@ See the [UI refinement record](ui-ux-refinement.md) for branch verification and 
 - [x] My AI Usage section (personal reflection remains for Varun)
 - [x] Release test reports and coverage summaries ([Issue #9 verification](final-verification.md))
 - [ ] Repository or Git bundle submission
-- [ ] Live deployment (optional)
+- [x] Live deployment (optional) — user-reported Vercel, Render and Neon deployment recorded in [release verification](release-verification.md)
 
 ## Customer Application — Issue #7
 
@@ -145,5 +145,5 @@ See the [final verification and official assessment traceability matrix](final-v
 - [ ] Resolve AI involvement in five historical commits if supporting evidence becomes available
 - [ ] Preserve all required AI records
 - [ ] Add Varun's personal reflection
-- [ ] Verify final branch remote CI after authorized push
+- [x] Verify final branch remote CI after authorized push
 - [ ] Deliver a public release repository or verified Git bundle and submit the official form
