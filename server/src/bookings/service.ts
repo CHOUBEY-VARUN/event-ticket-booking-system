@@ -8,6 +8,8 @@ export async function book(db: Database, rawId: unknown, userId: string, body: u
   return eventTransaction(db, async client => {
     const event=await lockUpcomingEvent(client,id);
     if (quantity>event.available_seats) throw new AuthError(409,'Insufficient available seats');
+    const total=BigInt(event.ticket_price_paise)*BigInt(quantity);
+    if (total>9223372036854775807n) throw new AuthError(400,'Booking total exceeds the supported limit');
     await client.query('UPDATE events SET available_seats=available_seats-$2, updated_at=clock_timestamp() WHERE id=$1',[id,quantity]);
     const result=await client.query(`
       INSERT INTO bookings(user_id,event_id,quantity,unit_price_paise,booked_at)
