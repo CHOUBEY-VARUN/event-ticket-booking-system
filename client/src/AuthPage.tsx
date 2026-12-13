@@ -79,7 +79,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     <div className="auth-grid">
       <section className="auth-story" aria-label="Discover live events">
         <p className="auth-motto">Life happens live.</p>
-        <p>Find something worth going out for.</p>
+        <p>Be there when it happens.</p>
         <div className="auth-art"><EventArtwork category="Concert" eager /></div>
       </section>
       <section className="panel auth-panel">

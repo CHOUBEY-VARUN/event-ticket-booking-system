@@ -38,7 +38,7 @@ function BookingCard({
       <div className="booking-info">
         <div className="ticket-brand">
           <EventArtwork category={booking.event.category} thumbnail />
-          <span>Gather</span>
+          <span>FrontRow.</span>
         </div>
         <div className="card-topline">
           <span className="category">{booking.event.category}</span>

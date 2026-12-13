@@ -93,7 +93,7 @@ function Layout() {
   const eventRoute = location.pathname.startsWith('/events/')
   useEffect(() => {
     document.getElementById('main')?.focus()
-    document.title = `${pageTitles[location.pathname] ?? (eventRoute ? 'Event details' : 'Discover events')} · Gather`
+    document.title = `${pageTitles[location.pathname] ?? (eventRoute ? 'Event details' : 'Discover events')} · FrontRow`
   }, [location.pathname, eventRoute])
   return (
     <>
@@ -102,8 +102,8 @@ function Layout() {
       </a>
       <header className="site-header">
         <div className="header-inner">
-          <Link className="brand" to="/" aria-label="Gather home">
-            Gather<span aria-hidden="true">.</span>
+          <Link className="brand" to="/" aria-label="FrontRow home">
+            FrontRow<span aria-hidden="true">.</span>
           </Link>
           {session ? (
               <nav aria-label="Main navigation">

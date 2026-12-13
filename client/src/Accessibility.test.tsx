@@ -11,7 +11,7 @@ describe('Accessible navigation and guidance', () => {
     openApp('/', true)
     await userEvent.click(screen.getByRole('link', { name: 'My bookings' }))
     expect(screen.getByRole('main')).toHaveFocus()
-    expect(document.title).toBe('My bookings · Gather')
+    expect(document.title).toBe('My bookings · FrontRow')
   })
   it('focuses the safe cancellation choice then restores focus when keeping tickets', async () => {
     mockApi(() => json([booking]))
