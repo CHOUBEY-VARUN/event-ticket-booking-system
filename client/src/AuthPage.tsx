@@ -21,7 +21,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     const form = new FormData(e.currentTarget)
     const email = String(form.get('email') ?? '')
     const password = String(form.get('password') ?? '')
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || /[\x00-\x1f\x7f-\x9f]/.test(email)) { setError('Enter a valid email address.'); return }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || [...email].some(character => { const code = character.charCodeAt(0); return code < 32 || (code >= 127 && code <= 159) })) { setError('Enter a valid email address.'); return }
     if (!password || password.includes('\0') || new TextEncoder().encode(password).length > 72 || (register && [...password].length < 12)) { setError(register ? 'Use at least 12 characters and at most 72 UTF-8 bytes, without NUL characters.' : 'Enter a password of at most 72 UTF-8 bytes, without NUL characters.'); return }
     submitting.current = true; setPending(true); setError('')
     try {
@@ -45,3 +45,4 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     </section>
   </div>
 }
+

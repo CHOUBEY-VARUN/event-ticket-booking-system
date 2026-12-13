@@ -1,24 +1,25 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAuth } from './auth-context'
 import { errorMessage } from './api'
 
-// Abort for transport efficiency, plus an explicit guard for transports that ignore abort.
+// Each request owns its result. Abort saves work; identity also guards transports that ignore it.
 export function useResource<T>(path: string) {
   const { api } = useAuth()
   const [revision, setRevision] = useState(0)
-  const [state, setState] = useState<{ data: T | null; loading: boolean; error: string }>({ data: null, loading: true, error: '' })
+  const key = useMemo(() => ({ api, path, revision }), [api, path, revision])
+  const [state, setState] = useState<{ key: typeof key | null; data: T | null; error: string }>({ key: null, data: null, error: '' })
   useEffect(() => {
     const controller = new AbortController()
-    setState(previous => ({ ...previous, loading: true, error: '' }))
     void api<T>(path, { signal: controller.signal }).then(data => {
-      if (!controller.signal.aborted) setState({ data, loading: false, error: '' })
+      if (!controller.signal.aborted) setState({ key, data, error: '' })
     }).catch(error => {
-      if (!controller.signal.aborted) setState(previous => ({ ...previous, loading: false, error: errorMessage(error) }))
+      if (!controller.signal.aborted) setState({ key, data: null, error: errorMessage(error) })
     })
     return () => controller.abort()
-  }, [api, path, revision])
+  }, [api, path, key])
   const refresh = useCallback(() => setRevision(value => value + 1), [])
-  return { ...state, refresh }
+  const loading = state.key !== key
+  return { data: loading ? null : state.data, error: loading ? '' : state.error, loading, refresh }
 }
 export function useNow() {
   const [now, setNow] = useState(Date.now)
