@@ -16,17 +16,25 @@ function textField(form: FormData, key: string, label: string, max: number) {
 }
 
 function localDateTime(date: Date) {
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, -1)
+  const year = String(date.getFullYear()).padStart(4, '0')
+  const [month, day, hour, minute, second] = [
+    date.getMonth() + 1, date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds(),
+  ].map((part) => String(part).padStart(2, '0'))
+  const milliseconds = String(date.getMilliseconds()).padStart(3, '0')
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}.${milliseconds}`
 }
 
-function startsAt(form: FormData, event?: TicketEvent) {
+function startsAt(form: FormData, original?: { timestamp: string; clock: string; utc: boolean }) {
   const value = String(form.get('startsAt') ?? '')
   const clock = new Date(`${value}Z`)
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value) || !Number.isFinite(clock.getTime()))
     throw new Error('Enter a valid event start date and time.')
   const normalized = clock.toISOString().slice(0, -1)
+  if (!normalized.startsWith(value))
+    throw new Error('Enter a valid event start date and time.')
   // An unchanged repeated clock time must keep its original UTC offset.
-  if (event && normalized === localDateTime(new Date(event.startsAt))) return event.startsAt
+  if (original?.clock === normalized) return original.timestamp
+  if (original?.utc && clock.getUTCFullYear() >= 1) return clock.toISOString()
   const instant = new Date(value)
   if (!Number.isFinite(instant.getTime()) || instant.getUTCFullYear() < 1 ||
       instant.getUTCFullYear() > 9999 || normalized !== localDateTime(instant))
@@ -49,6 +57,14 @@ export function AdminEventForm({ event, onCancel, onSuccess }: {
   const helpId = useId()
   const price = BigInt(event?.ticketPricePaise ?? '0')
   const title = event ? 'Edit event' : 'Create event'
+  const instant = event ? new Date(event.startsAt) : null
+  // A valid API instant at a year boundary can fall outside the local input range.
+  const utc = instant !== null && (instant.getFullYear() < 1 || instant.getFullYear() > 9999)
+  const original = event && instant ? {
+    timestamp: event.startsAt,
+    clock: utc ? instant.toISOString().slice(0, -1) : localDateTime(instant),
+    utc,
+  } : undefined
 
   function prepare(form: FormData) {
     const metadata = {
@@ -56,7 +72,7 @@ export function AdminEventForm({ event, onCancel, onSuccess }: {
       name: textField(form, 'name', 'Event name', 200),
       venue: textField(form, 'venue', 'Venue', 200),
       category: textField(form, 'category', 'Category', 100),
-      startsAt: startsAt(form, event),
+      startsAt: startsAt(form, original),
       ticketPricePaise: parseRupees(String(form.get('ticketPrice') ?? '').trim()),
     }
     return {
@@ -98,10 +114,10 @@ export function AdminEventForm({ event, onCancel, onSuccess }: {
           <label>
             Starts at
             <input name="startsAt" type="datetime-local" step="any" required
-              defaultValue={event ? localDateTime(new Date(event.startsAt)) : undefined}
+              defaultValue={original?.clock}
               aria-describedby={`${helpId}-time`} />
           </label>
-          <p id={`${helpId}-time`} className="field-help">Local time ({timeZone}).</p>
+          <p id={`${helpId}-time`} className="field-help">{utc ? 'Time in UTC.' : `Local time (${timeZone}).`}</p>
         </div>
         <div>
           <label>
