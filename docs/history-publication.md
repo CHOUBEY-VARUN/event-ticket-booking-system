@@ -16,7 +16,7 @@ git diff --check HEAD^ HEAD
 git diff --stat HEAD^ HEAD
 ```
 
-Compare `docs/attribution-commit-map.csv` with the private bundle and source-ref inventory. The `corrected` checkout has one local branch. Review the five unresolved attribution cases, confirm assessment receipt date, and finish the conversation records and personal reflection before preparing the submitted revision.
+Compare `docs/attribution-commit-map.csv` with the private bundle and source-ref inventory. The `corrected` checkout has one local branch. The five historical attribution classifications are recorded as confirmed in `docs/attribution-addendum.md`. Confirm the assessment receipt date, finish the conversation records and personal reflection, and prepare the submitted revision.
 
 ## Publish after Varun authorizes it following independent review
 
