@@ -11,20 +11,15 @@ import { EventArtwork } from './EventArtwork'
 function BookingCard({
   booking,
   now,
-  onResult,
+  pending,
+  onCancel,
 }: {
   booking: BookingHistory
   now: number
-  onResult: (result: {
-    error?: string
-    success?: string
-    refresh: boolean
-  }) => void
+  pending: boolean
+  onCancel: () => Promise<void>
 }) {
-  const { api } = useAuth()
   const [confirm, setConfirm] = useState(false)
-  const [pending, setPending] = useState(false)
-  const submitting = useRef(false)
   const cancelButton = useRef<HTMLButtonElement>(null)
   const keepButton = useRef<HTMLButtonElement>(null)
   const wasConfirming = useRef(false)
@@ -35,32 +30,6 @@ function BookingCard({
   }, [confirm])
   const eligible =
     booking.status === 'CONFIRMED' && Date.parse(booking.event.startsAt) > now
-  async function cancel() {
-    if (
-      !eligible ||
-      submitting.current ||
-      Date.parse(booking.event.startsAt) <= Date.now()
-    )
-      return
-    submitting.current = true
-    setPending(true)
-    try {
-      await api(`/bookings/${booking.id}/cancel`, { method: 'POST' })
-      onResult({
-        success: 'Booking cancelled. Your seats have been released.',
-        refresh: true,
-      })
-    } catch (error) {
-      onResult({
-        error: errorMessage(error),
-        refresh: error instanceof ApiError && [404, 409].includes(error.status),
-      })
-    } finally {
-      submitting.current = false
-      setPending(false)
-      setConfirm(false)
-    }
-  }
   return (
     <article
       className={`panel booking-card ${booking.status === 'CANCELLED' ? 'cancelled' : ''}`}
@@ -112,7 +81,9 @@ function BookingCard({
             </time>
           </p>
         )}
-        {eligible ? (
+        {pending && !confirm ? (
+          <button className="button danger" disabled>Cancelling…</button>
+        ) : eligible || pending ? (
           confirm ? (
             <div
               className="cancel-confirm"
@@ -127,7 +98,7 @@ function BookingCard({
               <button
                 className="button danger full"
                 disabled={pending}
-                onClick={() => void cancel()}
+                onClick={() => void onCancel().then(() => setConfirm(false))}
               >
                 {pending ? 'Cancelling…' : 'Confirm cancellation'}
               </button>
@@ -160,12 +131,32 @@ function BookingCard({
   )
 }
 export function BookingsPage() {
+  const { api } = useAuth()
   const { data, loading, error, refresh } =
     useResource<BookingHistory[]>('/bookings/me')
   const [result, setResult] = useState<{ error?: string; success?: string }>({})
+  const inFlight = useRef(new Set<string>())
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set())
   const now = useNow()
   const [filter, setFilter] = useState('All')
   const visible = data?.filter((item) => filter === 'All' || item.status === filter.toUpperCase())
+  async function cancel(booking: BookingHistory) {
+    const { id, status, event } = booking
+    if (inFlight.current.has(id) || status !== 'CONFIRMED' || Date.parse(event.startsAt) <= Date.now()) return
+    inFlight.current.add(id)
+    setPendingIds(new Set(inFlight.current))
+    try {
+      await api(`/bookings/${id}/cancel`, { method: 'POST' })
+      setResult({ success: 'Booking cancelled. Your seats have been released.' })
+      refresh()
+    } catch (error) {
+      setResult({ error: errorMessage(error) })
+      if (error instanceof ApiError && [404, 409].includes(error.status)) refresh()
+    } finally {
+      inFlight.current.delete(id)
+      setPendingIds(new Set(inFlight.current))
+    }
+  }
   return (
     <>
       <section className="page-heading">
@@ -219,10 +210,8 @@ export function BookingsPage() {
                 key={booking.id}
                 booking={booking}
                 now={now}
-                onResult={(value) => {
-                  setResult(value)
-                  if (value.refresh) refresh()
-                }}
+                pending={pendingIds.has(booking.id)}
+                onCancel={() => cancel(booking)}
               />
             ))}
           </div>
