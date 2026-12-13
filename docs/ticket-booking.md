@@ -31,7 +31,7 @@ Both endpoints require `Authorization: Bearer <token>` for USER and ADMIN. Admin
 | Endpoint | Success | Failure |
 | --- | --- | --- |
 | GET /api/bookings/me | 200 array of owned bookings, newest `bookedAt` first, then descending ID; empty array if none | 401 without valid authentication |
-| POST /api/bookings/:id/cancel | 200 updated booking | 400 malformed UUID; 401 unauthenticated; 403 another owner's booking; 404 absent booking or event; 409 already cancelled or event started |
+| POST /api/bookings/:id/cancel | 200 updated booking | 400 malformed UUID; 401 unauthenticated; 404 absent, soft-deleted, or foreign booking; 409 already cancelled or event started |
 
 Each history item has the booking fields returned by purchase plus `event` containing `id`, `eventCode`, `name`, `venue`, `category`, `startsAt` and current `ticketPricePaise`. Historical `unitPricePaise` and `totalPricePaise` remain the purchase snapshot. Money is represented as decimal strings. History retains cancelled bookings and does not expose user emails or other users' bookings.
 
@@ -51,4 +51,4 @@ HTTP/1.1 200 OK
 {"id":"<uuid>","userId":"<uuid>","eventId":"<uuid>","quantity":3,"unitPricePaise":"100","totalPricePaise":"300","status":"CANCELLED","bookedAt":"<ISO time>","cancelledAt":"<ISO time>"}
 ```
 
-Errors follow the existing `{"error":"message"}` shape. The service first looks up the immutable event ID, then locks the active event row with `SELECT FOR UPDATE`, then locks and checks the booking row. It checks ownership before revealing cancellation eligibility. After both locks it rechecks wall-clock start time, status and capacity. It changes the status and restores exactly the booked quantity within one transaction; a failure rolls both changes back. This event-first order matches purchase, capacity additions, metadata updates and deletion, so competing operations serialize without an inverted lock order. The lookup is only a routing hint; no mutable decision is made from it. The existing check constraint enforces status/timestamp consistency, and no migration is needed.
+Errors follow the existing `{"error":"message"}` shape. The service scopes its initial event-ID discovery to `(booking ID, authenticated user ID)`, so a foreign booking is indistinguishable from a missing booking. It then locks the active event row with `SELECT FOR UPDATE`, re-reads and ownership-checks the booking row under that event-first lock order, and only then evaluates cancellation eligibility. After both locks it rechecks wall-clock start time, status and capacity. It changes the status and restores exactly the booked quantity within one transaction; a failure rolls both changes back. This event-first order matches purchase, capacity additions, metadata updates and deletion, so competing operations serialize without an inverted lock order. The existing check constraint enforces status/timestamp consistency, and no migration is needed.
