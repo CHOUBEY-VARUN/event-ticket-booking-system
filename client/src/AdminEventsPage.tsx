@@ -1,17 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
+import { maxEventSeats } from './api'
 import type { TicketEvent } from './api'
 import { AdminEventForm } from './AdminEventForm'
+import { AdminSeatForm } from './AdminSeatForm'
 import { AdminMutationForm } from './AdminMutationForm'
 import { formatDate, formatMoney } from './format'
 import { Empty, Feedback } from './ui'
-import { useResource } from './useResource'
+import { useNow, useResource } from './useResource'
 
-type AdminAction = { kind: 'create' } | { kind: 'edit' | 'delete'; event: TicketEvent }
+type AdminAction = { kind: 'create' } | { kind: 'edit' | 'delete' | 'seats'; event: TicketEvent }
 
-function EventRow({ event, open }: {
+function EventRow({ event, now, open }: {
   event: TicketEvent
+  now: number
   open: (action: AdminAction, trigger: HTMLButtonElement) => void
 }) {
+  const seatRestriction = Date.parse(event.startsAt) <= now
+    ? 'Event has started.'
+    : event.totalSeats >= maxEventSeats ? 'Seat capacity limit reached.' : ''
   return (
     <li className="panel admin-event">
       <div>
@@ -28,8 +34,12 @@ function EventRow({ event, open }: {
       <div className="admin-actions">
         <button className="button" aria-label={`Edit ${event.name} (${event.eventCode})`}
           onClick={(e) => open({ kind: 'edit', event }, e.currentTarget)}>Edit</button>
+        <button className="button" aria-label={`Add seats to ${event.name} (${event.eventCode})`}
+          disabled={Boolean(seatRestriction)}
+          onClick={(e) => open({ kind: 'seats', event }, e.currentTarget)}>Add seats</button>
         <button className="button danger" aria-label={`Delete ${event.name} (${event.eventCode})`}
           onClick={(e) => open({ kind: 'delete', event }, e.currentTarget)}>Delete</button>
+        {seatRestriction && <p className="field-help admin-seat-restriction">{seatRestriction}</p>}
       </div>
     </li>
   )
@@ -37,6 +47,7 @@ function EventRow({ event, open }: {
 
 export function AdminEventsPage() {
   const { data, loading, error, refresh } = useResource<TicketEvent[]>('/events/admin')
+  const now = useNow()
   const [action, setAction] = useState<AdminAction | null>(null)
   const [notice, setNotice] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
@@ -92,13 +103,16 @@ export function AdminEventsPage() {
           <p className="muted">This removes the event from discovery. Events with confirmed bookings cannot be deleted.</p>
         </AdminMutationForm>
       )}
+      {action?.kind === 'seats' && (
+        <AdminSeatForm event={action.event} onCancel={cancel} onSuccess={() => finish('Seats added.')} />
+      )}
       <div inert={Boolean(action)}>
         <Feedback loading={loading} error={error} retry={refresh} loadingText="Loading events…">
         {data?.length ? (
           <section aria-labelledby="managed-events">
             <h2 id="managed-events">All events <span className="result-count">{data.length}</span></h2>
             <ul className="admin-event-list" role="list">
-              {data.map((event) => <EventRow key={event.id} event={event} open={open} />)}
+              {data.map((event) => <EventRow key={event.id} event={event} now={now} open={open} />)}
             </ul>
           </section>
         ) : (
