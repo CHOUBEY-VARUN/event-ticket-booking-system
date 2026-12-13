@@ -1,7 +1,9 @@
+import type {Database} from '../auth/users';
+import {eventTransaction} from './transaction';
 import type {PoolClient} from 'pg';
 import {AuthError} from '../auth/errors';
 import {identifier} from './validation';
-import {lockActiveEvent} from './persistence';
+import {columns,lockActiveEvent} from './persistence';
 
 export const maxSeats=2147483647;
 export function inventoryRequest(rawId: unknown, body: unknown) {
@@ -22,4 +24,14 @@ export async function lockUpcomingEvent(client: PoolClient,id: string) {
     'SELECT ticket_price_paise,available_seats,total_seats,starts_at > clock_timestamp() AS upcoming FROM events WHERE id=$1',[id]);
   if (!event.upcoming) throw new AuthError(409,'Event has started');
   return event;
+}
+export async function addSeats(db: Database,rawId: unknown,body: unknown) {
+  const {id,quantity}=inventoryRequest(rawId,body);
+  return eventTransaction(db,async client=>{
+    await lockUpcomingEvent(client,id);
+    const result=await client.query(`UPDATE events SET total_seats=total_seats+$2,
+      available_seats=available_seats+$2,updated_at=clock_timestamp()
+      WHERE id=$1 RETURNING ${columns}`,[id,quantity]);
+    return result.rows[0];
+  });
 }
