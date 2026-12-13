@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. Issue #3 adds backend registration, login, JWT authentication and administrator authorization middleware. Issue #4 adds authenticated event creation, listing, search, metadata updates and protected soft deletion. Issue #5 adds ticket booking and administrator seat additions. Issue #6 adds personal booking history and cancellation. Issue #7 adds Gather, a responsive customer SPA for registration, login, event discovery, exact-price booking, personal history and cancellation. Administrator UI remains in Issue #8. GET /api/health still returns HTTP 200 with {"status":"ok"}. See [requirements](docs/requirements.md) for the remaining scope.
+An Incubyte Software Craftsperson Apprenticeship assessment project using Test-Driven Development. Issue #1 establishes the development environment. Issue #2 adds PostgreSQL persistence, versioned migrations, constraint tests and administrator provisioning. Issue #3 adds backend registration, login, JWT authentication and administrator authorization middleware. Issue #4 adds event management and search. Issue #5 adds ticket booking and administrator seat additions. Issue #6 adds personal booking history and cancellation. Issue #7 adds Gather, the responsive customer application. Issue #8 adds Gather's administrator dashboard for managing events and seats. See the [assessment requirements](docs/requirements.md).
 
 ## Technology Stack
 
@@ -119,11 +119,19 @@ The reset command deletes test data. There is no development rollback command. G
 
 ## Customer Application
 
-Open `http://localhost:5173` after starting both packages. Register, log in, discover upcoming events, combine name/venue/category/date/price filters, select a ticket quantity and book. My Bookings shows historical totals and confirmed/cancelled status; eligible cancellations require confirmation. The UI uses real API data and needs no images or bundled sample events. An empty database produces an empty discovery state; create events through the existing administrator API until Issue #8 supplies its UI.
+Open `http://localhost:5173` after starting both packages. Register, log in, discover upcoming events, combine name, venue, category, date and price filters, select a ticket quantity and book. My Bookings shows historical totals and confirmed or cancelled status. Eligible cancellations require confirmation. An empty database produces an empty discovery state until an administrator creates an upcoming event.
 
 Routes: `/login`, `/register`, protected `/` and protected `/bookings`. Authentication persists in localStorage until JWT expiration or logout. This makes the token readable by same-origin scripts; see the documented trade-offs in [customer application architecture](docs/customer-application.md). Production hosting needs SPA fallback and same-origin API routing. No backend contract or dependency was changed for Issue #7.
 
 See [Issue #7 verification](docs/issue-7-verification.md) for actual TDD evidence, test coverage, browser checks and screenshots.
+
+## Administrator Application
+
+Apply the development migrations and run `npm run admin:create --prefix server` in an interactive terminal. After starting both packages, sign in at `/login` with the provisioned administrator account and select **Manage events**, or open `/admin/events` directly.
+
+The dashboard lists past and upcoming events and shows pricing and inventory. Create an event with its initial capacity, edit metadata, add seats to an upcoming event, or confirm deletion. Confirmed bookings block deletion. The server enforces the administrator role independently of the browser.
+
+See [administrator workflows](docs/administrator-application.md) and [Issue #8 verification](docs/issue-8-verification.md) for contracts, TDD evidence and browser screenshots.
 
 ## Event API
 
@@ -234,6 +242,7 @@ See [authentication contracts](docs/authentication.md) and [issue #3 verificatio
 - **Codex, issue #6:** implemented booking history, cancellation, PostgreSQL contention tests and documentation with AI assistance. The linked verification record distinguishes observed RED runs from tests that passed on introduction. Complete conversation preservation remains a submission action. See [booking contracts](docs/ticket-booking.md) and [verification](docs/issue-6-verification.md).
 
 - **Codex, issue #7:** inspected the completed backend and GitHub scope, designed and implemented the customer application through six observed RED/GREEN cycles, added behavioral tests and typed API fixtures, ran real-backend browser verification, captured screenshots and documented results. Both required ChatGPT and Codex trailers are preserved in every new commit. No personal reflection, original assessment transcript or conversation export was fabricated. The complete session must still be preserved after this turn.
+- **Codex, issue #8.** Inspected the existing contracts, implemented the administrator dashboard and protected listing through committed RED/GREEN cycles, verified behavior with component, PostgreSQL and Chromium runs, and drafted the documentation. The Issue #8 verification record lists actual results and the commit attribution check. Preserve the complete Codex conversation after this turn. Varun's personal reflection remains pending.
 
 ### Attribution Practices
 
