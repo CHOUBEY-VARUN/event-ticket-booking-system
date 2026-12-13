@@ -43,6 +43,7 @@ Issue #2 schema support is separate from the authentication implementation below
 - [x] Admin authorization
 - [x] Create event
 - [x] List upcoming events
+- [x] List past and upcoming nondeleted events for administrators
 - [x] Search and filter events
 - [x] Update event
 - [x] Delete event
@@ -75,18 +76,18 @@ Issue #2 schema support is separate from the authentication implementation below
 - [x] Disabled booking for unavailable events
 - [x] My Bookings page
 - [x] Booking cancellation
-- [ ] Admin event management
-- [ ] Admin seat management
+- [x] Admin event management
+- [x] Admin seat management
 - [x] Responsive design
 
 ## Deliverables
 
 - [x] Fresh Git repository
 - [x] Red-Green-Refactor commit history (health endpoint, shell and issue #2 persistence increments)
-- [ ] Repository-wide AI co-author attribution verification (historical review remains outstanding; do not infer completion from Issue #7 checks)
+- [ ] Repository-wide AI co-author attribution verification (historical review remains outstanding after the Issue #7 and #8 commit checks)
 - [ ] Complete AI conversation histories
 - [x] Local setup instructions
-- [x] Customer application screenshots (Issue #7; final administrator screenshots remain for Issue #8)
+- [x] Customer and administrator application screenshots (Issues #7 and #8)
 - [x] My AI Usage section (personal reflection remains for Varun)
 - [x] Test reports (issue #1 and issue #2 verification; issue #2 remote CI pending)
 - [ ] Repository or Git bundle submission
@@ -105,4 +106,18 @@ Issue #2 schema support is separate from the authentication implementation below
 - [x] Local test, coverage, lint, typecheck and build verification
 - [x] Issue #7 commit attribution verified: both required trailers; repository-wide verification remains outstanding
 
-See [architecture](customer-application.md) and [actual verification](issue-7-verification.md). Administrator management remains unchecked above. Full AI histories, personal reflection and final submission remain independent outstanding actions.
+See [architecture](customer-application.md) and [actual verification](issue-7-verification.md).
+
+## Administrator Application — Issue #8
+
+- [x] Dedicated event management route and administrator navigation
+- [x] Shared authentication with logout and account replacement handling
+- [x] Past and upcoming event listing with price and availability
+- [x] Create and edit forms with exact paise and local datetime handling
+- [x] Confirmed deletion and dedicated positive seat additions
+- [x] API error feedback, duplicate submission prevention and post-mutation refresh
+- [x] Committed RED/GREEN cycles and authorization regression tests
+- [x] Chromium smoke and responsive checks against Express and guarded PostgreSQL
+- [x] Both required co-author trailers verified on Issue #8 commits
+
+See [administrator workflows](administrator-application.md) and [actual verification](issue-8-verification.md). Full AI histories, repository-wide historical attribution review, personal reflection and final submission remain outstanding.

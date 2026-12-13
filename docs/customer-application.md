@@ -1,6 +1,6 @@
 # Customer application — Issue #7
 
-Gather is the customer-facing React SPA. It uses the existing React 19, React Router 7, TypeScript, Vite 8 and Tailwind v4 installation. No dependencies, API contracts, database schema or backend behavior changed. Issue #8 administrator management remains separate; an ADMIN can use the same customer journeys with the existing backend permissions.
+Gather uses React 19, React Router 7, TypeScript, Vite 8 and Tailwind v4. Administrators can use the same customer journeys with their existing backend permissions. Issue #8 also adds a dedicated [administrator dashboard](administrator-application.md).
 
 ## Routes and navigation
 
@@ -54,7 +54,7 @@ A successful purchase displays the **returned** quantity and total, links to My 
 
 The single localStorage key `event-ticket-session` stores only `{token,user}`. Passwords are never persisted. Reload validates stored structure, subject/role consistency and JWT expiration for UI purposes; malformed/expired storage is discarded. The browser does **not** verify JWT signatures or use decoded claims as server authorization. Express independently authenticates every protected request.
 
-The provider attaches `Authorization: Bearer <token>`, clears the session on protected API 401, and schedules logout at token expiration. The backend currently issues one-hour stateless tokens, with no refresh/revocation endpoint. Login errors use the public request client so incorrect credentials can be corrected without a session-expired redirect. Logout is local token removal, not server revocation; storage events propagate logout between tabs. Browser storage must be available for persistent login, with a clear error otherwise.
+The provider attaches `Authorization: Bearer <token>`. A protected 401 or the expiry timer can end the generation that owns the request or timer. If another tab already stored a different valid session, the provider adopts it instead. Storage events also propagate logout and account replacement to signed-in tabs. The backend issues one-hour stateless tokens. Login uses the public request client so incorrect credentials can be corrected on the login page. Browser storage must be available for persistent login.
 
 LocalStorage supports the existing bearer API without a backend change, but a script executing on this origin could read the token. Production hardening should include HTTPS and a restrictive CSP; moving to secure HttpOnly cookies would require an intentional backend/session/CSRF design. No token or JWT secret is embedded in frontend configuration, URLs, logs or screenshots. `VITE_API_BASE_URL` is public build-time configuration and defaults to `/api` (a trailing slash is removed). Only the backend owns `JWT_SECRET`.
 
