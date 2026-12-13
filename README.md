@@ -113,7 +113,17 @@ Credits use `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>` after t
 
 ### Reflection on AI Usage
 
-To be written by Varun after development. This personal reflection has not been authored by AI.
+Throughout the development of FrontRow, I used ChatGPT and Codex extensively as engineering collaborators rather than simply as code-generation tools. ChatGPT primarily assisted with planning, architectural decisions, breaking requirements into actionable tasks and evaluating implementation approaches, while Codex contributed significantly to implementation, testing, refactoring, debugging and documentation.
+
+One of the most valuable aspects of using AI was its ability to help me identify edge cases that could easily be overlooked. This was particularly useful when dealing with concurrent ticket bookings, inventory consistency, transaction management, historical pricing and authentication. It encouraged me to think beyond the happy path and consider how the application would behave under real-world conditions.
+
+I also used AI within a structured Test-Driven Development workflow, emphasizing RED–GREEN–REFACTOR cycles, incremental commits, automated testing and separate review stages. Rather than treating generated code or successful test results as sufficient evidence of correctness, the development process included integration testing, browser verification and GitHub Actions checks.
+
+However, this experience also highlighted the limitations of AI. Generated implementations can introduce unnecessary complexity, make incorrect assumptions or overlook requirements. AI-assisted code reviews are useful, but they are not a substitute for independent human judgement. The quality of the output depends heavily on the clarity of the instructions, the context provided and the rigor of the verification process.
+
+If I were to undertake this project again, I would spend more time independently reasoning through critical business logic before delegating implementation, and maintain a more consistent record of AI interactions from the beginning. I would also place greater emphasis on balancing development speed with my own understanding of every architectural decision.
+
+My biggest takeaway from this project is that effective AI-assisted software engineering is not simply about generating code faster. It is about defining problems clearly, making informed decisions, establishing reliable feedback mechanisms and taking responsibility for the resulting software. AI can accelerate development, but accountability for correctness, maintainability and security ultimately remains with the developer.
 
 
 ### AI Conversation History
