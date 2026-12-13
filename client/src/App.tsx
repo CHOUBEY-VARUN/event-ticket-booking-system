@@ -13,6 +13,28 @@ import { AuthPage } from './AuthPage'
 import { EventsPage } from './EventsPage'
 import { BookingsPage } from './BookingsPage'
 import { useAuth } from './auth-context'
+import { AdminEventsPage } from './AdminEventsPage'
+
+const adminEventsPath = '/admin/events'
+const pageTitles: Record<string, string> = {
+  '/bookings': 'My bookings',
+  '/login': 'Log in',
+  '/register': 'Create account',
+  [adminEventsPath]: 'Manage events',
+}
+
+function AdminEventsRoute() {
+  const { session, sessionGeneration } = useAuth()
+  if (session?.user.role !== 'ADMIN')
+    return (
+      <section className="empty">
+        <h1>Access denied</h1>
+        <p role="alert">Administrator access required.</p>
+        <Link to="/">Back to discover</Link>
+      </section>
+    )
+  return <AdminEventsPage key={sessionGeneration} />
+}
 
 function Protected() {
   const { session } = useAuth()
@@ -32,7 +54,7 @@ function Layout() {
   const location = useLocation()
   useEffect(() => {
     document.getElementById('main')?.focus()
-    document.title = `${location.pathname === '/bookings' ? 'My bookings' : location.pathname === '/login' ? 'Log in' : location.pathname === '/register' ? 'Create account' : 'Discover events'} · Gather`
+    document.title = `${pageTitles[location.pathname] ?? 'Discover events'} · Gather`
   }, [location.pathname])
   return (
     <>
@@ -54,6 +76,9 @@ function Layout() {
                   Discover
                 </NavLink>
                 <NavLink to="/bookings">My bookings</NavLink>
+                {session.user.role === 'ADMIN' && (
+                  <NavLink to={adminEventsPath}>Manage events</NavLink>
+                )}
               </nav>
               <div className="account">
                 <span className="account-email" title={session.user.email}>
@@ -96,6 +121,7 @@ export default function App() {
           <Route element={<Protected />}>
             <Route index element={<EventsPage />} />
             <Route path="bookings" element={<BookingsPage />} />
+            <Route path={adminEventsPath} element={<AdminEventsRoute />} />
           </Route>
           <Route
             path="*"

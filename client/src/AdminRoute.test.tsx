@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import { loginResponse, mockApi, openApp, sessionKey } from './test/helpers'
 
-export const adminSession = {
+const adminSession = {
   ...loginResponse,
+  token: `eyJhbGciOiJIUzI1NiJ9.${btoa(JSON.stringify({ sub: loginResponse.user.id, role: 'ADMIN', exp: 4102444800 }))}.test-signature`,
   user: { ...loginResponse.user, email: 'admin@example.com', role: 'ADMIN' },
 } as const
 
