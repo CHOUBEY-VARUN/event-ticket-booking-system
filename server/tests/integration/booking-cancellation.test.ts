@@ -54,3 +54,18 @@ it('rejects invalid, absent, foreign, repeated and late cancellations without re
   await request(app).post('/api/bookings/'+later.id+'/cancel').set('Authorization',auth).expect(409);
   expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(8);
 });
+it('orders a user history deterministically and includes mixed statuses',async()=>{
+  const {app,event,auth,user}=await fixture();
+  const second=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:1}).expect(201)).body;
+  const third=(await request(app).post('/api/events/'+event.id+'/book').set('Authorization',auth).send({quantity:1}).expect(201)).body;
+  const same='2040-01-01T00:00:00Z';
+  await db().query('UPDATE bookings SET booked_at=$1 WHERE id IN ($2,$3)',[same,second.id,third.id]);
+  await db().query('UPDATE bookings SET booked_at=$1 WHERE id=$2',["2039-01-01T00:00:00Z",(await db().query('SELECT id FROM bookings WHERE user_id=$1 AND id NOT IN ($2,$3)',[user.id,second.id,third.id])).rows[0].id]);
+  await request(app).post('/api/bookings/'+second.id+'/cancel').set('Authorization',auth).expect(200);
+  const history=(await request(app).get('/api/bookings/me').set('Authorization',auth).expect(200)).body;
+  const tied=[second.id,third.id].sort((a,b)=>b.localeCompare(a));
+  expect(history.map((item:{id:string})=>item.id)).toEqual([...tied,history[2].id]);
+  expect(history.map((item:{status:string})=>item.status)).toEqual(expect.arrayContaining(['CONFIRMED','CANCELLED']));
+  const other=(await db().query("INSERT INTO users(email,password_hash) VALUES($1,'fixture') RETURNING id,email,role",[randomUUID()+'@example.com'])).rows[0];
+  expect((await request(app).get('/api/bookings/me').set('Authorization','Bearer '+tokenService(eventSecret).sign(other)).expect(200)).body).toEqual([]);
+});
