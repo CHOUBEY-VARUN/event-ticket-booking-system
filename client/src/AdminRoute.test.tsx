@@ -1,13 +1,8 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
-import { loginResponse, mockApi, openApp, sessionKey } from './test/helpers'
-
-const adminSession = {
-  ...loginResponse,
-  token: `eyJhbGciOiJIUzI1NiJ9.${btoa(JSON.stringify({ sub: loginResponse.user.id, role: 'ADMIN', exp: 4102444800 }))}.test-signature`,
-  user: { ...loginResponse.user, email: 'admin@example.com', role: 'ADMIN' },
-} as const
+import { mockApi, openApp } from './test/helpers'
+import { storeAdmin } from './test/admin'
 
 it('sends unauthenticated visitors to login', async () => {
   const fetch = mockApi()
@@ -26,7 +21,7 @@ it('denies a regular user direct access and hides the admin link', async () => {
 
 it('exposes admin navigation only while the administrator is signed in', async () => {
   mockApi()
-  localStorage.setItem(sessionKey, JSON.stringify(adminSession))
+  storeAdmin()
   openApp('/admin/events')
   expect(await screen.findByRole('heading', { name: 'Manage events' })).toBeVisible()
   expect(screen.getByRole('link', { name: 'Manage events' })).toHaveAttribute('aria-current', 'page')
