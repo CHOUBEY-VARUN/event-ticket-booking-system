@@ -19,7 +19,8 @@ function Layout() {
 }
 
 export default function App() {
-  return <AuthProvider><Routes><Route element={<Layout />}><Route path="login" element={<AuthPage />} /><Route path="register" element={<AuthPage register />} /><Route element={<Protected />}><Route index element={<EventsPage />} /><Route path="bookings" element={<BookingsPage />} /></Route><Route path="*" element={<section className="empty"><h1>Page not found</h1><p>This page may have moved.</p><Link to="/">Back to discover</Link></section>} /></Route></Routes></AuthProvider>
+  return <AuthProvider><Routes><Route element={<Layout />}><Route path="login" element={<AuthPage key="login" />} /><Route path="register" element={<AuthPage key="register" register />} /><Route element={<Protected />}><Route index element={<EventsPage />} /><Route path="bookings" element={<BookingsPage />} /></Route><Route path="*" element={<section className="empty"><h1>Page not found</h1><p>This page may have moved.</p><Link to="/">Back to discover</Link></section>} /></Route></Routes></AuthProvider>
 }
+
 
 

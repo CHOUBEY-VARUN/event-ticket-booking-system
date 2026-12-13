@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { event, json, loginResponse, mockApi, openApp, sessionKey } from './test/helpers'
@@ -62,3 +62,4 @@ describe('Additional clock and network verification', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('unreadable response')
   })
 })
+
