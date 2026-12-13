@@ -83,7 +83,7 @@ Issue #2 schema support is separate from the authentication implementation below
 
 - [x] Fresh Git repository
 - [x] Red-Green-Refactor commit history (health endpoint, shell and issue #2 persistence increments)
-- [ ] AI co-author trailers
+- [ ] Repository-wide AI co-author attribution verification (historical review remains outstanding; do not infer completion from Issue #7 checks)
 - [ ] Complete AI conversation histories
 - [x] Local setup instructions
 - [x] Customer application screenshots (Issue #7; final administrator screenshots remain for Issue #8)
@@ -102,6 +102,7 @@ Issue #2 schema support is separate from the authentication implementation below
 - [x] Keyboard focus, labels and loading/empty/success/error states
 - [x] Six observed committed RED/GREEN cycles plus additional verification
 - [x] Real Express/PostgreSQL browser smoke and responsive screenshots
-- [x] Local test, coverage, lint, typecheck, build and attribution verification
+- [x] Local test, coverage, lint, typecheck and build verification
+- [x] Issue #7 commit attribution verified: both required trailers; repository-wide verification remains outstanding
 
 See [architecture](customer-application.md) and [actual verification](issue-7-verification.md). Administrator management remains unchecked above. Full AI histories, personal reflection and final submission remain independent outstanding actions.
