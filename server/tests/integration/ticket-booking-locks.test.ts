@@ -62,3 +62,5 @@ it('serializes purchases fitting availability',()=>race('book','book',4,201,0,2)
 it('sees deletion committed during lock wait',()=>race('delete','book',1,404,10,0));
 it('snapshots price committed during lock wait',()=>race('price','book',2,201,8,1));
 it('checks start time after the lock wait',()=>race('start','book',1,409,10,0));
+it('serializes two seat additions',()=>race('add-seats','add-seats',4,200,20,0));
+it('books from newly committed inventory',()=>race('add-seats','book',15,201,1,1));
