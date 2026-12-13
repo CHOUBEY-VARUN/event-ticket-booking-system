@@ -1,0 +1,38 @@
+# FrontRow release verification
+
+This record describes the local release candidate assembled on 13 December 2026. It distinguishes local evidence from hosted deployment evidence.
+
+## Candidate
+
+- Checkout: `C:/Users/Varun/OneDrive/Documents/ChatGPT/event-ticket-release-final3`
+- Branch: `release/frontrow-final`
+- Candidate: `ff3b26fb29b46adc7e8376917c983aab7d40bebf`
+- Corrected-history baseline: `a72838caf1949b287d389962a9294bc363471d47`
+- Original application baseline: `03ab39cab05b9755101fc55630a1ef53dc0977b8`
+- Application candidate: `052a7156a6922b3c849ebd98acf648591ac090c`
+
+The corrected baseline is an ancestor of the candidate. The superseded original UI baseline is absent from the candidate ancestry. The 14 application commits remain separate in chronological RED/GREEN order. [The replay mapping](release-commit-map.csv) records each original and integrated hash.
+
+## Attribution
+
+The corrected baseline was rebuilt from the preserved 144-commit audit with the user-confirmed classifications. A fresh audit reports 129 commits with both Codex and ChatGPT, 8 with ChatGPT only, 5 with Codex only, and 2 with neither. Trees, authors, committer metadata and parent order were preserved for historical commits. The first four FrontRow UI commits carry contiguous Codex and ChatGPT trailers with exactly two empty lines before the block. The private original and corrected bundles remain outside the release checkout.
+
+## Deployment configuration
+
+The backend accepts production `DATABASE_URL` and `MIGRATION_DATABASE_URL` only with `sslmode=verify-full`. The runtime strips that URL parameter before constructing a `pg` pool and sets `ssl.rejectUnauthorized=true`. Local `dev` and `test` URL guards remain strict and continue to reject query options. Production migrations are forward-only and run with `npm run db:migrate:prod --prefix server` after setting `MIGRATION_DATABASE_URL`. Production administrator provisioning is interactive and uses `npm run admin:create:prod --prefix server`. Render configuration is in [render.yaml](../render.yaml). Vercel's [client/vercel.json](../client/vercel.json) provides SPA fallback. Set Vercel `VITE_API_BASE_URL` to the deployed Render API origin and Render `CORS_ORIGIN` to the Vercel origin. No database or JWT secret belongs in frontend variables.
+
+## Independent local verification
+
+`npm ci` completed in both `client` and `server` with zero reported vulnerabilities. Frontend lint, TypeScript build and production build passed. Backend test TypeScript and production build passed. Frontend tests passed with two workers, 107 tests in 16 files. Frontend coverage was 96.62% statements, 91.97% branches, 97.79% functions and 98.22% lines. Backend tests passed with guarded PostgreSQL, 252 tests in 31 files. After adding deployment code, backend coverage was 93.23% statements, 88.75% branches, 93.18% functions and 95.20% lines. The earlier 99.32% line result belongs to the application-only candidate and remains historical evidence.
+
+The frontend default-worker run reproduced the known timing-sensitive failures in `AdminMutationOwnership.test.tsx` and `CancellationOwnership.test.tsx` while the two-worker run passed all 107 tests. This is recorded as a release verification finding rather than concealed by retries. The test code and assertions were not changed to alter the result.
+
+`git diff --check` passed after the release configuration changes. Browser verification was not rerun against this isolated checkout after adding deployment configuration. Earlier local Chromium verification against the approved application candidate covered registration, login, direct event refresh, stale-price reconfirmation, booking, cancellation, administrator workflows, FrontRow branding and the decorative barcode. No hosted deployment, remote CI, physical-device, cross-browser or screen-reader verification is claimed.
+
+## Security audit
+
+The release tree contains no tracked environment files, private keys, database credentials, JWT values, API keys or deployment tokens. `.gitignore` continues to ignore `.env`, build output, coverage and test artifacts. The production CLI rejects missing or malformed TLS URLs, does not print credentials, and requires interactive administrator input. The source tree retains historical conversation and verification records without inventing missing links or personal reflection.
+
+## Remaining manual steps
+
+The user must publish the branch through the chosen GitHub strategy, run remote CI, create Neon resources and roles, set Render and Vercel secrets, run production migration and administrator provisioning, deploy both matching artifacts, and record the real URLs and smoke-test results. The assessment reflection and any missing exact conversation exports remain the user's responsibility. Live deployment remains optional under the assessment requirements.

@@ -1,5 +1,11 @@
 # Optional deployment plan
 
+The integrated local candidate adds production-safe configuration. Use `render.yaml` for the backend service and `client/vercel.json` for SPA fallback. The exact candidate, checks and known limitations are in [release verification](release-verification.md).
+
+## Supported production commands
+
+From the repository root, set `MIGRATION_DATABASE_URL` to a direct Neon PostgreSQL URL with `sslmode=verify-full`, then run `npm run db:migrate:prod --prefix server`. Provision the administrator from a trusted interactive terminal with `npm run admin:create:prod --prefix server`. The runtime uses `DATABASE_URL` with the same TLS requirement and `JWT_SECRET`. Render supplies `PORT`. Set `CORS_ORIGIN` to the exact Vercel origin when the frontend uses an absolute Render API URL.
+
 This plan is for a separate deployment branch after authorization. The current release builds successfully. Hosted database compatibility needs a small connection and provisioning change before deployment.
 
 ## Prepare the deployment branch

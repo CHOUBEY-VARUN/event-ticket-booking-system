@@ -1,24 +1,28 @@
 import 'dotenv/config';
 import { setTimeout as delay } from 'node:timers/promises';
-import { DatabaseConfigurationError, localDatabaseUrl, type DatabaseTarget } from '../db/config';
-import { assertDatabaseIdentity, createPool } from '../db/pool';
+import { DatabaseConfigurationError, localDatabaseUrl, productionDatabaseUrl, type DatabaseTarget } from '../db/config';
+import { assertDatabaseIdentity, assertProductionIdentity, createPool } from '../db/pool';
 import { migrate } from '../db/migrate';
 
 async function main(): Promise<void> {
   const [command, target, confirmation, ...extra] = process.argv.slice(2);
-  if (!['ready', 'up', 'down'].includes(command ?? '') || !['dev', 'test'].includes(target ?? '') ||
+  if (!['ready', 'up', 'down'].includes(command ?? '') || !['dev', 'test', 'prod'].includes(target ?? '') ||
       extra.length || (command === 'down' ? confirmation !== '--confirm-test-rollback' : confirmation !== undefined)) {
-    throw new DatabaseConfigurationError('Usage: database <ready|up> <dev|test>, or database down test --confirm-test-rollback');
+    throw new DatabaseConfigurationError('Usage: database <ready|up|down> <dev|test|prod>, or database down test --confirm-test-rollback');
   }
+  if (target === 'prod' && command === 'down') throw new DatabaseConfigurationError('Production rollback is not supported');
   const selected = target as DatabaseTarget;
-  localDatabaseUrl(selected); // Fail invalid configuration before retrying.
+  const connectionString = selected === 'prod' ? productionDatabaseUrl('MIGRATION_DATABASE_URL') : localDatabaseUrl(selected);
   if (command === 'ready') {
-    const pool = createPool(localDatabaseUrl(selected));
+    const pool = createPool(connectionString, selected === 'prod');
     try {
       for (let attempt = 0; attempt < 30; attempt++) {
         try {
           const client = await pool.connect();
-          try { await assertDatabaseIdentity(client, selected); } finally { client.release(); }
+          try {
+            if (selected === 'prod') await assertProductionIdentity(client, connectionString);
+            else await assertDatabaseIdentity(client, selected);
+          } finally { client.release(); }
           console.log(`PostgreSQL 17 ${selected} database is ready`);
           return;
         } catch (error) {

@@ -68,6 +68,8 @@ The customer workflow ends at reservation confirmation. Payment processing and h
 
 See the [FrontRow verification record](docs/frontrow-verification.md) for the corrective changes, verification and ordered integration instructions. The [historical UI refinement record](docs/ui-ux-refinement.md) describes the original Gather design and artwork.
 
+The integrated local release candidate is recorded in [release verification](docs/release-verification.md). Hosted deployment is optional. It requires matching frontend and backend artifacts because booking sends `quotedUnitPricePaise`.
+
 ### Issue #9 screenshots
 
 [Registration](docs/screenshots/issue-9-register.jpg) · [Event discovery](docs/screenshots/issue-9-discover.jpg) · [Ticket booking](docs/screenshots/issue-9-book.jpg) · [My Bookings](docs/screenshots/issue-9-bookings.jpg) · [Administrator dashboard](docs/screenshots/issue-9-admin.jpg) · [Mobile editing](docs/screenshots/issue-9-edit-mobile.jpg)

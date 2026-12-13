@@ -1,6 +1,6 @@
 export class DatabaseConfigurationError extends Error {}
 
-export type DatabaseTarget = 'dev' | 'test';
+export type DatabaseTarget = 'dev' | 'test' | 'prod';
 type Environment = Record<string, string | undefined>;
 
 export function databaseUrl(variable: 'DATABASE_URL' | 'TEST_DATABASE_URL', env: Environment = process.env): string {
@@ -16,6 +16,20 @@ export function databaseUrl(variable: 'DATABASE_URL' | 'TEST_DATABASE_URL', env:
   } catch {
     // Never include a connection string (which contains credentials) in errors.
     throw new DatabaseConfigurationError(`${variable} must be a PostgreSQL URL with user, password, host and database; query options are not supported`);
+  }
+  return value;
+}
+
+export function productionDatabaseUrl(variable: 'DATABASE_URL' | 'MIGRATION_DATABASE_URL', env: Environment = process.env): string {
+  const value = env[variable];
+  if (!value) throw new DatabaseConfigurationError(`${variable} is required`);
+  try {
+    const url = new URL(value);
+    if (!['postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname || !url.username || !url.password ||
+        !/^\/[a-zA-Z0-9_]+$/.test(url.pathname) || url.hash || url.searchParams.get('sslmode') !== 'verify-full' ||
+        [...url.searchParams.keys()].some((key) => key !== 'sslmode')) throw new DatabaseConfigurationError();
+  } catch {
+    throw new DatabaseConfigurationError(`${variable} must be a PostgreSQL URL with sslmode=verify-full`);
   }
   return value;
 }

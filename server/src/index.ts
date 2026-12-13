@@ -2,14 +2,15 @@ import 'dotenv/config';
 import { createApp } from './app';
 import { createPool } from './db/pool';
 import { tokenService } from './auth/tokens';
+import { productionDatabaseUrl } from './db/config';
 
 const port = Number(process.env.PORT ?? 3000);
 
 try {
   // Fail before opening sockets; never fall back to a built-in signing secret.
   tokenService(process.env.JWT_SECRET);
-  const pool = createPool();
-  const app = createApp(pool, process.env.JWT_SECRET);
+  const pool = createPool(productionDatabaseUrl('DATABASE_URL'), true);
+  const app = createApp(pool, process.env.JWT_SECRET, process.env.CORS_ORIGIN);
   const server = app.listen(port, () => { console.log(`Server running on port ${port}`); });
   let closing = false;
   const shutdown = () => {

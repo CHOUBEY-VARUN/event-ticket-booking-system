@@ -13,6 +13,7 @@
     "db:ready:dev": "tsx src/cli/database.ts ready dev",
     "db:rollback:test": "tsx src/cli/database.ts down test --confirm-test-rollback",
     "db:migrate:dev": "tsx src/cli/database.ts up dev",
+    "db:migrate:prod": "tsx src/cli/database.ts up prod",
     "db:ready:test": "tsx src/cli/database.ts ready test",
     "db:migrate:test": "tsx src/cli/database.ts up test",
     "typecheck": "tsc --project tsconfig.tests.json",
@@ -21,6 +22,7 @@
     "test:unit": "vitest run",
     "test:coverage": "vitest run --config vitest.all.config.mts --coverage",
     "admin:create": "tsx src/cli/create-admin.ts",
+    "admin:create:prod": "tsx src/cli/create-admin-prod.ts",
     "db:verify:migrations": "tsx scripts/verify-migrations.ts",
     "db:probe": "tsx scripts/persistence-probe.ts"
   },

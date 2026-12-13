@@ -1,11 +1,13 @@
 import express, { type ErrorRequestHandler } from 'express';
+import cors from 'cors';
 import { type Database } from './auth/users';
 import { authenticationRoutes } from './auth/routes';
 import { AuthError } from './auth/errors';
 import { eventRoutes } from './events/routes';
 import { bookingRoutes } from './bookings/routes';
-export function createApp(db?: Database, secret?: string) {
+export function createApp(db?: Database, secret?: string, corsOrigin?: string) {
   const app = express();
+  if (corsOrigin) app.use(cors({ origin: corsOrigin, methods: ['GET', 'POST', 'PUT', 'DELETE'], allowedHeaders: ['Content-Type', 'Authorization'] }));
   app.get('/api/health', (_req, res) => { res.json({status:'ok'}); });
   const parseJson = express.json({limit:'16kb'});
   app.use((req, res, next) => {
