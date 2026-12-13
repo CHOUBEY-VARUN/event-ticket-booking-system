@@ -3,7 +3,11 @@ import { maxEventSeats } from './api'
 import type { TicketEvent } from './api'
 import { AdminMutationForm } from './AdminMutationForm'
 
-export function AdminSeatForm({ event, onCancel, onSuccess }: {
+export function AdminSeatForm({
+  event,
+  onCancel,
+  onSuccess,
+}: {
   event: TicketEvent
   onCancel: () => void
   onSuccess: () => void
@@ -20,17 +24,38 @@ export function AdminSeatForm({ event, onCancel, onSuccess }: {
   }
 
   return (
-    <AdminMutationForm title="Add seats" submitLabel="Add seats" prepare={prepare}
-      path={`/events/${event.id}/add-seats`} onCancel={onCancel} onSuccess={onSuccess}>
-      <p><strong>{event.name} ({event.eventCode})</strong></p>
-      <p className="muted">{event.availableSeats} of {event.totalSeats} seats available.</p>
+    <AdminMutationForm
+      title="Add seats"
+      submitLabel="Add seats"
+      prepare={prepare}
+      path={`/events/${event.id}/add-seats`}
+      onCancel={onCancel}
+      onSuccess={onSuccess}
+    >
+      <p>
+        <strong>
+          {event.name} ({event.eventCode})
+        </strong>
+      </p>
+      <p className="muted">
+        {event.availableSeats} of {event.totalSeats} seats available.
+      </p>
       <div className="admin-quantity">
         <label>
           Seats to add
-          <input name="quantity" type="number" min={1} max={maximum} step={1}
-            required aria-describedby={helpId} />
+          <input
+            name="quantity"
+            type="number"
+            min={1}
+            max={maximum}
+            step={1}
+            required
+            aria-describedby={helpId}
+          />
         </label>
-        <p id={helpId} className="field-help">Add between 1 and {maximum.toLocaleString('en-IN')} seats.</p>
+        <p id={helpId} className="field-help">
+          Add between 1 and {maximum.toLocaleString('en-IN')} seats.
+        </p>
       </div>
     </AdminMutationForm>
   )
