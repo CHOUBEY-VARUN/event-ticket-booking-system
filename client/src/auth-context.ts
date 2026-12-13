@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import type { Session } from './api'
 export interface Authentication {
   session: Session | null
+  sessionGeneration: number
   notice: string
   login: (session: Session) => void
   logout: () => void

@@ -10,7 +10,10 @@ import {
 } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState(storedSession)
+  const [{ session, sessionGeneration }, setIdentity] = useState(() => ({
+    session: storedSession(),
+    sessionGeneration: 0,
+  }))
   const [notice, setNotice] = useState('')
   const generation = useRef(0)
   const clear = useCallback((message = '') => {
@@ -20,7 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       /* In-memory logout still works. */
     }
-    setSession(null)
+    setIdentity({ session: null, sessionGeneration: generation.current })
     setNotice(message)
   }, [])
   const expire = useCallback(
@@ -66,11 +69,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       )
     }
     generation.current += 1
-    setSession(value)
+    setIdentity({ session: value, sessionGeneration: generation.current })
     setNotice('')
   }
   return (
-    <AuthContext value={{ session, notice, login, logout: () => clear(), api }}>
+    <AuthContext value={{ session, sessionGeneration, notice, login, logout: () => clear(), api }}>
       {children}
     </AuthContext>
   )
