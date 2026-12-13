@@ -88,3 +88,70 @@ it('keeps entered values and reports duplicate codes and server validation error
   expect(await view.findByRole('alert')).toHaveTextContent('Invalid event input')
   expect(screen.queryByText('Event created.')).not.toBeInTheDocument()
 })
+
+async function openEventAction(action: string) {
+  const user = userEvent.setup()
+  storeAdmin()
+  openApp('/admin/events')
+  const trigger = await screen.findByRole('button', { name: `${action} ${event.name} (${event.eventCode})` })
+  await user.click(trigger)
+  return { user, trigger }
+}
+
+it('preloads metadata and updates only mutable fields with exact price and timestamp round trips', async () => {
+  const original = {
+    ...event,
+    startsAt: '2099-06-15T13:30:25.432Z',
+    ticketPricePaise: '9223372036854775807',
+  }
+  let current = original
+  const fetch = mockApi((_url, init) => {
+    if (init?.method !== 'PUT') return json([current])
+    current = { ...original, ...JSON.parse(String(init.body)) }
+    return json(current)
+  })
+  const { user } = await openEventAction('Edit')
+  const edit = within(screen.getByRole('form', { name: 'Edit event' }))
+  expect(edit.getByLabelText('Event code')).toHaveValue(event.eventCode)
+  expect(edit.getByLabelText('Event name')).toHaveValue(event.name)
+  expect(edit.getByLabelText('Category')).toHaveValue(event.category)
+  expect(edit.getByLabelText('Venue')).toHaveValue(event.venue)
+  expect(edit.getByLabelText('Ticket price (₹)')).toHaveValue('92233720368547758.07')
+  expect(new Date((edit.getByLabelText('Starts at') as HTMLInputElement).value).toISOString()).toBe(original.startsAt)
+  expect(edit.queryByLabelText('Initial seats')).not.toBeInTheDocument()
+  fireEvent.change(edit.getByLabelText('Event name'), { target: { value: 'Updated concert' } })
+  fireEvent.change(edit.getByLabelText('Event code'), { target: { value: 'MUSIC-2' } })
+  await user.click(edit.getByRole('button', { name: 'Save changes' }))
+  expect(await screen.findByText('Event updated.')).toBeVisible()
+  expect(await screen.findByRole('heading', { name: 'Updated concert' })).toBeVisible()
+  const update = fetch.mock.calls.find(([, init]) => init?.method === 'PUT')!
+  expect(update[0]).toBe(`/api/events/${event.id}`)
+  expect(JSON.parse(String(update[1]?.body))).toEqual({
+    eventCode: 'MUSIC-2',
+    name: 'Updated concert',
+    venue: event.venue,
+    category: event.category,
+    startsAt: original.startsAt,
+    ticketPricePaise: original.ticketPricePaise,
+  })
+})
+
+it('reports update conflicts and a network failure while retaining unsaved changes', async () => {
+  let attempts = 0
+  const fetch = mockApi((_url, init) => {
+    if (init?.method !== 'PUT') return json([event])
+    if (++attempts === 1) return json({ error: 'Event code already exists' }, 409)
+    return Promise.reject(new TypeError('Network error'))
+  })
+  const { user } = await openEventAction('Edit')
+  const edit = within(screen.getByRole('form', { name: 'Edit event' }))
+  fireEvent.change(edit.getByLabelText('Event code'), { target: { value: 'MUSIC-2' } })
+  const save = edit.getByRole('button', { name: 'Save changes' })
+  await user.click(save)
+  expect(await edit.findByRole('alert')).toHaveTextContent('Event code already exists')
+  await user.click(save)
+  expect(await edit.findByRole('alert')).toHaveTextContent('Unable to connect')
+  expect(edit.getByLabelText('Event code')).toHaveValue('MUSIC-2')
+  expect(screen.queryByText('Event updated.')).not.toBeInTheDocument()
+  expect(fetch.mock.calls.filter(([url]) => url === '/api/events/admin')).toHaveLength(1)
+})
