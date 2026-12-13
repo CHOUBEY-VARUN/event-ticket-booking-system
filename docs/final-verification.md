@@ -1,6 +1,7 @@
 # Issue #9 release verification
 
 The original engineering baseline was `fd03a6d9650e5a42b9b038d6bb3f48664b865112` (corrected equivalent `99e039bf802f6fbddf2b8237bcba3fac7d2d7811`). It included Issue #8 at `71919c16b30d959247d0c236eaddfc492abafd6f` (corrected equivalent `7b7414c7b9c53774e21bd524d9c35f765845c2bd`). GitHub reported successful [baseline CI](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/actions/runs/49095094178) and [Issue #8 CI](https://github.com/CHOUBEY-VARUN/event-ticket-booking-system/actions/runs/49094991949) on the original hashes. The corrected local branch is `feature/issue-9-final-submission`. Its remote CI remains pending. See the [history correction record](attribution-addendum.md) and [current local verification](#post-rewrite-verification).
+FrontRow's corrective candidate has a separate [verification record](frontrow-verification.md). Its booking request requires the accepted unit price, so release verification must use matching frontend and backend artifacts.
 The local UI refinement extends this baseline. Its [verification record](ui-ux-refinement.md) documents the new regression counts, coverage, browser checks and screenshots.
 
 ## Official assessment traceability

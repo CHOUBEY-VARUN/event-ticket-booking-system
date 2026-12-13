@@ -43,3 +43,10 @@ Varun should inventory any additional sessions and preserve actual records accor
 - Scope — design, frontend implementation, original SVG artwork, regression and browser verification, screenshots and documentation.
 - Conversation record — **pending**. Include this complete Codex conversation in the assessment records using an exact export or permitted share link.
 - Implementation evidence — [UI refinement verification](../../docs/ui-ux-refinement.md).
+
+## FrontRow corrective implementation and independent review
+
+- ChatGPT contributed the Gather design specification, behavioral requirements and the original and corrective implementation prompts. Preserve the exact records.
+- Codex implemented and verified the UI and transactional corrections, authored the four category illustrations, and captured the screenshots. Preserve this complete corrective conversation.
+- Preserve the separate Codex conversation titled **Review UI/UX refinement**. It independently reproduced the price and mutation defects and documented the coverage and attribution findings.
+- The original UI commits `91bb2eb`, `f6cc88e`, `c32dd1f` and `9c3f60c` require the ChatGPT trailer when replayed. New corrective commits credit both tools. [FrontRow verification](../../docs/frontrow-verification.md)

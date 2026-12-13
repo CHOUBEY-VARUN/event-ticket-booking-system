@@ -1,6 +1,6 @@
 # Customer application — Issue #7
 
-Gather uses React 19, React Router 7, TypeScript, Vite 8 and Tailwind v4. Administrators can use the same customer journeys with their existing backend permissions. Issue #8 also adds a dedicated [administrator dashboard](administrator-application.md).
+FrontRow, previously Gather, uses React 19, React Router 7, TypeScript, Vite 8 and Tailwind v4. Administrators can use the same customer journeys with their existing backend permissions. Issue #8 added a dedicated [administrator dashboard](administrator-application.md).
 
 ## Routes and navigation
 
@@ -42,7 +42,7 @@ All event and booking endpoints require a bearer token. Request bodies/response 
 | Login | `POST /api/auth/login` with `{email,password}`; 200 `{token,user}` |
 | Discover | `GET /api/events`; an event array |
 | Search | `GET /api/events/search` with combined optional filters |
-| Buy | `POST /api/events/:id/book` with `{quantity}`; 201 booking |
+| Buy | `POST /api/events/:id/book` with `{quantity, quotedUnitPricePaise}`; 201 booking |
 | History | `GET /api/bookings/me`; history array with current event metadata |
 | Cancel | `POST /api/bookings/:id/cancel`; 200 booking |
 
@@ -51,6 +51,8 @@ Search supports exactly `name`, `venue`, `category`, `from`, `to`, `minPricePais
 Cards show the event name, category, venue, start time, unit price and inventory. The event code appears on the details page. Artwork is selected locally by category. Dates display with a timezone abbreviation, with the browser's IANA timezone shown in discovery and history. Event and cancellation eligibility update while a page remains open, with a synchronous clock recheck at submission. The server remains authoritative for clock skew, current price, deletions and concurrent inventory changes.
 
 A successful purchase displays the **returned** quantity and total, links to My Bookings, and refreshes the details from the upcoming-event endpoint. A 404/409 purchase failure also refreshes the details. History displays stored `unitPricePaise` and `totalPricePaise`. Successful cancellations and 404/409 conflicts refetch history. Cancelled bookings remain available in the All and Cancelled filters. Discovery refetches on return, including after cancellation, so restored inventory is visible. Failed refreshes show a retry action. Other errors are displayed without automatic mutation retries.
+
+A price conflict preserves the selected quantity and refreshes the event with the current unit price and total. The customer must explicitly confirm again. My Bookings tracks pending cancellations by booking ID across status changes. The decorative bars on each ticket stub sit beside the actual booking reference and carry no ticket data.
 
 ## Authentication persistence and trade-offs
 

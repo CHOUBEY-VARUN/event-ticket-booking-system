@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-Gather is a local event ticketing application built for the Incubyte Software Craftsperson Apprenticeship assessment. Customers can register, sign in, find upcoming events, book tickets and cancel eligible bookings. Administrators can manage events and inventory, including viewing past events.
+FrontRow is a local event ticketing application built for the Incubyte Software Craftsperson Apprenticeship assessment. Customers can register, find upcoming events, book tickets at an explicitly confirmed price and cancel eligible bookings. Administrators can manage events and inventory, including viewing past events. Earlier assessment records use the application's former name, Gather.
 
 React 19, TypeScript, Vite and Tailwind CSS provide the browser application. Express 5 exposes the API. PostgreSQL 17 stores users, events and bookings using versioned SQL migrations. Vitest, React Testing Library and Supertest cover the application and its database behavior. [GitHub Actions](.github/workflows/ci.yml) verifies frontend and backend independently.
 
@@ -62,11 +62,11 @@ The frontend build includes TypeScript checking. The backend suite checks the li
 The customer workflow ends at reservation confirmation. Payment processing and hosted deployments are outside the current application. Production hosting needs SPA fallback, same-origin API routing and managed secrets. The supported local environment uses separate development and test databases. [Release verification](docs/final-verification.md) · [Requirements checklist](docs/requirements.md)
 ## Application screenshots
 
-![Gather Discover on desktop](docs/screenshots/gather-discover-desktop.png)
+![FrontRow Discover on desktop](docs/screenshots/frontrow-discover-desktop.png)
 
-[Discover on mobile](docs/screenshots/gather-discover-mobile.png) · [Advanced filters](docs/screenshots/gather-filters.png) · [Event details and booking](docs/screenshots/gather-event-booking.png) · [My Bookings on desktop](docs/screenshots/gather-bookings-desktop.png) · [My Bookings on mobile](docs/screenshots/gather-bookings-mobile.png) · [Admin](docs/screenshots/gather-admin.png) · [Login](docs/screenshots/gather-login.png)
+[Discover on mobile](docs/screenshots/frontrow-discover-mobile.png) · [Advanced filters](docs/screenshots/frontrow-filters.png) · [Event details and booking](docs/screenshots/frontrow-event-booking.png) · [Price reconfirmation](docs/screenshots/frontrow-price-conflict.png) · [My Bookings on desktop](docs/screenshots/frontrow-bookings-desktop.png) · [My Bookings on mobile](docs/screenshots/frontrow-bookings-mobile.png) · [Admin](docs/screenshots/frontrow-admin.png) · [Login](docs/screenshots/frontrow-login.png)
 
-See the [UI refinement record](docs/ui-ux-refinement.md) for design decisions, artwork provenance, test results and branch integration.
+See the [FrontRow verification record](docs/frontrow-verification.md) for the corrective changes, verification and ordered integration instructions. The [historical UI refinement record](docs/ui-ux-refinement.md) describes the original Gather design and artwork.
 
 ### Issue #9 screenshots
 
@@ -74,7 +74,7 @@ See the [UI refinement record](docs/ui-ux-refinement.md) for design decisions, a
 
 ## My AI Usage
 
-- **Codex, Gather UI refinement:** designed and implemented the responsive dark interface, authored local category illustrations, adapted regression tests, verified the real application against PostgreSQL and recorded design and verification evidence. Preserve this complete Codex session for the assessment. [UI refinement record](docs/ui-ux-refinement.md)
+- **ChatGPT and Codex, Gather UI refinement and FrontRow corrections.** ChatGPT contributed the design specification, behavioral requirements, implementation prompt and corrective guidance. Codex implemented and tested the interface and transactional corrections, authored the category SVGs, and captured the verification and screenshots. Preserve the ChatGPT design and guidance, the Codex implementation sessions, and the independent review conversation. [Conversation index](prompts/ChatGPT/assessment-sessions.md#frontrow-corrective-implementation-and-independent-review)
 
 ### Tools Used and Contributions
 

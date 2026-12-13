@@ -1,6 +1,6 @@
 # Ticket booking and inventory
 
-Both endpoints require a bearer token, a UUID path identifier and a JSON object with exactly one field, for example `{"quantity":3}`. Quantity must be a JSON integer from 1 to 2147483647.
+Both endpoints require a bearer token and a UUID path identifier. Quantity must be a JSON integer from 1 to 2147483647. Booking requires exactly two fields, for example `{"quantity":3,"quotedUnitPricePaise":"149900"}`. Send the exact unit price accepted on confirmation as a decimal string of nonnegative integer paise up to `9223372036854775807`. Adding seats still accepts exactly `{"quantity":3}`.
 
 | Endpoint | Access | Success |
 | --- | --- | --- |
@@ -9,17 +9,17 @@ Both endpoints require a bearer token, a UUID path identifier and a JSON object 
 
 The authenticated subject owns the booking. Status starts as CONFIRMED, bookedAt is an ISO UTC timestamp and cancelledAt is null. Repeat purchases are independent. Money is returned as decimal strings of integer paise. Free tickets are valid.
 
-Both operations use READ COMMITTED and lock the active event row with SELECT FOR UPDATE. A subsequent query checks PostgreSQL wall-clock time and reads the locked inventory and price. If the event has already started at that check, the operation fails. Booking verifies availability and checks the exact bigint product against signed BIGINT maximum before deducting seats and inserting the booking. PostgreSQL generates the total from the stored unit price and quantity. Later price edits affect subsequent bookings. Adding seats increases total and available seats equally. Both operations update updated_at.
+Both operations use READ COMMITTED and lock the active event row with SELECT FOR UPDATE. A subsequent query checks PostgreSQL wall-clock time and reads the locked inventory and price. If the event has already started at that check, the operation fails. Booking compares the accepted quote with the locked current price before verifying inventory and checking the exact product against signed BIGINT maximum. Either direction of price change returns 409 with `{"error":"Ticket price changed. Review the updated price and confirm again."}`, leaving availability and booking rows unchanged. The client refreshes the current event and waits for another explicit confirmation. On success, PostgreSQL generates the total from the stored matching unit price and quantity. Adding seats increases total and available seats equally. Both operations update updated_at.
 
 A pool-backed operation owns its transaction and releases its connection, discarding it on rollback failure. A caller supplying a connected client owns the enclosing transaction and must serialize operations on that client. The service uses a savepoint. A failed insert rolls back the preceding deduction.
 
 | HTTP status | Condition |
 | --- | --- |
-| 400 | Invalid identifier, body or quantity, total price overflow, or capacity overflow |
+| 400 | Invalid identifier, body or quantity, missing or invalid accepted quote, total price overflow, or capacity overflow |
 | 401 | Invalid or missing authentication, or booking subject no longer exists |
 | 403 | Authenticated non-administrator adding seats |
 | 404 | Event missing or soft-deleted |
-| 409 | Event has started or inventory is insufficient |
+| 409 | Event has started, the accepted price changed, or inventory is insufficient |
 | 500 | Unexpected failure with sanitized error |
 
 The existing request parser also enforces body size and supported encoding. Application errors use the existing JSON error field.

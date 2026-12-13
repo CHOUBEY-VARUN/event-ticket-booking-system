@@ -1,5 +1,7 @@
 # Gather UI refinement
 
+This record describes the original Gather UI branch. FrontRow is the final product name for the same application. See the [current verification and integration record](frontrow-verification.md) for the booking contract change, mutation corrections and new screenshots.
+
 ## Baseline and integration
 
 The work is on local branch `feature/ui-ux-refinement` in the event-ticket-booking-system checkout at `C:/Users/Varun/OneDrive/Documents/ChatGPT/event-ticket-booking-system`. It starts from `03ab39cab05b9755101fc55630a1ef53dc0977b8`, the clean Issue #9 final-submission tip with documented independent verification. The configured remote, registered worktrees and the known `D:/AntiG_Workspace/event-ticket-booking-system` checkout did not expose a newer independently verified corrected-history or deployment branch.
@@ -45,7 +47,8 @@ The concepts informed the coral wordmark, charcoal surfaces, restrained borders,
 
 | V8 coverage | Statements | Branches | Functions | Lines |
 | --- | ---: | ---: | ---: | ---: |
-| Frontend baseline | 96.56% | 89.58% | 100% | 98.38% |
+| Frontend baseline, original default-worker run | 96.56% | 89.58% (370/413) | 100% | 98.38% |
+| Frontend baseline, independent two-worker replay | 96.56% | 89.83% (371/413) | 100% | 98.38% |
 | Frontend final, both worker configurations | 95.13% | 91.13% | 94.69% | 96.66% |
 | Backend final | 97.31% | 95.03% | 96.47% | 99.31% |
 

@@ -1,6 +1,6 @@
 # Administrator application
 
-Gather's **Manage events** page is at `/admin/events`. It lists active records for upcoming and past events in start-time order, with event code, name, category, venue, start time, ticket price, available seats and total capacity.
+FrontRow's **Manage events** page is at `/admin/events`. It lists active records for upcoming and past events in start-time order, with event code, name, category, venue, start time, ticket price, available seats and total capacity.
 
 ## Provision and sign in
 
@@ -26,6 +26,8 @@ Start the server and client as described in the README. Sign in at `/login` and 
 | **Delete** | Open the confirmation naming the event and code. Focus starts on Cancel, which returns it to the initiating control when available. Confirmed bookings prevent deletion. Successful soft deletion preserves booking history and reserves the event code. |
 
 The list refreshes from the server after each successful operation. A failed mutation keeps the form and displays the API message. A failed list refresh offers **Try again**. A dropped connection can leave a mutation's outcome uncertain. Reload the list to check its current state before resubmitting an uncertain change.
+
+Inline creation and modal operations complete independently. An inline creation response can refresh the managed list while an unrelated dialog remains open. A customer holding an older ticket quote receives a conflict after a price edit and must confirm the updated price.
 
 ## Design and contracts
 

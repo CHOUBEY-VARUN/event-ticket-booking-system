@@ -69,6 +69,11 @@ Issue #2 schema support is separate from the authentication implementation below
 
 ## Frontend
 
+- [x] FrontRow product branding and decorative admission-stub bars
+- [x] Exact accepted-price precondition enforced under the booking lock
+- [x] Independent inline creation and admin dialog mutation completion
+- [x] Per-booking cancellation guards survive history status filtering
+
 - [x] Responsive dark shell and role-based navigation with account disclosure
 - [x] Compact name search, category shortcuts and keyboard-accessible advanced filters
 - [x] Direct-loadable upcoming-event details, bounded quantity stepper and exact booking totals
