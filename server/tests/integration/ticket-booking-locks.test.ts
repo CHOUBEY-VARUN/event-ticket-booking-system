@@ -39,7 +39,7 @@ async function race(first:string, second:string, quantity:number, expected:numbe
     await holder.query('COMMIT');
     const response=await pending;
     expect(response.status).toBe(expected);
-    if(first==='price')expect(response.body.totalPricePaise).toBe(String(7*quantity));
+    if(first==='price')expect(response.body.error).toMatch(/Ticket price changed/);
     const state=(await pool.query('SELECT available_seats,total_seats FROM events WHERE id=$1',[event.id])).rows[0];
     expect(state.available_seats).toBe(seats);
     const rows=(await pool.query('SELECT quantity,unit_price_paise,total_price_paise FROM bookings WHERE event_id=$1',[event.id])).rows;
@@ -60,7 +60,7 @@ async function race(first:string, second:string, quantity:number, expected:numbe
 it('serializes purchases exceeding availability',()=>race('book','book',5,409,4,1));
 it('serializes purchases fitting availability',()=>race('book','book',4,201,0,2));
 it('sees deletion committed during lock wait',()=>race('delete','book',1,404,10,0));
-it('snapshots price committed during lock wait',()=>race('price','book',2,201,8,1));
+it('rejects the old quote after a price change committed during lock wait',()=>race('price','book',2,409,10,0));
 it('checks start time after the lock wait',()=>race('start','book',1,409,10,0));
 it('serializes two seat additions',()=>race('add-seats','add-seats',4,200,20,0));
 it('books from newly committed inventory',()=>race('add-seats','book',15,201,1,1));

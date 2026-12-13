@@ -99,3 +99,21 @@ it('rejects capacity overflow under the lock without changing either seat count'
  await post('add-seats',{quantity:1}).expect(400);
  expect((await db().query('SELECT total_seats,available_seats FROM events WHERE id=$1',[event.id])).rows[0]).toEqual({total_seats:2147483647,available_seats:2147483646});
 });
+
+it.each(['149900','249900'])('rejects stale quote after a change to %s paise without inventory or booking writes',async actual=>{
+ const {event,post}=await fixture();
+ await db().query('UPDATE events SET ticket_price_paise=$2 WHERE id=$1',[event.id,actual]);
+ const stale={quantity:2,quotedUnitPricePaise:'199900'};
+ await post('book',stale).expect(409,{error:'Ticket price changed. Review the updated price and confirm again.'});
+ expect((await db().query('SELECT available_seats FROM events WHERE id=$1',[event.id])).rows[0].available_seats).toBe(10);
+ expect((await db().query('SELECT id FROM bookings WHERE event_id=$1',[event.id])).rowCount).toBe(0);
+ await post('book',{...stale,quotedUnitPricePaise:actual}).expect(201);
+});
+it('requires an exact paise quote and rejects unsafe or malformed values',async()=>{
+ const {event,post}=await fixture();
+ await post('book',{quantity:1}).expect(400);
+ for(const quotedUnitPricePaise of [null,1,'-1','1.5','1e3',' 1','9223372036854775808',{},[]]){
+   await post('book',{quantity:1,quotedUnitPricePaise}).expect(400);
+ }
+ await post('book',{quantity:1,quotedUnitPricePaise:event.ticketPricePaise}).expect(201);
+});
