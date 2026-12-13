@@ -2,8 +2,7 @@ import { useId } from 'react'
 import type { TicketEvent } from './api'
 import { parseRupees, timeZone } from './format'
 import { AdminMutationForm } from './AdminMutationForm'
-
-export const maxEventSeats = 2147483647
+import { maxEventSeats } from './api'
 
 function textField(form: FormData, key: string, label: string, max: number) {
   const raw = String(form.get(key) ?? '')

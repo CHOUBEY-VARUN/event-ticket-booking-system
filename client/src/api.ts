@@ -18,6 +18,7 @@ export interface TicketEvent {
   totalSeats: number
   availableSeats: number
 }
+export const maxEventSeats = 2147483647
 export interface Booking {
   id: string
   eventId: string

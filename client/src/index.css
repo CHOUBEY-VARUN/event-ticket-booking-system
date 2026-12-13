@@ -828,3 +828,12 @@ form > label {
 @media (max-width: 640px) {
   .admin-form-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.admin-event > .admin-actions {
+  grid-column: 1 / -1;
+  align-items: center;
+  border-top: 1px solid #e7ece3;
+  padding-top: 12px;
+}
+.admin-event .admin-seat-restriction { margin: 0 0 0 4px; }
+.admin-quantity { max-width: 250px; }
