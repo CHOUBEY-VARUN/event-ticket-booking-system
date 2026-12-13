@@ -4,6 +4,7 @@ import type {Database} from '../auth/users';
 import {eventTransaction} from '../events/transaction';
 import {inventoryRequest,lockUpcomingEvent} from '../events/inventory';
 import {identifier} from '../events/validation';
+import {lockActiveEvent} from '../events/persistence';
 
 const bookingColumns=`b.id,b.user_id AS "userId",b.event_id AS "eventId",b.quantity,
   b.unit_price_paise AS "unitPricePaise",b.total_price_paise AS "totalPricePaise",
@@ -29,15 +30,16 @@ export async function cancel(db: Database,rawId: unknown,userId: string) {
     const lookup=await client.query('SELECT event_id FROM bookings WHERE id=$1',[id]);
     if(!lookup.rowCount)throw new AuthError(404,'Booking not found');
     const eventId=lookup.rows[0].event_id as string;
-    const event=await lockUpcomingEvent(client,eventId);
+    if(!await lockActiveEvent(client,eventId))throw new AuthError(404,'Event not found');
     const result=await client.query(`SELECT ${bookingColumns} FROM bookings b WHERE b.id=$1 FOR UPDATE`,[id]);
     const booking=result.rows[0];
     if(!booking)throw new AuthError(404,'Booking not found');
     if(booking.userId!==userId)throw new AuthError(403,'Booking access denied');
     if(booking.status==='CANCELLED')throw new AuthError(409,'Booking already cancelled');
     // Recheck the clock after both locks, including a wait on the booking row.
-    const clock=await client.query('SELECT starts_at > clock_timestamp() AS upcoming FROM events WHERE id=$1',[eventId]);
-    if(!clock.rows[0].upcoming)throw new AuthError(409,'Event has started');
+    const state=await client.query('SELECT starts_at > clock_timestamp() AS upcoming,available_seats,total_seats FROM events WHERE id=$1',[eventId]);
+    const event=state.rows[0];
+    if(!event.upcoming)throw new AuthError(409,'Event has started');
     if(event.available_seats+booking.quantity>event.total_seats)throw new AuthError(409,'Inventory exceeds event capacity');
     const updated=await client.query(`UPDATE bookings b SET status='CANCELLED',cancelled_at=clock_timestamp()
       WHERE b.id=$1 RETURNING ${bookingColumns}`,[id]);
