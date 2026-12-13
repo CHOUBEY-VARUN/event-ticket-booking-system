@@ -9,6 +9,13 @@ import {
   storedSession,
 } from './auth-context'
 
+function changedSession(previous: Session | null, replacement: Session) {
+  return (
+    previous?.token !== replacement.token ||
+    previous.user.email !== replacement.user.email
+  )
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [{ session, sessionGeneration }, setIdentity] = useState(() => ({
     session: storedSession(),
@@ -31,10 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [replace],
   )
-  const expire = useCallback(
-    () => clear('Your session has expired. Please log in again.'),
-    [clear],
-  )
+  const expire = useCallback(() => {
+    // Storage can already contain another tab's login before its event arrives.
+    const stored = storedSession()
+    if (stored && changedSession(session, stored)) replace(stored)
+    else clear('Your session has expired. Please log in again.')
+  }, [clear, replace, session])
   useEffect(() => {
     if (!session) return
     const timer = setTimeout(
@@ -47,11 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event.key !== sessionKey && event.key !== null) return
       const stored = storedSession()
       if (!stored) clear()
-      else if (
-        stored.token !== session.token ||
-        stored.user.email !== session.user.email
-      )
-        replace(stored)
+      else if (changedSession(session, stored)) replace(stored)
     }
     window.addEventListener('storage', sync)
     return () => {
