@@ -88,7 +88,7 @@ export function BookingForm({
         </label>
         <div className="booking-total">
           <span>Total</span>
-          <strong>
+          <strong aria-live="polite">
             {total !== null && !overflow ? formatMoney(total) : '—'}
           </strong>
         </div>
@@ -99,10 +99,10 @@ export function BookingForm({
             ? 'Booking has closed for this event.'
             : 'No tickets are currently available.'
           : overflow
-          ? 'Total exceeds the supported limit.'
-          : !validQuantity
-            ? `Choose a whole number from 1 to ${event.availableSeats}.`
-            : 'Your price is confirmed at booking.'}
+            ? 'Total exceeds the supported limit.'
+            : !validQuantity
+              ? `Choose a whole number from 1 to ${event.availableSeats}.`
+              : 'Your price is confirmed at booking.'}
       </p>
       <button className="button primary full" disabled={disabled}>
         {pending ? 'Booking…' : 'Book tickets'}
