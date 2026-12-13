@@ -1,3 +1,4 @@
+import {DatabaseError} from 'pg';
 import {AuthError} from '../auth/errors';
 import type {Database} from '../auth/users';
 import {eventTransaction} from '../events/transaction';
@@ -19,5 +20,9 @@ export async function book(db: Database, rawId: unknown, userId: string, body: u
                 status,booked_at AS "bookedAt",cancelled_at AS "cancelledAt"
     `,[userId,id,quantity,event.ticket_price_paise]);
     return result.rows[0];
+  }).catch((error: unknown) => {
+    if (error instanceof DatabaseError && error.code==='23503' && error.constraint==='bookings_user_id_fkey')
+      throw new AuthError(401,'Authentication required');
+    throw error;
   });
 }
