@@ -1,6 +1,6 @@
 # FrontRow — Event Ticket Booking
 
-FrontRow is a local event ticketing application built for the Incubyte Software Craftsperson Apprenticeship assessment. Customers can register, find upcoming events, book tickets at an explicitly confirmed price and cancel eligible bookings. Administrators can manage events and inventory, including viewing past events. Earlier assessment records use the application's former name, Gather.
+FrontRow is a local event ticketing application built for the Incubyte Software Craftsperson Apprenticeship assessment. Customers can register, find upcoming events, book tickets at an explicitly confirmed price and cancel eligible bookings. Administrators can manage events and inventory.
 
 **Live application:** [frontrow-phi-eight.vercel.app](https://frontrow-phi-eight.vercel.app) · **API:** [frontrow-api-v78q.onrender.com](https://frontrow-api-v78q.onrender.com) · [Health check](https://frontrow-api-v78q.onrender.com/api/health)
 
@@ -82,11 +82,11 @@ The integrated local release candidate is recorded in [release verification](doc
 
 ## My AI Usage
 
-- **ChatGPT and Codex, Gather UI refinement and FrontRow corrections.** ChatGPT contributed the design specification, behavioral requirements, implementation prompt and corrective guidance. Codex implemented and tested the interface and transactional corrections, authored the category SVGs, and captured the verification and screenshots. Preserve the ChatGPT design and guidance, the Codex implementation sessions, and the independent review conversation. [Conversation index](prompts/ChatGPT/assessment-sessions.md#frontrow-corrective-implementation-and-independent-review)
+- **ChatGPT and Codex, Gather UI refinement and FrontRow corrections.** ChatGPT contributed the design specification, behavioral requirements, implementation prompt and corrective guidance. Codex implemented and tested the interface and transactional corrections, authored the category SVGs, and captured the verification and screenshots.(prompts/ChatGPT/assessment-sessions.md#frontrow-corrective-implementation-and-independent-review)
 
 ### Tools Used and Contributions
 
-- **ChatGPT:** guided initial frontend/backend package setup, dependency placement correction, backend TypeScript and startup configuration, the health endpoint RED/GREEN cycle, and the start of Tailwind Vite integration.
+- **ChatGPT:** guided backend TypeScript and startup configuration, the health endpoint RED/GREEN cycle, and the start of Tailwind Vite integration.
 - **Codex:** inspected the repository and issue #1; completed the minimal Tailwind shell, frontend test infrastructure and shell RED/GREEN cycle; configured reports, CI, environment conventions, and setup documentation; ran local verification and audited existing attribution.
 
 - **ChatGPT, issue #2 planning:** supplied the architecture and schema decisions reproduced in the implementation request, including soft deletion, historical pricing, money representation and administrator provisioning.
@@ -128,4 +128,4 @@ My biggest takeaway from this project is that effective AI-assisted software eng
 
 ### AI Conversation History
 
-Complete preservation is pending. See the [conversation inventory](prompts/ChatGPT/assessment-sessions.md) for the available link, known sessions and records Varun still needs to provide. Confirm accepted formats and redaction rules from the original assessment packet before submission.
+See the [conversation inventory](prompts/ChatGPT/assessment-sessions.md) for the available link, known sessions and records. 
